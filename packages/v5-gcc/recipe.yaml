@@ -7,9 +7,12 @@ source:
   sha256: ${{ arm_sha256 }}
 
 build:
-  number: 1
+  number: 2
   skip: not linux64
-  script: cp -a bin libexec lib arm-none-eabi share "$PREFIX/"
+  script:
+    - cp -a bin libexec lib arm-none-eabi share "$PREFIX/"
+    - mkdir -p "$PREFIX/share/v5-gcc"
+    - cp "$RECIPE_DIR/toolchain.cmake" "$PREFIX/share/v5-gcc/"
   files:
     include:
       - bin/**
@@ -19,6 +22,7 @@ build:
       - lib/bfd-plugins/**
       - lib/gcc/arm-none-eabi/${{ gcc_version }}/include/**
       - share/gdb/**
+      - share/v5-gcc/**
     exclude:
       - bin/*-gfortran
       - bin/*-py
@@ -45,11 +49,14 @@ tests:
   - files:
       recipe:
         - tests/
+    requirements:
+      run:
+        - cmake >=4.0
+        - ninja
     script:
-      - arm-none-eabi-gcc --version
-      - test "$(arm-none-eabi-g++ -mcpu=cortex-a9 -mfpu=neon-fp16 -mfloat-abi=hard -mthumb -print-multi-directory)" = "thumb/v7-a+simd/hard"
-      - arm-none-eabi-g++ -std=gnu++26 -mcpu=cortex-a9 -mfpu=neon-fp16 -mfloat-abi=hard -mthumb -Os --specs=nosys.specs tests/main.cpp -o main.elf
-      - arm-none-eabi-objcopy -O binary main.elf main.bin
+      - cmake -S tests -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-gcc/toolchain.cmake"
+      - cmake --build build
+      - arm-none-eabi-objcopy -O binary build/main main.bin
       - arm-none-eabi-gdb --batch --version
 
 about:
