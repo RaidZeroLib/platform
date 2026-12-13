@@ -9,19 +9,20 @@ package:
   version: ${{ kernel_version }}
 
 build:
-  number: 1
+  number: 2
   noarch: generic
   script:
-    - mkdir -p "$PREFIX/share/rz-pros" "$PREFIX/etc/conda/activate.d"
-    - cp "$RECIPE_DIR/cmake/rz-pros-config.cmake" "$PREFIX/share/rz-pros/"
+    - mkdir -p "$PREFIX/share/rz-pros"
+    - cp "$RECIPE_DIR"/cmake/*.cmake "$PREFIX/share/rz-pros/"
+    - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/rz-pros/"
+    - sed -i "s/@VERSION@/$PKG_VERSION/" "$PREFIX"/share/rz-pros/templates/{project/pixi.toml,library/pixi.toml,library/recipe/recipe.yaml}
     - sed -i -e "s/@KERNEL_VERSION@/${{ kernel_version }}/" -e "s/@KERNEL_SHA256@/${{ kernel_sha256 }}/" -e "s/@LVGL_VERSION@/${{ lvgl_version }}/" -e "s/@LVGL_SHA256@/${{ lvgl_sha256 }}/" "$PREFIX/share/rz-pros/rz-pros-config.cmake"
-    - cp "$RECIPE_DIR/activate.sh" "$PREFIX/etc/conda/activate.d/rz-pros.sh"
 
 requirements:
   run:
+    - v5-cmake 0.1.*
+    # PROS kernel 4.2.3 and LVGL 9.2.0 are built with GCC 14.3
     - v5-gcc 14.3.*
-    - cmake >=4.0
-    - ninja
 
 tests:
   - files:
@@ -29,9 +30,29 @@ tests:
         - tests/
     script:
       - export XDG_CACHE_HOME="$PWD/cache"
-      - cmake -S tests/project -B build
-      - cmake --build build
-      - test -f build/robot.bin
+      # The project template builds, with its placeholders filled in
+      - sh tests/new.sh project robot
+      - test -f robot/.gitignore
+      - grep -q 'rz-pros = "~=[0-9]' robot/pixi.toml
+      - cmake -S robot --preset v5
+      - cmake --build robot/build
+      - grep -q "Hello from robot" robot/build/robot.bin
+      # The library template builds its example, installs, and passes the library check
+      - sh tests/new.sh library Timer
+      - grep -q 'rz-pros = "~=[0-9]' Timer/pixi.toml
+      - grep -qx "  name. timer" Timer/recipe/recipe.yaml
+      - test "$(grep -c 'rz-pros ~=[0-9]' Timer/recipe/recipe.yaml)" = 2
+      - cmake -S Timer --preset v5
+      - cmake --build Timer/build
+      - grep -q "Hello from Timer" Timer/build/example.bin
+      - cmake --install Timer/build --prefix timer-install
+      - test -f timer-install/include/Timer/Timer.hpp
+      - test ! -e timer-install/share/Timer/src/main.cpp
+      - cmake -DPREFIX="$PWD/timer-install" -DLIBRARIES=Timer -P "$CONDA_PREFIX/share/v5-cmake/check-library.cmake"
+      # A library without a platform still links PROS's libm, and v5::asset reads assets with PROS's GCC 14
+      - cmake -S tests/library --preset v5
+      - cmake --build tests/library/build
+      - grep -q "Read with v5::asset on GCC 14" tests/library/build/example.bin
 
 about:
   homepage: https://github.com/RaidZeroLib/platform

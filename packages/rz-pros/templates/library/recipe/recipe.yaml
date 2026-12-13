@@ -1,0 +1,24 @@
+package:
+  name: {{package}}
+  version: 0.1.0
+
+source:
+  path: ..
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - cmake --preset v5 -DCMAKE_INSTALL_PREFIX="$PREFIX"
+    - cmake --install build
+
+requirements:
+  build:
+    - rz-pros ~=@VERSION@
+  run:
+    - rz-pros ~=@VERSION@
+
+tests:
+  - script:
+      # Builds the library as a team's project would, for V5
+      - cmake -DPREFIX="$PREFIX" -DLIBRARIES={{name}} -P "$PREFIX/share/v5-cmake/check-library.cmake"
