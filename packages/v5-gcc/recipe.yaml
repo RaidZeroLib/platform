@@ -12,7 +12,7 @@ build:
   script:
     - cp -a bin libexec lib arm-none-eabi share "$PREFIX/"
     - mkdir -p "$PREFIX/share/v5-gcc"
-    - cp "$RECIPE_DIR/toolchain.cmake" "$PREFIX/share/v5-gcc/"
+    - cp "$RECIPE_DIR/cmake/toolchain.cmake" "$PREFIX/share/v5-gcc/"
   files:
     include:
       - bin/**
