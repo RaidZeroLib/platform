@@ -1,3 +1,6 @@
+# CMake code can tell from this that the build is for V5
+set(V5_TOOLCHAIN TRUE)
+
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR arm)
 
@@ -10,5 +13,5 @@ set(CMAKE_C_FLAGS_INIT "${V5_FLAGS}")
 set(CMAKE_CXX_FLAGS_INIT "${V5_FLAGS}")
 set(CMAKE_ASM_FLAGS_INIT "${V5_FLAGS}")
 
-# CMake checks the compilers by linking a test program, which needs PROS's startup code and linker scripts
+# CMake checks the compilers by linking a test program, which needs the program's startup code and linker scripts
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)

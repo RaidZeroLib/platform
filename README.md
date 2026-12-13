@@ -5,7 +5,7 @@ Toolchain, runtime and tools for building VEX V5 programs with [pixi](https://pi
 | Package      | Contents                                                              |
 | ------------ | --------------------------------------------------------------------- |
 | `v5-sysroot` | newlib, libstdc++, libgcc and crt files for the V5 (Cortex-A9, Thumb, hard float) |
-| `v5-gcc`     | Arm GNU toolchain (`arm-none-eabi-*`) for the host                    |
+| `v5-gcc`     | GCC for V5 (`arm-none-eabi-*`)                                        |
 | `rz-pros`    | CMake support for PROS 4 projects                                     |
 
 ## Building
