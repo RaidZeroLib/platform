@@ -169,7 +169,7 @@ check(host-program STOPS "v5_program(robot) is a program for V5, but this build 
 cmake -S "$TESTS/mistakes" -B host-program -G Ninja -DMISTAKE=no-platform
 ]=])
 
-# The library template builds as rz new creates it, runs its test, and packages, also as header-only
+# The library template builds with its placeholders filled in, runs its test, and packages, also as header-only
 check(template SCRIPT [=[
 rm -rf units
 cp -R "$CONDA_PREFIX/share/v5-cmake/templates/library" units
