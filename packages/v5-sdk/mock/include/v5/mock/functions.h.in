@@ -1,0 +1,21 @@
+// Every function of <v5/sdk.h> as an SdkFunction, and what each records of a call
+#pragma once
+
+#include <string>
+
+#include <v5/mock/function.h>
+#include <v5/sdk.h>
+
+namespace v5::mock {
+
+$call_structs
+struct Functions {
+$sdk_function_members};
+
+namespace detail {
+
+Functions& functions(const char* name);
+
+}  // namespace detail
+
+}  // namespace v5::mock

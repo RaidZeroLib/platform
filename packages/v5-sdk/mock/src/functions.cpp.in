@@ -1,0 +1,18 @@
+#include <v5/mock/functions.h>
+
+#include <cstdio>
+
+// The text that a printf would write
+static std::string formatted(const char* format, va_list args) {
+    va_list again;
+    va_copy(again, args);
+    std::string text(std::vsnprintf(nullptr, 0, format, again), 0);
+    va_end(again);
+    std::vsnprintf(text.data(), text.size() + 1, format, args);
+    return text;
+}
+
+extern "C" {
+
+$c_definitions
+}

@@ -1,0 +1,86 @@
+name: Review upstream V5 SDK
+
+on:
+  schedule:
+    - cron: "17 12 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: v5-sdk-upstream
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    env:
+      UPSTREAM: https://github.com/vexide/vex-sdk
+      RELEVANT_PATHS: packages/vex-sdk/src packages/vex-sdk-jumptable/src
+      MARKER: packages/v5-sdk/latest-checked-upstream.txt
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Find upstream's SDK changes since the last review
+        id: changes
+        run: |
+          UPSTREAM_GIT=$RUNNER_TEMP/vex-sdk
+          git clone --bare --single-branch "$UPSTREAM.git" "$UPSTREAM_GIT"
+          reviewed=$(<"$MARKER")
+          latest=$(git -C "$UPSTREAM_GIT" rev-parse HEAD)
+          {
+            echo "UPSTREAM_GIT=$UPSTREAM_GIT"
+            echo "REVIEWED=$reviewed"
+            echo "LATEST=$latest"
+            # Named after the review it continues, so a merged review starts a new branch. An open one keeps its fixes.
+            echo "BRANCH=automation/v5-sdk-$reviewed"
+          } >> "$GITHUB_ENV"
+          # shellcheck disable=SC2086 # RELEVANT_PATHS is a list
+          if git -C "$UPSTREAM_GIT" diff --quiet "$reviewed" "$latest" -- $RELEVANT_PATHS; then
+            echo "No SDK changes since $reviewed"
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Record the review on its branch
+        if: steps.changes.outputs.found
+        run: |
+          if git fetch origin "$BRANCH"; then
+            git switch --detach FETCH_HEAD
+          fi
+          if [[ $(<"$MARKER") != "$LATEST" ]]; then
+            echo "$LATEST" > "$MARKER"
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Review vex-sdk through ${LATEST:0:12}" -- "$MARKER"
+            git push origin "HEAD:refs/heads/$BRANCH"
+          fi
+
+      - name: Describe the changes
+        if: steps.changes.outputs.found
+        run: |
+          # shellcheck disable=SC2086 # RELEVANT_PATHS is a list
+          {
+            echo "[Upstream changes]($UPSTREAM/compare/$REVIEWED...$LATEST). Merge as-is if the SDK needs no change;"
+            echo 'otherwise add the fixes to this branch first.'
+            echo
+            echo '### Commits'
+            echo
+            git -C "$UPSTREAM_GIT" log --format='    %h %s' "$REVIEWED..$LATEST" -- $RELEVANT_PATHS
+            echo
+            echo '### Files'
+            echo
+            git -C "$UPSTREAM_GIT" diff --name-status "$REVIEWED" "$LATEST" -- $RELEVANT_PATHS | sed 's/^/    /'
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the review
+        if: steps.changes.outputs.found
+        run: |
+          if [[ -n $(gh pr list --head "$BRANCH" --json number --jq '.[]') ]]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head "$BRANCH" --title 'Review upstream vex-sdk changes' --body-file "$RUNNER_TEMP/body.md"
+          fi

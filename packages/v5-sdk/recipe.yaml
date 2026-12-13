@@ -1,0 +1,63 @@
+package:
+  name: v5-sdk
+  version: 0.1.0
+
+source:
+  url: https://raw.githubusercontent.com/vexide/vex-sdk/cf0a40270c39929df38bcb76eaab001692ffe55a/LICENSE.md
+  sha256: 7bc7d5de2a0b793d4e1adb7ffcb99387776adc1f15f055bc3b667ea449249e6a
+
+build:
+  number: 0
+  noarch: generic
+  string: ${{ target }}_${{ hash }}_0
+  variant:
+    down_prioritize_variant: ${{ 1 if target == "mock" else 0 }}
+  script:
+    - mkdir -p "$PREFIX/share/v5-sdk"
+    - if: target == "v5"
+      then: cp -r "$RECIPE_DIR"/v5/. "$PREFIX/share/v5-sdk/"
+      else: python "$RECIPE_DIR/generate_mock.py" "$PREFIX/share/v5-sdk"
+
+requirements:
+  build:
+    - if: target == "mock"
+      then: python >=3.11
+
+tests:
+  - if: target == "v5"
+    then:
+      - files:
+          recipe:
+            - tests/v5/
+        requirements:
+          run:
+            - v5-gcc
+            - cmake >=4.0
+            - ninja
+        script:
+          - cmake -S tests/v5 -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-gcc/toolchain.cmake"
+          - cmake --build build
+    else:
+      - files:
+          recipe:
+            - tests/mock/
+        requirements:
+          run:
+            - gxx 15.*
+            - gtest 1.*
+            - cmake >=4.0
+            - ninja
+        script:
+          - cmake -S tests/mock -B build -G Ninja
+          - cmake --build build
+          - ctest --test-dir build --output-on-failure
+
+about:
+  homepage: https://github.com/RaidZeroLib/platform
+  summary: VEXos's functions for VEX V5 programs, as C and C++ headers
+  description: |
+    <v5/sdk.h> has VEX's SDK functions, each calling VEXos through its jump table: nothing of VEX's is linked or
+    shipped. The mock_* builds let host tests set what each function does, with <v5/mock/sdk.h>. Based on vexide's
+    vex-sdk (https://github.com/vexide/vex-sdk). Not made, endorsed or supported by VEX.
+  license: MIT
+  license_file: LICENSE.md
