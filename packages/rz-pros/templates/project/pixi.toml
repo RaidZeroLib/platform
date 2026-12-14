@@ -1,5 +1,6 @@
 [workspace]
 name = "{{name}}"
+requires-pixi = ">=0.86"
 channels = ["https://prefix.dev/ryan4253/raidzerolib", "https://prefix.dev/conda-forge"]
 platforms = ["linux-64"]
 
