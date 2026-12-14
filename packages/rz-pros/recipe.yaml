@@ -9,7 +9,7 @@ package:
   version: ${{ kernel_version }}
 
 build:
-  number: 4
+  number: 5
   noarch: generic
   script:
     - mkdir -p "$PREFIX/share/rz-pros"
@@ -33,6 +33,7 @@ tests:
       # The project template builds, with its placeholders filled in
       - sh tests/new.sh project robot
       - test -f robot/.gitignore
+      - test -f robot/.gitattributes
       - grep -q 'rz-pros = "~=[0-9]' robot/pixi.toml
       - cmake -S robot --preset v5
       - cmake --build robot/build
