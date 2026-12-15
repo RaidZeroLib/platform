@@ -1,3 +1,6 @@
 include_guard(GLOBAL)
 add_library(v5::sdk INTERFACE IMPORTED GLOBAL)
 target_include_directories(v5::sdk INTERFACE "${CMAKE_CURRENT_LIST_DIR}/include")
+# The C copies of the functions are weak, one in each file: these keep only the used ones, once (see v5/sdk/common.h)
+target_compile_options(v5::sdk INTERFACE -ffunction-sections)
+target_link_options(v5::sdk INTERFACE LINKER:--gc-sections)

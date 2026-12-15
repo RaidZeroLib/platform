@@ -7,7 +7,7 @@ source:
   sha256: 7bc7d5de2a0b793d4e1adb7ffcb99387776adc1f15f055bc3b667ea449249e6a
 
 build:
-  number: 0
+  number: 1
   noarch: generic
   string: ${{ target }}_${{ hash }}_0
   variant:
