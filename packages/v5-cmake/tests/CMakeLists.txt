@@ -1,6 +1,6 @@
 # v5-cmake's tests, which its recipe runs with v5-cmake installed. Each test is a shell script, which stops at the first
-# command that fails. It runs in the build folder, with $TESTS for this folder, $TOOLCHAIN for the V5 toolchain file and
-# $CHECK for check-library.cmake. Each mistakes/cases/<mistake>.cmake is a test too, which its comment describes.
+# command that fails. It runs in the build folder, with $TESTS for this folder, $TOOLCHAIN for the V5 toolchain file,
+# $CHECK for check-library.cmake and $NEW for new.cmake. Each mistakes/cases/<mistake>.cmake is a test too, which its comment describes.
 # Configure again after changing a comment: the build folder reads them then.
 cmake_minimum_required(VERSION 4.0)
 project(v5-cmake-tests NONE)
@@ -8,7 +8,7 @@ enable_testing()
 
 set(share "$ENV{CONDA_PREFIX}/share/v5-cmake")
 set(environment "TESTS=${CMAKE_CURRENT_SOURCE_DIR}" "TOOLCHAIN=$ENV{CONDA_PREFIX}/share/v5-gcc/toolchain.cmake"
-    "CHECK=${share}/check-library.cmake")
+    "CHECK=${share}/check-library.cmake" "NEW=${share}/new.cmake")
 
 # check(<name> [NEEDS <test>...] [STOPS <message>] SCRIPT <script>)
 #
@@ -169,12 +169,37 @@ check(host-program STOPS "v5_program(robot) is a program for V5, but this build 
 cmake -S "$TESTS/mistakes" -B host-program -G Ninja -DMISTAKE=no-platform
 ]=])
 
+# new.cmake fills each placeholder in the names of files and folders and in text files, keeps hidden files, empty
+# folders and permissions, and copies a file it can't read as text as it is
+check(new SCRIPT [=[
+rm -rf new-template new
+mkdir -p "new-template/{{name}}" new-template/empty
+printf '{{name}} is in {{package}}; [[kept]] \\n\n' > "new-template/{{name}}/{{package}}.txt"
+echo '{{name}}' > new-template/.hidden
+printf '#!/bin/sh\necho {{name}}\n' > new-template/run.sh
+chmod +x new-template/run.sh
+printf 'a\0{{name}}' > new-template/binary
+cmake -DTEMPLATE=new-template -DDESTINATION=new -DNAME=MyBot -P "$NEW"
+test "$(cat new/MyBot/mybot.txt)" = 'MyBot is in mybot; [[kept]] \n'
+test "$(cat new/.hidden)" = MyBot
+test -x new/run.sh
+grep -q "echo MyBot" new/run.sh
+test -d new/empty
+cmp new-template/binary new/binary
+]=])
+
+# new.cmake doesn't create into a folder that has files, even hidden ones
+check(new-not-empty STOPS "new.cmake can't create MyBot in" SCRIPT [=[
+rm -rf empty-template full
+mkdir empty-template full
+touch full/.hidden
+cmake -DTEMPLATE=empty-template -DDESTINATION=full -DNAME=MyBot -P "$NEW"
+]=])
+
 # The library template builds with its placeholders filled in, runs its test, and packages, also as header-only
 check(template SCRIPT [=[
 rm -rf units
-cp -R "$CONDA_PREFIX/share/v5-cmake/templates/library" units
-find units -depth -name '*{{name}}*' -execdir sh -c 'mv "$1" "$(echo "$1" | sed s/{{name}}/units/g)"' _ {} \;
-find units -type f -exec sed -i -e 's/[{][{]name[}][}]/units/g' -e 's/[{][{]package[}][}]/units/g' {} +
+cmake -DTEMPLATE="$CONDA_PREFIX/share/v5-cmake/templates/library" -DDESTINATION=units -DNAME=units -P "$NEW"
 grep -q "name: units" units/recipe/recipe.yaml
 # Its environment and recipe start on this version
 grep -q 'v5-cmake = "~=[0-9]' units/pixi.toml
