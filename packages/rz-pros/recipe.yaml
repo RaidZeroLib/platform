@@ -9,7 +9,7 @@ package:
   version: ${{ kernel_version }}
 
 build:
-  number: 5
+  number: 6
   noarch: generic
   script:
     - mkdir -p "$PREFIX/share/rz-pros"
@@ -31,7 +31,7 @@ tests:
     script:
       - export XDG_CACHE_HOME="$PWD/cache"
       # The project template builds, with its placeholders filled in
-      - sh tests/new.sh project robot
+      - cmake -DTEMPLATE="$CONDA_PREFIX/share/rz-pros/templates/project" -DDESTINATION=robot -DNAME=robot -P "$CONDA_PREFIX/share/v5-cmake/new.cmake"
       - test -f robot/.gitignore
       - test -f robot/.gitattributes
       - grep -q 'rz-pros = "~=[0-9]' robot/pixi.toml
@@ -39,7 +39,7 @@ tests:
       - cmake --build robot/build
       - grep -q "Hello from robot" robot/build/robot.bin
       # The library template builds its example, installs, and passes the library check
-      - sh tests/new.sh library Timer
+      - cmake -DTEMPLATE="$CONDA_PREFIX/share/rz-pros/templates/library" -DDESTINATION=Timer -DNAME=Timer -P "$CONDA_PREFIX/share/v5-cmake/new.cmake"
       - grep -q 'rz-pros = "~=[0-9]' Timer/pixi.toml
       - grep -qx "  name. timer" Timer/recipe/recipe.yaml
       - test "$(grep -c 'rz-pros ~=[0-9]' Timer/recipe/recipe.yaml)" = 2
