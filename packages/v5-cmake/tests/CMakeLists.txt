@@ -42,6 +42,15 @@ cmake --build project
 grep -q "include/c++" project/compile_commands.json
 ]=])
 
+# Rebuild a missing binary without modifying any inputs.
+check(program-artifacts NEEDS project SCRIPT [=[
+test -s project/programs/robot.elf
+test -s project/programs/robot.bin
+rm project/programs/robot.bin
+cmake --build project --target v5-bin-robot
+test -s project/programs/robot.bin
+]=])
+
 # The libraries from v5_library, installed as source, for the tests below to build. The robot folder, which none of
 # them names, doesn't ship. The test platform goes in too, so that each library's file finds it there, as a library's
 # recipe would have rz-pros installed.
@@ -149,6 +158,9 @@ check(host SCRIPT [=[
 cmake -S "$TESTS/host" -B host -G Ninja
 cmake --build host
 host/counter-test
+# v5_test registers the test with CTest too
+ctest --test-dir host --output-on-failure | tee host-ctest.log
+grep -q "100% tests passed" host-ctest.log
 ]=])
 
 check(host-check NEEDS host SCRIPT [=[

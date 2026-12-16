@@ -9,7 +9,7 @@ package:
   version: ${{ kernel_version }}
 
 build:
-  number: 7
+  number: 8
   noarch: generic
   script:
     - mkdir -p "$PREFIX/share/rz-pros"
@@ -20,7 +20,7 @@ build:
 
 requirements:
   run:
-    - v5-cmake 0.1.*
+    - v5-cmake >=0.1.1,<0.2
     # PROS kernel 4.2.3 and LVGL 9.2.0 are built with GCC 14.3
     - v5-gcc 14.3.*
 
@@ -40,7 +40,7 @@ tests:
       - grep -q 'rz-pros = "~=[0-9]' robot/pixi.toml
       - cmake -S robot --preset v5
       - cmake --build robot/build
-      - grep -q "Hello from robot" robot/build/robot.bin
+      - grep -q "Hello from robot" robot/build/programs/robot.bin
       # The library template builds its example, installs, and passes the library check
       - cmake -DTEMPLATE="$CONDA_PREFIX/share/rz-pros/templates/library" -DDESTINATION=Timer -DNAME=Timer -P "$CONDA_PREFIX/share/v5-templates/new.cmake"
       - grep -q 'rz-pros = "~=[0-9]' Timer/pixi.toml
@@ -48,7 +48,7 @@ tests:
       - test "$(grep -c 'rz-pros ~=[0-9]' Timer/recipe/recipe.yaml)" = 2
       - cmake -S Timer --preset v5
       - cmake --build Timer/build
-      - grep -q "Hello from Timer" Timer/build/example.bin
+      - grep -q "Hello from Timer" Timer/build/programs/example.bin
       - cmake --install Timer/build --prefix timer-install
       - test -f timer-install/include/Timer/Timer.hpp
       - test ! -e timer-install/share/Timer/src/main.cpp
@@ -56,7 +56,7 @@ tests:
       # A library without a platform still links PROS's libm, and v5::asset reads assets with PROS's GCC 14
       - cmake -S tests/library --preset v5
       - cmake --build tests/library/build
-      - grep -q "Read with v5::asset on GCC 14" tests/library/build/example.bin
+      - grep -q "Read with v5::asset on GCC 14" tests/library/build/programs/example.bin
 
 about:
   homepage: https://github.com/RaidZeroLib/platform

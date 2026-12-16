@@ -1,20 +1,30 @@
 package:
   name: v5-cmake
-  version: 0.1.0
+  version: 0.1.1
+
+source:
+  path: driver
 
 build:
   number: 6
-  noarch: generic
+  noarch: python
+  python:
+    entry_points:
+      - v5-cmake = v5_cmake:main
   script:
+    - python -m pip install . --no-build-isolation --no-deps
     - mkdir -p "$PREFIX/share/v5-cmake"
     - cp "$RECIPE_DIR"/cmake/*.cmake "$PREFIX/share/v5-cmake/"
     - cp -R "$RECIPE_DIR/cmake/check-library" "$PREFIX/share/v5-cmake/"
     - cp -R "$RECIPE_DIR/include" "$PREFIX/share/v5-cmake/"
 
 requirements:
+  host:
+    - python >=3.11
+    - pip
+    - setuptools
   run:
-    # Any version: platforms pin the one they're built with
-    - v5-gcc
+    - python >=3.11
     - cmake >=4.0
     - ninja
 
@@ -25,8 +35,10 @@ tests:
     requirements:
       run:
         - gxx
+        - v5-gcc
         - gtest
     script:
+      - v5-cmake --help
       - cmake -S tests -B tests-build -G Ninja
       - ctest --test-dir tests-build --output-on-failure --parallel
 
