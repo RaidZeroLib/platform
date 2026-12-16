@@ -177,7 +177,7 @@ def run(args: argparse.Namespace) -> None:
         build_command.extend(("--target", args.target))
     subprocess.run(build_command, cwd=root, check=True)
     if args.command == "test":
-        command = [tool("ctest"), "--test-dir", str(build), "--output-on-failure"]
+        command = [tool("ctest"), "--test-dir", str(build), "--output-on-failure", "--no-tests=error"]
         for flag, value in (("-R", args.tests_regex), ("-L", args.label_regex)):
             if value is not None:
                 command.extend((flag, value))
@@ -188,7 +188,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="v5-cmake")
     commands = parser.add_subparsers(dest="command", required=True)
     configure = commands.add_parser("configure")
-    configure.add_argument("--mode", required=True, choices=("v5", "host", "package"))
+    configure.add_argument("--mode", required=True, choices=("v5", "host"))
     build = commands.add_parser("build")
     build.add_argument("--target")
     tests = commands.add_parser("test")

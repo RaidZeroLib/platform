@@ -105,6 +105,7 @@ cmake -DPREFIX="$PWD/install-broken" -DLIBRARIES=sign -P "$CHECK"
 # Libraries that build in their author's project but not in a team's
 check(leaky SCRIPT [=[
 cmake -S "$TESTS/leaky" -B leaky -G Ninja --toolchain "$TOOLCHAIN"
+cmake --build leaky --target unbuilt definitions
 cmake --install leaky --prefix install-leaky
 ]=])
 
@@ -115,6 +116,11 @@ cmake -DPREFIX="$PWD/install-leaky" -DLIBRARIES=leaky -P "$CHECK"
 # The library's sources compile in the check too, not only its headers
 check(leaky-sources NEEDS leaky STOPS "secret.hpp: No such file" SCRIPT [=[
 cmake -DPREFIX="$PWD/install-leaky" -DLIBRARIES=unbuilt -P "$CHECK"
+]=])
+
+# Directory definitions are available to the author but are not part of the installed library.
+check(leaky-definitions NEEDS leaky STOPS "error: #error AUTHOR_DEFINITION is required" SCRIPT [=[
+cmake -DPREFIX="$PWD/install-leaky" -DLIBRARIES=definitions -P "$CHECK"
 ]=])
 
 # Headers compile with the standard their library says it needs
@@ -187,8 +193,22 @@ cmake --build host-tests-off
 test ! -e host-tests-off/counter-test
 ]=])
 
-check(host-tests-on-v5 STOPS "BUILD_TESTING enables host tests, but this build uses the V5 toolchain" SCRIPT [=[
+check(host-tests-on-v5 STOPS "v5_test(counter-test) is a test that runs on this computer, but this build uses the V5 toolchain" SCRIPT [=[
 cmake -S "$TESTS/host" -B host-tests-on-v5 -G Ninja --toolchain "$TOOLCHAIN" -DBUILD_TESTING=ON
+]=])
+
+check(cross-project-tests SCRIPT [=[
+mkdir -p cross-test-source
+cat > cross-test-source/CMakeLists.txt <<'EOF'
+cmake_minimum_required(VERSION 4.0)
+project(cross-tests C CXX)
+option(BUILD_TESTING "Build tests" OFF)
+include(CTest)
+find_package(v5-cmake REQUIRED)
+add_test(NAME cross-project-test COMMAND "${CMAKE_COMMAND}" -E true)
+EOF
+cmake -S cross-test-source -B cross-tests -G Ninja --toolchain "$TOOLCHAIN" -DBUILD_TESTING=ON
+ctest --test-dir cross-tests --no-tests=error
 ]=])
 
 check(local-library SCRIPT [=[
@@ -241,7 +261,7 @@ touch pixi.toml
 export PIXI_PROJECT_MANIFEST="$PWD/pixi.toml" PIXI_ENVIRONMENT_NAME=host
 v5-cmake configure --mode host
 grep -Fx 'BUILD_TESTING:BOOL=OFF' build/host/CMakeCache.txt
-v5-cmake configure --mode package -DBUILD_TESTING=ON -DNAME=first '-DNAME:STRING=second; x=y'
+v5-cmake configure --mode host -DBUILD_TESTING=ON -DNAME=first '-DNAME:STRING=second; x=y'
 grep -Fx 'NAME:STRING=second; x=y' build/host/CMakeCache.txt
 v5-cmake configure --mode host
 grep -Fx 'BUILD_TESTING:BOOL=ON' build/host/CMakeCache.txt
@@ -251,4 +271,6 @@ v5-cmake configure --mode host -DBUILD_TESTING=OFF
 v5-cmake test -DTEST_VALUE=enabled -R counter
 test -x build/host/counter-test
 grep -Fx 'TEST_VALUE:UNINITIALIZED=enabled' build/host/CMakeCache.txt
+if v5-cmake test -R '^missing-test$' > empty-test.log 2>&1; then exit 1; fi
+grep -F 'No tests were found' empty-test.log
 ]=])

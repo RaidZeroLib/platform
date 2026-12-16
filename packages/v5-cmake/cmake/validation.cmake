@@ -1,0 +1,80 @@
+# Deferred checks for declared language levels and source distribution.
+
+function(_v5_defer function)
+    # DEFER would otherwise expand the arguments in the top-level directory at execution.
+    set(arguments "")
+    foreach(argument IN LISTS ARGN)
+        string(APPEND arguments " [[${argument}]]")
+    endforeach()
+    cmake_language(EVAL CODE "cmake_language(DEFER DIRECTORY [[${CMAKE_SOURCE_DIR}]] CALL ${function}${arguments})")
+endfunction()
+
+# CMake can raise a target's dialect to satisfy transitive usage requirements.
+# This check enforces the library or executable's explicit v5_* declaration.
+
+function(_v5_standard_check caller target)
+    set(order 98 11 14 17 20 23 26)
+    get_target_property(standard ${target} V5_CXX_STANDARD)
+    list(FIND order ${standard} own)
+    get_property(links TARGET ${target} PROPERTY LINK_LIBRARIES)
+    get_property(interface_links TARGET ${target} PROPERTY INTERFACE_LINK_LIBRARIES)
+    set(seen "")
+    foreach(direct IN LISTS links interface_links)
+        set(pending "${direct}")
+        while(pending)
+            list(POP_FRONT pending link)
+            # A static library's private links, as $<LINK_ONLY:...>, pass on no compile requirements
+            if(NOT TARGET "${link}" OR link IN_LIST seen)
+                continue()
+            endif()
+            list(APPEND seen "${link}")
+            get_property(features TARGET ${link} PROPERTY INTERFACE_COMPILE_FEATURES)
+            foreach(feature IN LISTS features)
+                if(feature MATCHES "^cxx_std_([0-9]+)$")
+                    list(FIND order ${CMAKE_MATCH_1} needed)
+                    if(needed GREATER own)
+                        if(link STREQUAL direct)
+                            set(through "")
+                        else()
+                            set(through " through ${link}")
+                        endif()
+                        message(FATAL_ERROR "${caller} has CXX_STANDARD ${standard}, but links ${direct}, which needs "
+                            "C++${CMAKE_MATCH_1}${through}: raise it to ${CMAKE_MATCH_1}.")
+                    endif()
+                endif()
+            endforeach()
+            get_property(next TARGET ${link} PROPERTY INTERFACE_LINK_LIBRARIES)
+            list(APPEND pending ${next})
+        endwhile()
+    endforeach()
+endfunction()
+
+# A downstream build cannot see sources and target dependencies omitted from the shipped declaration.
+# The independent consumer checks whether the code relies on author-only includes or definitions.
+
+function(_v5_library_check name)
+    get_target_property(file ${name} V5_LIBRARY_FILE)
+    get_target_property(directory ${name} SOURCE_DIR)
+    get_target_property(shipped ${name} V5_LIBRARY_SHIPPED)
+    get_property(sources TARGET ${name} PROPERTY SOURCES)
+    foreach(source IN LISTS sources)
+        cmake_path(ABSOLUTE_PATH source BASE_DIRECTORY "${directory}")
+        cmake_path(IS_PREFIX CMAKE_BINARY_DIR "${source}" generated)
+        if(NOT source MATCHES "\\$<" AND NOT generated AND NOT source IN_LIST shipped)
+            message(FATAL_ERROR "${name} has the source ${source}, which doesn't ship with it: pass it to "
+                "v5_library(${name}) in ${file}.")
+        endif()
+    endforeach()
+    get_property(links TARGET ${name} PROPERTY LINK_LIBRARIES)
+    get_property(interface_links TARGET ${name} PROPERTY INTERFACE_LINK_LIBRARIES)
+    foreach(link IN LISTS links interface_links)
+        if(TARGET "${link}")
+            get_target_property(imported ${link} IMPORTED)
+            get_target_property(library_file ${link} V5_LIBRARY_FILE)
+            if(NOT imported AND NOT library_file)
+                message(FATAL_ERROR "${name} links ${link}, which a team's project won't have: link packages from "
+                    "find_package, or libraries from v5_library.")
+            endif()
+        endif()
+    endforeach()
+endfunction()

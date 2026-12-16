@@ -1,6 +1,7 @@
 """Render the C++ definitions for a target's embedded assets."""
 
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -8,7 +9,12 @@ import sys
 def render(owner: str, assets: list[str]) -> str:
     parts = ["#include <v5/assets.hpp>\n"]
     owner_argument = f"{json.dumps(owner)}, " if owner else ""
+    paths = {}
     for index, (name, path) in enumerate(zip(assets[::2], assets[1::2], strict=True)):
+        if name in paths:
+            first, second = (os.path.relpath(source) for source in (paths[name], path))
+            raise ValueError(f"assets {first} and {second}, both named {name}: rename one of them")
+        paths[name] = path
         symbol = f"v5_asset_{index}"
         assembly = (
             f'.pushsection .rodata.{symbol}, "a"\n'
@@ -31,6 +37,9 @@ template <> std::span<const std::byte> v5::asset<{owner_argument}{asset_name}>()
 if __name__ == "__main__":
     output, owner, *assets = sys.argv[1:]
     destination = Path(output)
-    content = render(owner, assets).encode()
+    try:
+        content = render(owner, assets).encode()
+    except ValueError as error:
+        sys.exit(str(error))
     if not destination.is_file() or destination.read_bytes() != content:
         destination.write_bytes(content)

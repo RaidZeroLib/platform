@@ -1,2 +1,5 @@
 find_package(v5-cmake REQUIRED)
 v5_library(unbuilt SOURCES src/unbuilt HEADERS include/unbuilt CXX_STANDARD 20)
+if(NOT DEFINED V5_LIBRARY_INCLUDE)
+    target_include_directories(unbuilt PRIVATE secret)
+endif()

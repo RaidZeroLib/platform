@@ -25,7 +25,7 @@ channels = ["file:///path/to/platform/output", "conda-forge"]
 ## Building with v5-cmake
 
 Run `v5-cmake build` in a Pixi environment with a V5 toolchain. Use `--target` to select a CMake target.
-`v5-cmake configure --mode v5|host|package` configures the environment's build directory and updates the editor
+`v5-cmake configure --mode v5|host` configures the environment's build directory and updates the editor
 database. `v5-cmake test` enables host tests, builds, and runs CTest.
 
 All three commands accept repeatable `-DKEY[:TYPE]=VALUE` definitions in order. CMake caches these settings for
