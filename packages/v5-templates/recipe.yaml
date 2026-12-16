@@ -24,7 +24,7 @@ tests:
         - tests/
     requirements:
       run:
-        - v5-cmake ==${{ v5_cmake_version }}
+        - v5-cmake >=0.1.0,<0.2
         - gxx 15.*
         - gtest 1.*
     script:
