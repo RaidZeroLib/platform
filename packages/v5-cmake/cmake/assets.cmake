@@ -1,0 +1,57 @@
+# Discover assets and attach the generated source and its file dependencies to each target.
+
+add_library(v5::assets INTERFACE IMPORTED GLOBAL)
+target_include_directories(v5::assets INTERFACE "${CMAKE_CURRENT_LIST_DIR}/include")
+target_compile_features(v5::assets INTERFACE cxx_std_20)
+
+function(_v5_assets caller target ship)
+    get_target_property(type ${target} TYPE)
+    if(type STREQUAL "EXECUTABLE")
+        set(owner "")
+        set(scope PRIVATE)
+    else()
+        set(owner "${target}")
+        set(scope PUBLIC)
+    endif()
+    set(assets "")
+    set(render_arguments "")
+    foreach(path IN LISTS ARGN)
+        _v5_path("${caller}" ASSETS "${path}" absolute)
+        if(IS_DIRECTORY "${absolute}")
+            set(folder "${absolute}")
+            file(GLOB_RECURSE files CONFIGURE_DEPENDS RELATIVE "${absolute}" "${absolute}/*")
+        else()
+            cmake_path(GET absolute PARENT_PATH folder)
+            cmake_path(GET absolute FILENAME files)
+        endif()
+        # Each file: checked, shipped, and given its definition
+        foreach(file IN LISTS files)
+            set(asset "${folder}/${file}")
+            cmake_path(RELATIVE_PATH asset BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE source)
+            if(ship AND source MATCHES "^\\.\\./")
+                message(FATAL_ERROR "${caller} has ASSETS ${path}, which is outside the project, so it can't ship.")
+            endif()
+            list(APPEND assets "${asset}")
+            if(ship)
+                cmake_path(GET source PARENT_PATH directory)
+                _v5_install_file(${target} "${asset}" "share/${target}/${directory}")
+            endif()
+            list(APPEND render_arguments "${file}" "${asset}")
+        endforeach()
+    endforeach()
+    # Written only when it changes, and rebuilt when an asset does. Never link-time optimized, which could compile its
+    # assembly apart from the functions that read the symbols, and gains nothing for these few small functions.
+    set(generated "${CMAKE_CURRENT_BINARY_DIR}/${target}-assets.cpp")
+    set(renderer "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/render-assets.py")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${renderer}")
+    find_program(_v5_python NAMES python3 python
+        PATHS "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../bin" "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
+        NO_DEFAULT_PATH NO_CACHE)
+    find_program(_v5_python NAMES python3 python NO_CACHE REQUIRED)
+    execute_process(COMMAND "${_v5_python}" "${renderer}" "${generated}" "${owner}" ${render_arguments}
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        COMMAND_ERROR_IS_FATAL ANY)
+    set_source_files_properties("${generated}" PROPERTIES OBJECT_DEPENDS "${assets}" COMPILE_OPTIONS -fno-lto)
+    target_sources(${target} PRIVATE "${generated}")
+    target_link_libraries(${target} ${scope} v5::assets)
+endfunction()

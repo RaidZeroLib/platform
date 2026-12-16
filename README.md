@@ -22,6 +22,21 @@ Packages land in `output/`, which works as a local channel:
 channels = ["file:///path/to/platform/output", "conda-forge"]
 ```
 
+## Building with v5-cmake
+
+Run `v5-cmake build` in a Pixi environment with a V5 toolchain. Use `--target` to select a CMake target.
+`v5-cmake configure --mode v5|host` configures the environment's build directory and updates the editor
+database. `v5-cmake test` enables host tests, builds, and runs CTest.
+
+All three commands accept repeatable `-DKEY[:TYPE]=VALUE` definitions in order. CMake caches these settings for
+later builds in the same environment. Fresh configurations default `BUILD_TESTING` to OFF, and the test command
+sets it to ON. In CMake projects, declare the `BUILD_TESTING` option with an OFF default before including CTest.
+
+`v5_library(name LOCAL ...)` creates a library for targets in the same project. Use
+`v5-cmake check-library name` to verify an installed source library with a fresh V5 consumer. Add `--host` to also
+check it with the host compiler. Use `--prefix /path/to/install` when the library is installed outside the driver's
+environment. Omit the name to check every source library in that prefix.
+
 ## Licenses
 
 The files in this repository are MIT licensed. Each package includes its upstream license text, and the toolchain

@@ -15,14 +15,15 @@ build:
 requirements:
   build:
     - gxx
-    - v5-cmake ~=@VERSION@
+    - v5-cmake >=@VERSION@
   run:
-    - v5-cmake ~=@VERSION@
+    - v5-cmake >=@VERSION@
 
 tests:
   - requirements:
       run:
         - gxx
+        - v5-gcc
     script:
       # Builds the library as a team's project would, for V5 and the host
-      - cmake -DPREFIX="$PREFIX" -DHOST=ON -DLIBRARIES={{name}} -P "$PREFIX/share/v5-cmake/check-library.cmake"
+      - v5-cmake check-library --prefix "$PREFIX" --host {{name}}

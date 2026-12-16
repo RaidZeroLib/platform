@@ -1,0 +1,14 @@
+# The platform this environment has: @PLATFORM@, from @PLATFORM_PACKAGE@. A project or library that runs on whichever
+# platform pixi.toml installs finds it with find_package(v5-platform), which sets V5_PLATFORM to its name and makes
+# v5::platform its target.
+#
+# Each platform's package installs this as share/v5-platform/v5-platform-config.cmake, with its own name, package and
+# target filled in from share/v5-cmake/v5-platform-config.cmake.in.
+# Pixi selects the provider through its v5-platform-mutex dependency.
+include(CMakeFindDependencyMacro)
+find_dependency(@PLATFORM_PACKAGE@)
+
+set(V5_PLATFORM @PLATFORM@)
+if(NOT TARGET v5::platform)
+    add_library(v5::platform ALIAS @PLATFORM_TARGET@)
+endif()
