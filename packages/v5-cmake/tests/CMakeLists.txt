@@ -1,6 +1,6 @@
 # v5-cmake's tests, which its recipe runs with v5-cmake installed. Each test is a shell script, which stops at the first
 # command that fails. It runs in the build folder, with $TESTS for this folder, $TOOLCHAIN for the V5 toolchain file,
-# $CHECK for check-library.cmake and $NEW for new.cmake. Each mistakes/cases/<mistake>.cmake is a test too, which its comment describes.
+# and $CHECK for check-library.cmake. Each mistakes/cases/<mistake>.cmake is a test too, which its comment describes.
 # Configure again after changing a comment: the build folder reads them then.
 cmake_minimum_required(VERSION 4.0)
 project(v5-cmake-tests NONE)
@@ -8,7 +8,7 @@ enable_testing()
 
 set(share "$ENV{CONDA_PREFIX}/share/v5-cmake")
 set(environment "TESTS=${CMAKE_CURRENT_SOURCE_DIR}" "TOOLCHAIN=$ENV{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake"
-    "CHECK=${share}/check-library.cmake" "NEW=${share}/new.cmake")
+    "CHECK=${share}/check-library.cmake")
 
 # check(<name> [NEEDS <test>...] [STOPS <message>] SCRIPT <script>)
 #
@@ -40,6 +40,15 @@ cmake -S "$TESTS/project" --preset v5 -B project
 cmake --build project
 # The compiler's own include folders are in compile_commands.json, for clangd
 grep -q "include/c++" project/compile_commands.json
+]=])
+
+# Rebuild a missing binary without modifying any inputs.
+check(program-artifacts NEEDS project SCRIPT [=[
+test -s project/programs/robot.elf
+test -s project/programs/robot.bin
+rm project/programs/robot.bin
+cmake --build project --target v5-bin-robot
+test -s project/programs/robot.bin
 ]=])
 
 # The libraries from v5_library, installed as source, for the tests below to build. The robot folder, which none of
@@ -149,6 +158,9 @@ check(host SCRIPT [=[
 cmake -S "$TESTS/host" -B host -G Ninja
 cmake --build host
 host/counter-test
+# v5_test registers the test with CTest too
+ctest --test-dir host --output-on-failure | tee host-ctest.log
+grep -q "100% tests passed" host-ctest.log
 ]=])
 
 check(host-check NEEDS host SCRIPT [=[
@@ -169,51 +181,22 @@ check(host-program STOPS "v5_program(robot) is a program for V5, but this build 
 cmake -S "$TESTS/mistakes" -B host-program -G Ninja -DMISTAKE=no-platform
 ]=])
 
-# new.cmake fills each placeholder in the names of files and folders and in text files, keeps hidden files, empty
-# folders and permissions, and copies a file it can't read as text as it is
-check(new SCRIPT [=[
-rm -rf new-template new
-mkdir -p "new-template/{{name}}" new-template/empty
-printf '{{name}} is in {{package}}; [[kept]] \\n\n' > "new-template/{{name}}/{{package}}.txt"
-echo '{{name}}' > new-template/.hidden
-printf '#!/bin/sh\necho {{name}}\n' > new-template/run.sh
-chmod +x new-template/run.sh
-printf 'a\0{{name}}' > new-template/binary
-cmake -DTEMPLATE=new-template -DDESTINATION=new -DNAME=MyBot -P "$NEW"
-test "$(cat new/MyBot/mybot.txt)" = 'MyBot is in mybot; [[kept]] \n'
-test "$(cat new/.hidden)" = MyBot
-test -x new/run.sh
-grep -q "echo MyBot" new/run.sh
-test -d new/empty
-cmp new-template/binary new/binary
+# A platform's package fills in v5-platform-config.cmake.in, and find_package(v5-platform) then finds the platform: here
+# a stand-in, whose config makes a platform with v5_platform
+check(platform-config SCRIPT [=[
+rm -rf platform-prefix
+mkdir -p platform-prefix/share/v5-platform platform-prefix/share/stand-in
+sed -e s/@PLATFORM@/stand-in/g -e s/@PLATFORM_PACKAGE@/stand-in/g -e s/@PLATFORM_TARGET@/stand-in::kernel/g \
+    "$CONDA_PREFIX/share/v5-cmake/v5-platform-config.cmake.in" > platform-prefix/share/v5-platform/v5-platform-config.cmake
+printf 'find_package(v5-cmake REQUIRED)\nadd_library(stand-in::kernel INTERFACE IMPORTED)\nv5_platform(stand-in::kernel)\n' \
+    > platform-prefix/share/stand-in/stand-in-config.cmake
+cmake -S "$TESTS/platform-config" -B platform-config -DCMAKE_PREFIX_PATH="$CONDA_PREFIX;$PWD/platform-prefix"
 ]=])
 
-# new.cmake doesn't create into a folder that has files, even hidden ones
-check(new-not-empty STOPS "new.cmake can't create MyBot in" SCRIPT [=[
-rm -rf empty-template full
-mkdir empty-template full
-touch full/.hidden
-cmake -DTEMPLATE=empty-template -DDESTINATION=full -DNAME=MyBot -P "$NEW"
-]=])
-
-# The library template builds with its placeholders filled in, runs its test, and packages, also as header-only
-check(template SCRIPT [=[
-rm -rf units
-cmake -DTEMPLATE="$CONDA_PREFIX/share/v5-cmake/templates/library" -DDESTINATION=units -DNAME=units -P "$NEW"
-grep -q "name: units" units/recipe/recipe.yaml
-# Its environment and recipe start on this version
-grep -q 'v5-cmake = "~=[0-9]' units/pixi.toml
-test "$(grep -c 'v5-cmake ~=[0-9]' units/recipe/recipe.yaml)" = 2
-cmake -S units --preset test
-cmake --build units/build
-units/build/units-test
-cmake -S units -B units/package -G Ninja
-cmake --install units/package --prefix units-install
-cmake -DPREFIX="$PWD/units-install" -DHOST=ON -P "$CHECK"
-sed -i 's/ SOURCES src\/units//' units/cmake/units.cmake
-rm -r units/src units/test
-cmake -S units -B units/header-only -G Ninja
-cmake --install units/header-only --prefix header-only-install
-test ! -e header-only-install/share/units/src
-cmake -DPREFIX="$PWD/header-only-install" -DHOST=ON -P "$CHECK"
+# Without the platform's package, finding v5-platform says which is missing
+check(platform-config-missing NEEDS platform-config STOPS "provided by \"stand-in\"" SCRIPT [=[
+rm -rf platform-prefix-missing
+mkdir -p platform-prefix-missing/share
+cp -R platform-prefix/share/v5-platform platform-prefix-missing/share/
+cmake -S "$TESTS/platform-config" -B platform-config-missing -DCMAKE_PREFIX_PATH="$CONDA_PREFIX;$PWD/platform-prefix-missing"
 ]=])

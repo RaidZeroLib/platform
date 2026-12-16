@@ -1,22 +1,30 @@
 package:
   name: v5-cmake
-  version: 0.1.0
+  version: 0.1.1
+
+source:
+  path: driver
 
 build:
-  number: 5
-  noarch: generic
+  number: 6
+  noarch: python
+  python:
+    entry_points:
+      - v5-cmake = v5_cmake:main
   script:
+    - python -m pip install . --no-build-isolation --no-deps
     - mkdir -p "$PREFIX/share/v5-cmake"
-    - cp "$RECIPE_DIR"/cmake/*.cmake "$PREFIX/share/v5-cmake/"
+    - cp "$RECIPE_DIR"/cmake/*.cmake "$RECIPE_DIR/cmake/v5-platform-config.cmake.in" "$PREFIX/share/v5-cmake/"
     - cp -R "$RECIPE_DIR/cmake/check-library" "$PREFIX/share/v5-cmake/"
     - cp -R "$RECIPE_DIR/include" "$PREFIX/share/v5-cmake/"
-    - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/v5-cmake/"
-    - sed -i "s/@VERSION@/$PKG_VERSION/" "$PREFIX"/share/v5-cmake/templates/library/{pixi.toml,recipe/recipe.yaml}
 
 requirements:
+  host:
+    - python >=3.11
+    - pip
+    - setuptools
   run:
-    # Any version: platforms pin the one they're built with
-    - v5-gcc
+    - python >=3.11
     - cmake >=4.0
     - ninja
 
@@ -27,8 +35,10 @@ tests:
     requirements:
       run:
         - gxx
+        - v5-gcc
         - gtest
     script:
+      - v5-cmake --help
       - cmake -S tests -B tests-build -G Ninja
       - ctest --test-dir tests-build --output-on-failure --parallel
 
@@ -37,5 +47,5 @@ about:
   summary: Build VEX V5 programs and libraries with CMake
   description: |
     CMake functions for V5 programs, libraries and their tests on the host. Libraries ship as source that each program
-    compiles. Includes the check that library recipes run, and the template to create new libraries.
+    compiles. Includes the check that library recipes run.
   license: MIT
