@@ -9,15 +9,15 @@ build:
   number: 0
   noarch: generic
   script:
-    - cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX="$PREFIX"
-    - cmake --install build
+    - cmake -B build/package -G Ninja -DCMAKE_INSTALL_PREFIX="$PREFIX"
+    - cmake --install build/package
 
 requirements:
   build:
     - gxx
-    - v5-cmake >=@VERSION@
+    - v5-cmake ~=@V5_CMAKE_VERSION@
   run:
-    - v5-cmake >=@VERSION@
+    - v5-cmake ~=@V5_CMAKE_VERSION@
 
 tests:
   - requirements:

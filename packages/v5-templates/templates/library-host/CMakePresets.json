@@ -2,10 +2,20 @@
   "version": 6,
   "configurePresets": [
     {
-      "name": "test",
+      "name": "pixi",
+      "hidden": true,
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build",
-      "cacheVariables": { "RZ_BUILD": "test" }
+      "binaryDir": "${sourceDir}/build/${presetName}/$env{PIXI_ENVIRONMENT_NAME}",
+      "cacheVariables": { "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX}" },
+      "condition": { "type": "notEquals", "lhs": "$env{PIXI_ENVIRONMENT_NAME}", "rhs": "" }
+    },
+    {
+      "name": "test",
+      "displayName": "The tests, on this computer",
+      "inherits": "pixi",
+      "cacheVariables": { "V5_TEST": "ON" }
     }
-  ]
+  ],
+  "buildPresets": [{ "name": "test", "configurePreset": "test" }],
+  "testPresets": [{ "name": "test", "configurePreset": "test", "output": { "outputOnFailure": true } }]
 }
