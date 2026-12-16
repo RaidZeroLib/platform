@@ -3,7 +3,7 @@
 
 #include <v5/assets.hpp>
 
-// The program compiles with the standard it names
+// The program picks up the higher standard of its transitive dependency
 static_assert(__cplusplus == 202302L);
 
 // Uses each library and the asset, so linking fails if one is missing

@@ -49,8 +49,8 @@ rm -rf units
 cmake -DTEMPLATE="$CONDA_PREFIX/share/v5-templates/templates/library-host" -DDESTINATION=units -DNAME=units -P "$NEW"
 grep -q "name: units" units/recipe/recipe.yaml
 # Its environment and recipe start on this version
-grep -q 'v5-cmake = "~=[0-9]' units/pixi.toml
-test "$(grep -c 'v5-cmake ~=[0-9]' units/recipe/recipe.yaml)" = 2
+grep -q 'v5-cmake = ">=[0-9]' units/pixi.toml
+test "$(grep -c 'v5-cmake >=[0-9]' units/recipe/recipe.yaml)" = 2
 cmake -S units --preset test
 cmake --build units/build
 units/build/units-test
