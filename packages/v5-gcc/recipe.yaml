@@ -1,71 +1,89 @@
-package:
+recipe:
   name: v5-gcc
   version: ${{ gcc_version }}
 
-source:
-  url: https://developer.arm.com/-/media/Files/downloads/gnu/${{ arm_release }}/binrel/arm-gnu-toolchain-${{ arm_release }}-x86_64-arm-none-eabi.tar.xz
-  sha256: ${{ arm_sha256 }}
-
 build:
-  number: 2
+  number: 3
   skip: not linux64
-  script:
-    - cp -a bin libexec lib arm-none-eabi share "$PREFIX/"
-    - mkdir -p "$PREFIX/share/v5-gcc"
-    - cp "$RECIPE_DIR/cmake/toolchain.cmake" "$PREFIX/share/v5-gcc/"
-  files:
-    include:
-      - bin/**
-      - libexec/**
-      - arm-none-eabi/bin/**
-      - arm-none-eabi/lib/ldscripts/**
-      - lib/bfd-plugins/**
-      - lib/gcc/arm-none-eabi/${{ gcc_version }}/include/**
-      - share/gdb/**
-      - share/v5-gcc/**
-    exclude:
-      - bin/*-gfortran
-      - bin/*-py
-      - libexec/**/f951
-      - libexec/**/install-tools/**
-      - libexec/**/plugin/**
-  dynamic_linking:
-    binary_relocation:
-      - bin/**
-      - arm-none-eabi/bin/**
-      - libexec/**
-      - lib/bfd-plugins/**
 
-requirements:
-  host:
-    - zstd
-    - liblzma
-    - ncurses
-    - libstdcxx
-  run:
-    - v5-sysroot ==${{ gcc_version }}
+outputs:
+  - package:
+      name: v5-toolchain-mutex
+      version: "1.0"
+    build:
+      noarch: generic
+      number: 0
+      string: gcc_0
+    about:
+      summary: Select the V5 GNU toolchain
+      license: MIT
 
-tests:
-  - files:
-      recipe:
-        - tests/
+  - package:
+      name: v5-gcc
+      version: ${{ gcc_version }}
+    source:
+      url: https://developer.arm.com/-/media/Files/downloads/gnu/${{ arm_release }}/binrel/arm-gnu-toolchain-${{ arm_release }}-x86_64-arm-none-eabi.tar.xz
+      sha256: ${{ arm_sha256 }}
+    build:
+      script:
+        - cp -a bin libexec lib arm-none-eabi share "$PREFIX/"
+        - mkdir -p "$PREFIX/share/v5-toolchain"
+        - cp "$RECIPE_DIR/cmake/toolchain.cmake" "$PREFIX/share/v5-toolchain/"
+      files:
+        include:
+          - bin/**
+          - libexec/**
+          - arm-none-eabi/bin/**
+          - arm-none-eabi/lib/ldscripts/**
+          - lib/bfd-plugins/**
+          - lib/gcc/arm-none-eabi/${{ gcc_version }}/include/**
+          - share/gdb/**
+          - share/v5-toolchain/**
+        exclude:
+          - bin/*-gfortran
+          - bin/*-py
+          - libexec/**/f951
+          - libexec/**/install-tools/**
+          - libexec/**/plugin/**
+      dynamic_linking:
+        binary_relocation:
+          - bin/**
+          - arm-none-eabi/bin/**
+          - libexec/**
+          - lib/bfd-plugins/**
+
     requirements:
+      host:
+        - zstd
+        - liblzma
+        - ncurses
+        - libstdcxx
       run:
-        - cmake >=4.0
-        - ninja
-    script:
-      - cmake -S tests -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-gcc/toolchain.cmake"
-      - cmake --build build
-      - arm-none-eabi-objcopy -O binary build/main main.bin
-      - arm-none-eabi-gdb --batch --version
+        - v5-toolchain-mutex ==1.0 gcc_*
+        - v5-sysroot ==${{ gcc_version }}
 
-about:
-  homepage: https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads
-  summary: Arm GNU Toolchain (arm-none-eabi) for building VEX V5 programs
-  description: |
-    The compiler, binutils and gdb of the Arm GNU Toolchain ${{ arm_release }}. The target
-    libraries come from v5-sysroot of the same version.
+    tests:
+      - files:
+          recipe:
+            - tests/
+        requirements:
+          run:
+            - cmake >=4.0
+            - ninja
+        script:
+          - cmake -S tests -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
+          - cmake --build build
+          - arm-none-eabi-objcopy -O binary build/main main.bin
+          - test -s main.bin
+          - arm-none-eabi-gdb --batch --version
 
-    Source: https://developer.arm.com/-/media/Files/downloads/gnu/${{ arm_release }}/srcrel/arm-gnu-toolchain-src-snapshot-${{ arm_release }}.tar.xz
-  license: GPL-3.0-or-later WITH GCC-exception-3.1 AND GPL-3.0-or-later AND LGPL-3.0-or-later
-  license_file: license.txt
+    about:
+      homepage: https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads
+      summary: Arm GNU Toolchain (arm-none-eabi) for building VEX V5 programs
+      description: |
+        The compiler, binutils and gdb of the Arm GNU Toolchain ${{ arm_release }}. The target
+        libraries come from v5-sysroot of the same version.
+
+        Source: https://developer.arm.com/-/media/Files/downloads/gnu/${{ arm_release }}/srcrel/arm-gnu-toolchain-src-snapshot-${{ arm_release }}.tar.xz
+      license: GPL-3.0-or-later WITH GCC-exception-3.1 AND GPL-3.0-or-later AND LGPL-3.0-or-later
+      license_file: license.txt

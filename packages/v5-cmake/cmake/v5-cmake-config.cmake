@@ -27,7 +27,7 @@ target_compile_features(v5::assets INTERFACE cxx_std_20)
 function(_v5_require_toolchain caller)
     if(NOT V5_TOOLCHAIN)
         message(FATAL_ERROR "${caller} is a program for V5, but this build doesn't use the V5 toolchain. Configure "
-            "with `cmake --preset v5`, or pass --toolchain \"$ENV{CONDA_PREFIX}/share/v5-gcc/toolchain.cmake\". "
+            "with `cmake --preset v5`, or pass --toolchain \"$ENV{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake\". "
             "A build folder keeps the compiler it was first configured with, so add --fresh to reconfigure one.")
     endif()
 endfunction()

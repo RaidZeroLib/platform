@@ -35,7 +35,7 @@ tests:
             - cmake >=4.0
             - ninja
         script:
-          - cmake -S tests/v5 -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-gcc/toolchain.cmake"
+          - cmake -S tests/v5 -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
           - cmake --build build
     else:
       - files:

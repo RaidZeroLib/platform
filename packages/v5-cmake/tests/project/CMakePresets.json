@@ -5,7 +5,7 @@
       "name": "v5",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
-      "toolchainFile": "$env{CONDA_PREFIX}/share/v5-gcc/toolchain.cmake"
+      "toolchainFile": "$env{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake"
     }
   ]
 }

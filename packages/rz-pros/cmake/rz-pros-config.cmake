@@ -4,7 +4,7 @@ find_package(v5-cmake REQUIRED)
 
 if(NOT V5_TOOLCHAIN)
     message(FATAL_ERROR "rz-pros builds for V5 with its toolchain. Configure with `cmake --preset v5`, or pass "
-        "--toolchain \"$ENV{CONDA_PREFIX}/share/v5-gcc/toolchain.cmake\".")
+        "--toolchain \"$ENV{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake\".")
 endif()
 
 set(RZ_PROS_KERNEL_VERSION @KERNEL_VERSION@)
