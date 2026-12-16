@@ -155,7 +155,7 @@ cmake --build mistakes/asset-typo 2>&1 | tee /dev/stderr | grep -q "undefined re
 
 # A library also builds with the host's compiler, assets included, for its tests from v5_test
 check(host SCRIPT [=[
-cmake -S "$TESTS/host" -B host -G Ninja
+cmake -S "$TESTS/host" -B host -G Ninja -DBUILD_TESTING=ON
 cmake --build host
 host/counter-test
 # v5_test registers the test with CTest too
@@ -170,7 +170,7 @@ cmake -DPREFIX="$PWD/install-host" -DHOST=ON -P "$CHECK"
 
 # Assets still link with link-time optimization, with each function compiled apart
 check(host-lto SCRIPT [=[
-cmake -S "$TESTS/host" -B host-lto -G Ninja "-DCMAKE_CXX_FLAGS=-flto -flto-partition=max"
+cmake -S "$TESTS/host" -B host-lto -G Ninja -DBUILD_TESTING=ON "-DCMAKE_CXX_FLAGS=-flto -flto-partition=max"
 cmake --build host-lto
 host-lto/counter-test
 grep -A1 -- -fno-lto host-lto/compile_commands.json | grep '"file"' | grep -q counter-assets.cpp
@@ -179,4 +179,36 @@ grep -A1 -- -fno-lto host-lto/compile_commands.json | grep '"file"' | grep -q co
 # A program doesn't build with the host's compiler
 check(host-program STOPS "v5_program(robot) is a program for V5, but this build doesn't use the V5 toolchain" SCRIPT [=[
 cmake -S "$TESTS/mistakes" -B host-program -G Ninja -DMISTAKE=no-platform
+]=])
+
+check(host-tests-off SCRIPT [=[
+cmake -S "$TESTS/host" -B host-tests-off -G Ninja
+cmake --build host-tests-off
+test ! -e host-tests-off/counter-test
+]=])
+
+check(host-tests-on-v5 STOPS "BUILD_TESTING enables host tests, but this build uses the V5 toolchain" SCRIPT [=[
+cmake -S "$TESTS/host" -B host-tests-on-v5 -G Ninja --toolchain "$TOOLCHAIN" -DBUILD_TESTING=ON
+]=])
+
+check(local-library SCRIPT [=[
+cmake -E rm -rf local-source local local-install
+cp -R "$TESTS/local" local-source
+cmake -S local-source -B local -G Ninja --toolchain "$TOOLCHAIN"
+cmake --build local --target first
+test -s local/programs/first.elf
+test -s local/programs/first.bin
+test ! -e local/programs/second.bin
+cmake --build local
+test -s local/programs/second.elf
+test -s local/programs/second.bin
+rm local/programs/second.bin
+cmake --build local --target v5-bin-second
+test -s local/programs/second.bin
+printf 'Updated local asset bytes\n' > local-source/asset.txt
+cp local/programs/first.bin before.bin
+cmake --build local
+if cmp -s before.bin local/programs/first.bin; then exit 1; fi
+cmake --install local --prefix local-install
+test ! -e local-install
 ]=])

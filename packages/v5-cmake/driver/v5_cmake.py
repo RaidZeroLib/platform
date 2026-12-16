@@ -9,7 +9,7 @@ import shlex
 import shutil
 import subprocess
 import sys
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 
 def read_cache(build: Path) -> dict[str, str]:
@@ -65,7 +65,68 @@ def merge_compile_commands(build_root: Path) -> None:
             temporary.unlink(missing_ok=True)
 
 
+def definition(value: str) -> str:
+    if not re.fullmatch(r"[^:=\s]+(?::[^:=\s]+)?=.*", value, re.DOTALL):
+        raise argparse.ArgumentTypeError("expected KEY[:TYPE]=VALUE")
+    return value
+
+
+def build_definitions(args: argparse.Namespace) -> list[str]:
+    definitions = []
+    for item in args.definitions:
+        key, value = item.split("=", 1)
+        key = key.split(":", 1)[0]
+        if key in {"CMAKE_TOOLCHAIN_FILE", "CMAKE_PREFIX_PATH", "CMAKE_MAKE_PROGRAM", "CMAKE_GENERATOR"}:
+            raise ValueError(f"{key} is set by v5-cmake for the selected mode and Pixi environment")
+        if key == "BUILD_TESTING" and args.command == "test":
+            if value.upper() not in {"1", "ON", "YES", "TRUE", "Y"}:
+                raise ValueError("v5-cmake test requires BUILD_TESTING=ON")
+        definitions.append(f"-D{item}")
+    return definitions
+
+
+def check_library(args: argparse.Namespace) -> None:
+    # The compatibility script can be used with an install prefix separate from the tools.
+    share = args.share if args.share else Path(sys.prefix) / "share/v5-cmake"
+    prefix = args.prefix.resolve() if args.prefix else Path(sys.prefix).resolve()
+    libraries = {
+        config.parent.name
+        for config in prefix.glob("share/cmake/*/*Config.cmake")
+        if config.name == f"{config.parent.name}Config.cmake"
+        and (prefix / "share" / config.parent.name / "CMakeLists.txt").is_file()
+    }
+    selected = args.names or sorted(libraries)
+    for name in selected:
+        if name not in libraries:
+            raise ValueError(f"found no library {name} from v5_library in {prefix}")
+    if not selected:
+        raise ValueError(f"found no libraries from v5_library in {prefix}")
+
+    toolchain = share.parent / "v5-toolchain/toolchain.cmake"
+    if not toolchain.is_file():
+        raise ValueError(f"missing {toolchain}. Install a V5 toolchain such as v5-gcc.")
+    modes = [("V5", ["--toolchain", str(toolchain)])]
+    if args.host:
+        modes.append(("host", ["-DCMAKE_TOOLCHAIN_FILE="]))
+    for name in selected:
+        for mode, options in modes:
+            print(f"Checking {name} on {mode}", flush=True)
+            with TemporaryDirectory(prefix="v5-check-") as build:
+                try:
+                    subprocess.run([
+                        args.cmake, "-S", str(share / "check-library"), "-B", build, "-G", "Ninja",
+                        f"-DCMAKE_PREFIX_PATH={prefix}", f"-DV5_CHECK_PREFIX={prefix}", f"-DLIBRARY={name}",
+                        *options,
+                    ], check=True)
+                    subprocess.run([args.cmake, "--build", build], check=True)
+                except subprocess.CalledProcessError:
+                    print(f"{name} doesn't build on {mode} in a project of its own: see above.", file=sys.stderr)
+                    raise
+        print(f"Checked {name}", flush=True)
+
+
 def run(args: argparse.Namespace) -> None:
+    definitions = build_definitions(args)
     manifest = os.environ.get("PIXI_PROJECT_MANIFEST")
     prefix_name = os.environ.get("CONDA_PREFIX")
     environment = os.environ.get("PIXI_ENVIRONMENT_NAME", "")
@@ -93,14 +154,19 @@ def run(args: argparse.Namespace) -> None:
     configure = [
         cmake, "-S", str(root), "-B", str(build), "-G", "Ninja",
         f"-DCMAKE_PREFIX_PATH={prefix}", f"-DCMAKE_MAKE_PROGRAM={tool('ninja')}",
-        f"-DV5_TEST={'ON' if args.command == 'test' or mode == 'host' else 'OFF'}",
     ]
     cache = read_cache(build)
-    if cache and cache.get("CMAKE_TOOLCHAIN_FILE", "") != toolchain:
+    fresh = bool(cache) and cache.get("CMAKE_TOOLCHAIN_FILE", "") != toolchain
+    if fresh:
         configure.append("--fresh")
     if toolchain:
         configure.extend(("--toolchain", toolchain))
 
+    if args.command == "test":
+        configure.append("-DBUILD_TESTING:BOOL=ON")
+    elif not cache or fresh:
+        configure.append("-DBUILD_TESTING:BOOL=OFF")
+    configure.extend(definitions)
     subprocess.run(configure, cwd=root, check=True)
     merge_compile_commands(build.parent)
 
@@ -121,16 +187,41 @@ def run(args: argparse.Namespace) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="v5-cmake")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("configure").add_argument("--mode", required=True, choices=("v5", "host", "package"))
-    commands.add_parser("build").add_argument("--target")
+    configure = commands.add_parser("configure")
+    configure.add_argument("--mode", required=True, choices=("v5", "host", "package"))
+    build = commands.add_parser("build")
+    build.add_argument("--target")
     tests = commands.add_parser("test")
     tests.add_argument("-R", dest="tests_regex")
     tests.add_argument("-L", dest="label_regex")
+    for command in (configure, build, tests):
+        command.add_argument("-D", dest="definitions", action="append", type=definition, default=[],
+                             metavar="KEY[:TYPE]=VALUE")
+    check = commands.add_parser("check-library", help="build an installed source library in a fresh consumer")
+    check.add_argument("names", metavar="name", nargs="+")
+    check.add_argument("--host", action="store_true", help="also check with the host compiler")
+    check.set_defaults(prefix=None, share=None, cmake="cmake")
+
+    # Used by the original CMake script, which also supports checking every installed library.
+    legacy = commands.add_parser("_check-library", add_help=False)
+    legacy.add_argument("names", nargs="*")
+    legacy.add_argument("--host", action="store_true")
+    legacy.add_argument("--prefix", type=Path, required=True)
+    legacy.add_argument("--share", type=Path, required=True)
+    legacy.add_argument("--cmake", required=True)
+    args = parser.parse_args()
     try:
-        run(parser.parse_args())
+        if args.command in {"check-library", "_check-library"}:
+            check_library(args)
+        else:
+            run(args)
     except subprocess.CalledProcessError as error:
         return error.returncode if error.returncode > 0 else 128 - error.returncode
     except (OSError, ValueError) as error:
         print(f"v5-cmake: {error}", file=sys.stderr)
         return 1
     return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

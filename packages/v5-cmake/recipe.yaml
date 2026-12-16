@@ -1,12 +1,12 @@
 package:
   name: v5-cmake
-  version: 0.1.1
+  version: 0.1.2
 
 source:
   path: driver
 
 build:
-  number: 6
+  number: 0
   noarch: python
   python:
     entry_points:
@@ -14,7 +14,7 @@ build:
   script:
     - python -m pip install . --no-build-isolation --no-deps
     - mkdir -p "$PREFIX/share/v5-cmake"
-    - cp "$RECIPE_DIR"/cmake/*.cmake "$PREFIX/share/v5-cmake/"
+    - cp "$RECIPE_DIR"/cmake/*.* "$PREFIX/share/v5-cmake/"
     - cp -R "$RECIPE_DIR/cmake/check-library" "$PREFIX/share/v5-cmake/"
     - cp -R "$RECIPE_DIR/include" "$PREFIX/share/v5-cmake/"
 

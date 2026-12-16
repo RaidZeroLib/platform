@@ -16,9 +16,14 @@
 include_guard(GLOBAL)
 
 # Host tests are opt-in. The build driver enables them for its test command. Library recipes leave them off.
-option(V5_TEST "Build the tests, on this computer, instead of the program for V5" OFF)
-# For ctest to run the tests from v5_test. It only works here, in the folder that finds v5-cmake: not in a function.
-enable_testing()
+option(BUILD_TESTING "Build host tests" OFF)
+if(BUILD_TESTING)
+    if(V5_TOOLCHAIN)
+        message(FATAL_ERROR "BUILD_TESTING enables host tests, but this build uses the V5 toolchain. "
+            "Set -DBUILD_TESTING=OFF or run `v5-cmake test` in a separate host environment.")
+    endif()
+    enable_testing()
+endif()
 
 # <v5/assets.hpp>, which reads assets: ASSETS links it
 add_library(v5::assets INTERFACE IMPORTED GLOBAL)
@@ -316,7 +321,7 @@ function(v5_program name)
         OUTPUT_NAME "${name}" PREFIX "" SUFFIX .elf
         RUNTIME_OUTPUT_DIRECTORY "${programs}/$<0:>")
     if(arg_ASSETS)
-        _v5_assets("${caller}" ${name} ${arg_ASSETS})
+        _v5_assets("${caller}" ${name} FALSE ${arg_ASSETS})
     endif()
     add_custom_command(TARGET ${name} POST_BUILD
         COMMAND "${CMAKE_OBJCOPY}" -O binary -R .hot_init "$<TARGET_FILE:${name}>" "${binary}"
@@ -338,7 +343,7 @@ function(v5_test name)
     set(caller "v5_test(${name})")
     if(V5_TOOLCHAIN)
         message(FATAL_ERROR "${caller} is a test that runs on this computer, but this build uses the V5 toolchain. "
-            "Configure without it, such as with `cmake --preset test`, in a build folder of its own.")
+            "Configure without it, in a separate host environment with `v5-cmake test`.")
     endif()
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "CXX_STANDARD" "SOURCES;LIBRARIES")
     _v5_arguments("${caller}" "${arg_UNPARSED_ARGUMENTS}" "${arg_KEYWORDS_MISSING_VALUES}")
@@ -347,7 +352,7 @@ function(v5_test name)
     add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
-# _v5_assets(<caller> <target> <path>...)
+# _v5_assets(<caller> <target> <ship> <path>...)
 #
 # Builds the files and folders into target, for v5::asset to read: v5::asset<"file">() for a program's,
 # v5::asset<"library", "file">() for a library's. It generates <target>-assets.cpp, which embeds each file with the
@@ -356,30 +361,23 @@ endfunction()
 # read as wider types. Stops if a path doesn't exist, two files have the same name, or a library's file is outside the
 # project, since it can't ship.
 #
-#   target  The program or library. A library's assets ship with it, unless this is a team's project compiling it.
+#   target  The program or library.
+#   ship    Whether to install the assets with a distributable library.
 #   path    The ASSETS files and folders. A file is named by its path in its folder, or by its own name when listed.
-function(_v5_assets caller target)
-    # A program's assets are its own. A library's are read with its name, and ship with it in the author's project.
+function(_v5_assets caller target ship)
     get_target_property(type ${target} TYPE)
     if(type STREQUAL "EXECUTABLE")
         set(owner "")
         set(scope PRIVATE)
-        set(ship FALSE)
     else()
-        set(owner "\"${target}\", ")
+        set(owner "${target}")
         set(scope PUBLIC)
-        # Set by an installed library's config, which runs its file again in a team's project, where nothing ships
-        if(DEFINED V5_LIBRARY_INCLUDE)
-            set(ship FALSE)
-        else()
-            set(ship TRUE)
-        endif()
     endif()
-    set(code "#include <v5/assets.hpp>\n")
     # Each asset's name, its path in the project for messages, and its absolute path
     set(names "")
     set(sources "")
     set(assets "")
+    set(render_arguments "")
     foreach(path IN LISTS ARGN)
         _v5_path("${caller}" ASSETS "${path}" absolute)
         if(IS_DIRECTORY "${absolute}")
@@ -402,7 +400,6 @@ function(_v5_assets caller target)
                 message(FATAL_ERROR "${caller} has the assets ${other} and ${source}, both named ${file}: rename one "
                     "of them.")
             endif()
-            list(LENGTH names index)
             list(APPEND names "${file}")
             list(APPEND sources "${source}")
             list(APPEND assets "${asset}")
@@ -411,32 +408,20 @@ function(_v5_assets caller target)
                 cmake_path(GET source PARENT_PATH directory)
                 install(FILES "${asset}" DESTINATION "share/${target}/${directory}" COMPONENT ${target})
             endif()
-            # Its bytes between two labels, and v5::asset returning them. The name is escaped for a C++ string.
-            set(symbol "v5_asset_${index}")
-            string(REPLACE "\\" "\\\\" quoted "${file}")
-            string(REPLACE "\"" "\\\"" quoted "${quoted}")
-            string(CONFIGURE [=[
-
-// @source@
-__asm__(R"(
-    .pushsection .rodata.@symbol@, "a"
-    .balign 16
-@symbol@_start:
-    .incbin "@asset@"
-@symbol@_end:
-    .popsection
-)");
-extern const std::byte @symbol@_start[] __asm__("@symbol@_start");
-extern const std::byte @symbol@_end[] __asm__("@symbol@_end");
-template <> std::span<const std::byte> v5::asset<@owner@"@quoted@">() { return {@symbol@_start, @symbol@_end}; }
-]=] definition @ONLY)
-            string(APPEND code "${definition}")
+            list(APPEND render_arguments "${file}" "${asset}")
         endforeach()
     endforeach()
     # Written only when it changes, and rebuilt when an asset does. Never link-time optimized, which could compile its
     # assembly apart from the functions that read the symbols, and gains nothing for these few small functions.
     set(generated "${CMAKE_CURRENT_BINARY_DIR}/${target}-assets.cpp")
-    file(CONFIGURE OUTPUT "${generated}" CONTENT "@code@" @ONLY)
+    set(renderer "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/render-assets.py")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${renderer}")
+    find_program(_v5_python NAMES python3 python
+        PATHS "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../bin" "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
+        NO_DEFAULT_PATH NO_CACHE)
+    find_program(_v5_python NAMES python3 python NO_CACHE REQUIRED)
+    execute_process(COMMAND "${_v5_python}" "${renderer}" "${generated}" "${owner}" ${render_arguments}
+        COMMAND_ERROR_IS_FATAL ANY)
     set_source_files_properties("${generated}" PROPERTIES OBJECT_DEPENDS "${assets}" COMPILE_OPTIONS -fno-lto)
     target_sources(${target} PRIVATE "${generated}")
     target_link_libraries(${target} ${scope} v5::assets)
@@ -457,7 +442,7 @@ function(_v5_ship name file)
     set_property(GLOBAL PROPERTY "v5_shipped ${file}" ${name})
 endfunction()
 
-# v5_library(<name> [SOURCES <file or folder>...] HEADERS <file or folder>... CXX_STANDARD <n>
+# v5_library(<name> [LOCAL] [SOURCES <file or folder>...] HEADERS <file or folder>... CXX_STANDARD <n>
 #            [PLATFORM <target>] [LIBRARIES <target>...] [ASSETS <file or folder>...])
 #
 # A library that ships as source: installing it ships its sources, headers, assets and the file that calls
@@ -466,6 +451,7 @@ endfunction()
 # find each other with find_package too, as teams will. Anything that would work for the author but not in a team's
 # project stops the author's configure instead.
 #
+#   LOCAL         Builds in this project only, with optional HEADERS and CXX_STANDARD (default 26).
 #   SOURCES       Its sources: files, and folders of them, such as src/<name>. Headers in those folders ship with the
 #                 sources. Without SOURCES, it's header-only.
 #   HEADERS       The headers it ships, in include/: files, and folders of them, such as include/<name>. Only these
@@ -477,32 +463,33 @@ endfunction()
 #   ASSETS        Files to build into it, and folders of them, read with v5::asset<"<name>", "file">(). Needs SOURCES.
 function(v5_library name)
     set(caller "v5_library(${name})")
-    # Its file ships, so it holds this library alone
-    if(CMAKE_CURRENT_LIST_FILE STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt")
-        message(FATAL_ERROR "${caller} ships the file that calls it, so call it from its own file, such as "
-            "library.cmake, and include that from CMakeLists.txt.")
-    endif()
-    get_property(previous GLOBAL PROPERTY "v5_library ${CMAKE_CURRENT_LIST_FILE}")
-    if(previous)
-        message(FATAL_ERROR "${caller} is in the same file as v5_library(${previous}), but each library ships its own "
-            "file: give ${name} its own file, such as ${name}.cmake.")
-    endif()
-    set_property(GLOBAL PROPERTY "v5_library ${CMAKE_CURRENT_LIST_FILE}" ${name})
-    cmake_parse_arguments(PARSE_ARGV 1 arg "" "PLATFORM;CXX_STANDARD" "SOURCES;HEADERS;ASSETS;LIBRARIES")
+    cmake_parse_arguments(PARSE_ARGV 1 arg "LOCAL" "PLATFORM;CXX_STANDARD" "SOURCES;HEADERS;ASSETS;LIBRARIES")
     _v5_arguments("${caller}" "${arg_UNPARSED_ARGUMENTS}" "${arg_KEYWORDS_MISSING_VALUES}")
-    if(NOT arg_HEADERS)
+    # An installed library runs the same declaration as its producer.
+    set(publish FALSE)
+    if(NOT arg_LOCAL AND NOT DEFINED V5_LIBRARY_INCLUDE)
+        set(publish TRUE)
+        # Its file ships, so it holds this library alone
+        if(CMAKE_CURRENT_LIST_FILE STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt")
+            message(FATAL_ERROR "${caller} ships the file that calls it, so call it from its own file, such as "
+                "library.cmake, and include that from CMakeLists.txt.")
+        endif()
+        get_property(previous GLOBAL PROPERTY "v5_library ${CMAKE_CURRENT_LIST_FILE}")
+        if(previous)
+            message(FATAL_ERROR "${caller} is in the same file as v5_library(${previous}), but each library ships its own "
+                "file: give ${name} its own file, such as ${name}.cmake.")
+        endif()
+        set_property(GLOBAL PROPERTY "v5_library ${CMAKE_CURRENT_LIST_FILE}" ${name})
+    endif()
+    if(NOT arg_LOCAL AND NOT arg_HEADERS)
         message(FATAL_ERROR "${caller} needs HEADERS, the files and folders of include/ it ships, such as "
             "include/${name}.")
     endif()
     if(NOT arg_CXX_STANDARD)
-        message(FATAL_ERROR "${caller} needs CXX_STANDARD, the oldest C++ standard its code needs, such as 20.")
-    endif()
-    # The same file builds it in two places: the author's project, which ships it, and a team's, which compiles it from
-    # what shipped. The installed package's config sets V5_LIBRARY_INCLUDE before running it.
-    if(DEFINED V5_LIBRARY_INCLUDE)
-        set(installed TRUE)
-    else()
-        set(installed FALSE)
+        if(NOT arg_LOCAL)
+            message(FATAL_ERROR "${caller} needs CXX_STANDARD, the oldest C++ standard its code needs, such as 20.")
+        endif()
+        set(arg_CXX_STANDARD 26)
     endif()
     if(arg_ASSETS AND NOT arg_SOURCES)
         message(FATAL_ERROR "${caller} has ASSETS but no SOURCES: a header-only library has nothing to link them "
@@ -517,7 +504,9 @@ function(v5_library name)
         add_library(${name} STATIC ${sources})
         # The include folders of the project's own folder don't reach it in a team's project, so they don't here either,
         # and it compiles the same in both
-        set_target_properties(${name} PROPERTIES INCLUDE_DIRECTORIES "")
+        if(NOT arg_LOCAL)
+            set_target_properties(${name} PROPERTIES INCLUDE_DIRECTORIES "")
+        endif()
         set(scope PUBLIC)
         _v5_target(${name})
     endif()
@@ -528,18 +517,23 @@ function(v5_library name)
         target_link_libraries(${name} ${scope} ${arg_PLATFORM})
     endif()
     _v5_link("${caller}" ${name} ${scope} ${arg_LIBRARIES})
-    set_target_properties(${name} PROPERTIES
-        V5_LIBRARY_FILE "${CMAKE_CURRENT_LIST_FILE}" V5_LIBRARY_PLATFORM "${platform}")
+    set_target_properties(${name} PROPERTIES V5_LIBRARY_PLATFORM "${platform}")
+    if(NOT arg_LOCAL)
+        set_target_properties(${name} PROPERTIES V5_LIBRARY_FILE "${CMAKE_CURRENT_LIST_FILE}")
+    endif()
+    _v5_defer(_v5_library_platform_check ${name})
     if(arg_ASSETS)
-        _v5_assets("${caller}" ${name} ${arg_ASSETS})
+        _v5_assets("${caller}" ${name} "${publish}" ${arg_ASSETS})
     endif()
 
     # The headers it ships, in the project or, in a team's project, in the prefix. Each must be in include/.
-    if(installed)
-        cmake_path(GET V5_LIBRARY_INCLUDE PARENT_PATH root)
+    if(DEFINED V5_LIBRARY_INCLUDE AND NOT arg_LOCAL)
+        set(include_root "${V5_LIBRARY_INCLUDE}")
     else()
-        set(root "${CMAKE_CURRENT_SOURCE_DIR}")
+        set(include_root "${CMAKE_CURRENT_SOURCE_DIR}/include")
     endif()
+    cmake_path(GET include_root PARENT_PATH root)
+    target_include_directories(${name} ${scope} "${include_root}")
     set(headers "")
     foreach(path IN LISTS arg_HEADERS)
         cmake_path(ABSOLUTE_PATH path BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" NORMALIZE OUTPUT_VARIABLE absolute)
@@ -561,13 +555,13 @@ function(v5_library name)
     # For check-library.cmake, which compiles each of them on its own
     set_target_properties(${name} PROPERTIES V5_LIBRARY_HEADERS "${paths}")
 
-    # In a team's project, that's all: the rest ships it, in the author's
-    if(installed)
-        target_include_directories(${name} ${scope} "${V5_LIBRARY_INCLUDE}")
-        return()
+    if(publish)
+        _v5_publish_library(${name} "${sources}" "${headers}")
     endif()
-    target_include_directories(${name} ${scope} include)
+endfunction()
 
+function(_v5_publish_library name sources headers)
+    set(caller "v5_library(${name})")
     # Its sources and file go to share/<name>/, keeping their paths in the project, and its headers to include/. No two
     # libraries can ship the same file, since installing both would overwrite one with the other.
     set(shipped "")
@@ -585,8 +579,8 @@ function(v5_library name)
     set_target_properties(${name} PROPERTIES V5_LIBRARY_SHIPPED "${shipped}")
     foreach(header IN LISTS headers)
         cmake_path(GET header PARENT_PATH directory)
-        install(FILES "${root}/${header}" DESTINATION "${directory}" COMPONENT ${name})
-        _v5_ship(${name} "${root}/${header}")
+        install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/${header}" DESTINATION "${directory}" COMPONENT ${name})
+        _v5_ship(${name} "${CMAKE_CURRENT_SOURCE_DIR}/${header}")
     endforeach()
 
     # The package's two files: share/<name>/CMakeLists.txt, which runs its file, and the config find_package runs
@@ -595,29 +589,9 @@ function(v5_library name)
     # A folder inherits the settings of the folder that adds it, so a team's add_compile_options, definitions, include
     # folders and flags would reach the library's sources: it compiles with only its author's settings. The cached flags
     # stay, with the toolchain's and any the whole build was configured with.
-    file(CONFIGURE OUTPUT "${package}/CMakeLists.txt" CONTENT [=[
-set_directory_properties(PROPERTIES COMPILE_OPTIONS "" COMPILE_DEFINITIONS "" INCLUDE_DIRECTORIES "" LINK_OPTIONS "")
-set(CMAKE_C_FLAGS "$CACHE{CMAKE_C_FLAGS}")
-set(CMAKE_CXX_FLAGS "$CACHE{CMAKE_CXX_FLAGS}")
-include(@file@)
-]=] @ONLY)
+    configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/library-CMakeLists.txt.in" "${package}/CMakeLists.txt" @ONLY)
     install(FILES "${package}/CMakeLists.txt" DESTINATION "share/${name}" COMPONENT ${name})
-    file(CONFIGURE OUTPUT "${package}/${name}Config.cmake" CONTENT [=[
-# Compiles @name@ from its installed sources, once per project, unless a target of the project has its name.
-block()
-    if(TARGET @name@)
-        get_target_property(file @name@ V5_LIBRARY_FILE)
-        if(NOT file)
-            message(FATAL_ERROR "find_package(@name@) found the library @name@, but this project already has a "
-                "target named @name@: rename that target.")
-        endif()
-    else()
-        cmake_path(SET V5_LIBRARY_INCLUDE NORMALIZE "${CMAKE_CURRENT_LIST_DIR}/../../../include")
-        cmake_path(SET folder NORMALIZE "${CMAKE_CURRENT_LIST_DIR}/../../@name@")
-        add_subdirectory("${folder}" "${CMAKE_BINARY_DIR}/v5-libraries/@name@" EXCLUDE_FROM_ALL SYSTEM)
-    endif()
-endblock()
-]=] @ONLY)
+    configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/library-config.cmake.in" "${package}/${name}Config.cmake" @ONLY)
     install(FILES "${package}/${name}Config.cmake" DESTINATION "share/cmake/${name}" COMPONENT ${name})
     # Lets find_package(${name}) in this project's other libraries find this one, as it finds the installed package
     file(WRITE "${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/${name}Config.cmake" "")
@@ -629,7 +603,7 @@ endfunction()
 #
 # Stops if a library, once the whole project has configured, has something a team's project wouldn't give it: a source
 # that doesn't ship, definitions from add_compile_definitions, an include folder other than include/, or a link to a
-# target the project defines. Also stops if it links a platform other than with PLATFORM.
+# target the project defines.
 #
 #   name  The library, from v5_library.
 function(_v5_library_check name)
@@ -663,6 +637,27 @@ function(_v5_library_check name)
     endforeach()
     get_property(links TARGET ${name} PROPERTY LINK_LIBRARIES)
     get_property(interface_links TARGET ${name} PROPERTY INTERFACE_LINK_LIBRARIES)
+    foreach(link IN LISTS links interface_links)
+        if(TARGET "${link}")
+            get_target_property(aliased ${link} ALIASED_TARGET)
+            if(aliased)
+                set(link ${aliased})
+            endif()
+            get_target_property(imported ${link} IMPORTED)
+            get_target_property(library_file ${link} V5_LIBRARY_FILE)
+            if(NOT imported AND NOT library_file)
+                message(FATAL_ERROR "${name} links ${link}, which a team's project won't have: link packages from "
+                    "find_package, or libraries from v5_library.")
+            endif()
+        endif()
+    endforeach()
+endfunction()
+
+
+# Platform requirements are checked on local, distributable and installed targets.
+function(_v5_library_platform_check name)
+    get_property(links TARGET ${name} PROPERTY LINK_LIBRARIES)
+    get_property(interface_links TARGET ${name} PROPERTY INTERFACE_LINK_LIBRARIES)
     get_target_property(own ${name} V5_LIBRARY_PLATFORM)
     foreach(link IN LISTS links interface_links)
         if(TARGET "${link}")
@@ -673,16 +668,6 @@ function(_v5_library_check name)
                     message(FATAL_ERROR "${name} links ${link}, but it's built for ${own}: a library has one platform.")
                 endif()
                 message(FATAL_ERROR "${name} links ${link}: pass it as v5_library(${name} PLATFORM ${link}).")
-            endif()
-            get_target_property(aliased ${link} ALIASED_TARGET)
-            if(aliased)
-                set(link ${aliased})
-            endif()
-            get_target_property(imported ${link} IMPORTED)
-            get_target_property(library_file ${link} V5_LIBRARY_FILE)
-            if(NOT imported AND NOT library_file)
-                message(FATAL_ERROR "${name} links ${link}, which a team's project won't have: link packages from "
-                    "find_package, or libraries from v5_library.")
             endif()
         endif()
     endforeach()

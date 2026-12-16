@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 4.0)
+project(local-library C CXX)
+find_package(v5-cmake REQUIRED)
+
+add_library(platform INTERFACE)
+target_link_options(platform INTERFACE --specs=nosys.specs)
+v5_platform(platform)
+add_library(settings INTERFACE)
+target_compile_definitions(settings INTERFACE HAS_SETTINGS)
+v5_library(shared LOCAL SOURCES common.cpp ASSETS asset.txt PLATFORM platform LIBRARIES settings)
+add_subdirectory(programs)

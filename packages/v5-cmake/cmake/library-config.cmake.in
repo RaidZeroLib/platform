@@ -1,0 +1,14 @@
+# Compiles @name@ from its installed sources, once per project, unless a target of the project has its name.
+block()
+    if(TARGET @name@)
+        get_target_property(file @name@ V5_LIBRARY_FILE)
+        if(NOT file)
+            message(FATAL_ERROR "find_package(@name@) found the library @name@, but this project already has a "
+                "target named @name@: rename that target.")
+        endif()
+    else()
+        cmake_path(SET V5_LIBRARY_INCLUDE NORMALIZE "${CMAKE_CURRENT_LIST_DIR}/../../../include")
+        cmake_path(SET folder NORMALIZE "${CMAKE_CURRENT_LIST_DIR}/../../@name@")
+        add_subdirectory("${folder}" "${CMAKE_BINARY_DIR}/v5-libraries/@name@" EXCLUDE_FROM_ALL SYSTEM)
+    endif()
+endblock()
