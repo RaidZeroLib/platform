@@ -6,7 +6,9 @@ project({{name}} C CXX)
 # The library, as it ships
 include(cmake/{{name}}.cmake)
 
-if(V5_TEST)
+option(BUILD_TESTING "Build host tests" OFF)
+include(CTest)
+if(BUILD_TESTING)
     # pixi run test: the library's tests, on this computer. They don't ship.
     #
     #   SOURCES       The tests' sources: files, and folders of them.

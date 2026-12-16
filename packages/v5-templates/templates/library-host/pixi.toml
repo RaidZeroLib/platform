@@ -13,9 +13,8 @@ v5-cmake = "~=@V5_CMAKE_VERSION@"
 gxx = "15.*"
 gtest = "1.*"
 
-[feature.test.tasks.test]
-description = "Build and run the tests on this computer"
-cmd = "cmake --preset test && cmake --build --preset test && ctest --preset test"
+[feature.test.tasks]
+test = "v5-cmake test"
 
 [environments]
 host = ["test"]

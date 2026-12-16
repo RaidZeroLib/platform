@@ -9,7 +9,7 @@ recipe:
   version: ${{ kernel_version }}
 
 build:
-  number: 9
+  number: 10
   noarch: generic
 
 outputs:
@@ -20,7 +20,6 @@ outputs:
         - mkdir -p "$PREFIX/share/rz-pros"
         - cp "$RECIPE_DIR"/cmake/*.cmake "$PREFIX/share/rz-pros/"
         - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/rz-pros/"
-        - sed -i "s/@VERSION@/$PKG_VERSION/" "$PREFIX"/share/rz-pros/templates/library/{pixi.toml,recipe/recipe.yaml}
         # find_package(v5-platform) finds PROS
         - mkdir -p "$PREFIX/share/v5-platform"
         - sed -e "s/@PLATFORM@/pros/g" -e "s/@PLATFORM_PACKAGE@/rz-pros/g" -e "s/@PLATFORM_TARGET@/pros::kernel/g" "$BUILD_PREFIX/share/v5-cmake/v5-platform-config.cmake.in" > "$PREFIX/share/v5-platform/v5-platform-config.cmake"
@@ -28,9 +27,9 @@ outputs:
 
     requirements:
       build:
-        - v5-cmake >=0.1.1,<0.2
+        - v5-cmake >=0.1.2,<0.2
       run:
-        - v5-cmake >=0.1.1,<0.2
+        - v5-cmake >=0.1.2,<0.2
         # PROS kernel 4.2.3 and LVGL 9.2.0 are built with GCC 14.3
         - v5-gcc 14.3.*
         - v5-platform-mutex ==1.0 pros_*
@@ -40,7 +39,7 @@ outputs:
             - tests/
         requirements:
           run:
-            - v5-templates
+            - v5-templates >=0.1.2,<0.2
         script:
           - export XDG_CACHE_HOME="$PWD/cache"
           # The platform's generic CMake interface links a standalone program.
@@ -48,12 +47,11 @@ outputs:
           - cmake --build tests/platform/build --target v5-bin-robot
           - grep -q "Hello from v5::platform" tests/platform/build/programs/robot.bin
           # The library template builds its example, installs, and passes the library check
-          - cmake -DTEMPLATE="$CONDA_PREFIX/share/rz-pros/templates/library" -DDESTINATION=Timer -DNAME=Timer -P "$CONDA_PREFIX/share/v5-templates/new.cmake"
-          - grep -q 'rz-pros = "~=[0-9]' Timer/pixi.toml
-          - grep -qx "  name. timer" Timer/recipe/recipe.yaml
-          - test "$(grep -c 'rz-pros ~=[0-9]' Timer/recipe/recipe.yaml)" = 2
-          - cmake -S Timer --preset v5
-          - cmake --build Timer/build
+          - cmake -DTEMPLATE="$CONDA_PREFIX/share/v5-templates/templates/library" -DDESTINATION=Timer -DNAME=Timer -P "$CONDA_PREFIX/share/v5-templates/new.cmake"
+          - cmake -DTEMPLATE="$CONDA_PREFIX/share/rz-pros/templates/library" -DDESTINATION=timer-overlay -DNAME=Timer -P "$CONDA_PREFIX/share/v5-templates/new.cmake"
+          - cp -R timer-overlay/. Timer/
+          - cmake -S Timer -B Timer/build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
+          - cmake --build Timer/build --target v5-bin-example
           - grep -q "Hello from Timer" Timer/build/programs/example.bin
           - cmake --install Timer/build --prefix timer-install
           - test -f timer-install/include/Timer/Timer.hpp

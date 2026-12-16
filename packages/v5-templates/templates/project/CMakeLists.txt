@@ -5,7 +5,9 @@ project({{name}} C CXX)
 
 find_package(v5-cmake REQUIRED)
 
-if(V5_TEST)
+option(BUILD_TESTING "Build host tests" OFF)
+include(CTest)
+if(BUILD_TESTING)
     # pixi run test: the tests, on this computer. They can only use code that doesn't use the platform, such as
     # src/drive.cpp: list those files here.
     #
@@ -14,7 +16,9 @@ if(V5_TEST)
     #   CXX_STANDARD  Optional: the C++ standard they compile with, 26 if left out.
     find_package(GTest REQUIRED)
     v5_test(robot-test SOURCES tests src/drive.cpp LIBRARIES GTest::gtest_main)
-else()
+endif()
+
+if(V5_TOOLCHAIN)
     # pixi v5 build: the program for V5, on the platform pixi.toml installs
     find_package(v5-platform REQUIRED)
     # Find each library you use here, such as find_package(RaidZeroLib-pros REQUIRED).

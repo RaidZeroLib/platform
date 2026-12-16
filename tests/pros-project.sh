@@ -28,11 +28,32 @@ pixi list -e host --json | python3 -c '
 import json
 import sys
 
-assert all(package["name"] != "v5-gcc" for package in json.load(sys.stdin))
+assert all(not package["name"].startswith(("v5-gcc", "v5-toolchain-mutex", "v5-sysroot"))
+           for package in json.load(sys.stdin))
 '
 
+test ! -e .pixi/envs/host/bin/arm-none-eabi-g++
 pixi run -e host test
-pixi run -e host pixi v5 build robot
+test ! -e .pixi/envs/host/bin/arm-none-eabi-g++
+
+cat >> pixi.toml <<'EOF'
+[tool.v5.program.practice]
+environment = "pros"
+target = "robot"
+EOF
+cat >> CMakeLists.txt <<'EOF'
+if(V5_TOOLCHAIN AND DEFINED RZ_ORDER)
+    if(NOT RZ_ORDER STREQUAL "second" OR NOT RZ_LABEL STREQUAL "Practice bot;heat=2"
+            OR NOT RZ_EXTRA STREQUAL "a=b=c")
+        message(FATAL_ERROR "The build definitions arrived out of order or were split.")
+    endif()
+endif()
+EOF
+pixi run -e host pixi v5 build practice -DRZ_ORDER=first '-DRZ_LABEL:STRING=Practice bot;heat=2' \
+    -DRZ_EXTRA=a=b=c -DRZ_ORDER=second
+grep -Fx 'RZ_ORDER:UNINITIALIZED=second' build/pros/CMakeCache.txt
+grep -Fx 'RZ_LABEL:STRING=Practice bot;heat=2' build/pros/CMakeCache.txt
+grep -Fx 'RZ_EXTRA:UNINITIALIZED=a=b=c' build/pros/CMakeCache.txt
 elf=build/pros/programs/robot.elf
 bin=build/pros/programs/robot.bin
 test -s "$elf"
@@ -41,6 +62,7 @@ test -s build/compile_commands.json
 rm "$bin"
 pixi v5 build robot
 test -s "$bin"
+grep -Fx 'RZ_LABEL:STRING=Practice bot;heat=2' build/pros/CMakeCache.txt
 
 # A failed link or compilation must propagate even while an older pair is present.
 cp src/main.cpp src/main.saved
@@ -57,3 +79,28 @@ if pixi v5 build robot; then
     echo "Build accepted stale artifacts after robot became a library" >&2
     exit 1
 fi
+
+
+# Removing the target altogether still leaves an older artifact pair on disk.
+sed -i '/add_library(robot INTERFACE)/d' CMakeLists.txt
+test -s "$elf"
+test -s "$bin"
+if pixi v5 build practice; then
+    echo "Build accepted stale artifacts after robot was removed" >&2
+    exit 1
+fi
+
+cd "$scratch"
+pixi v5 new library Timer --platform pros --channel "file://$channel"
+cd Timer
+grep -F 'rz-pros ~=4.2.3' recipe/recipe.yaml
+grep -F 'v5-gcc' recipe/recipe.yaml
+pixi v5 build example
+test -s build/pros/programs/example.elf
+test -s build/pros/programs/example.bin
+
+cd "$scratch"
+pixi v5 new library Units --channel "file://$channel"
+cd Units
+test -s build/compile_commands.json
+pixi run -e host test

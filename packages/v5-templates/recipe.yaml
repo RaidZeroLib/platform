@@ -1,10 +1,10 @@
 context:
   # The v5-cmake the templates are written for, which projects created from them start on
-  v5_cmake_version: "0.1.1"
+  v5_cmake_version: "0.1.2"
 
 package:
   name: v5-templates
-  version: 0.1.1
+  version: 0.1.2
 
 build:
   number: 0
@@ -13,7 +13,7 @@ build:
     - mkdir -p "$PREFIX/share/v5-templates"
     - cp "$RECIPE_DIR/new.cmake" "$PREFIX/share/v5-templates/"
     - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/v5-templates/"
-    - find "$PREFIX/share/v5-templates/templates" -type f -exec sed -i "s/@V5_CMAKE_VERSION@/${{ v5_cmake_version }}/g" {} +
+    - find "$PREFIX/share/v5-templates/templates" -type f \( -name pixi.toml -o -name recipe.yaml \) -exec sed -i "s/@V5_CMAKE_VERSION@/${{ v5_cmake_version }}/g" {} +
 
 requirements:
   run:

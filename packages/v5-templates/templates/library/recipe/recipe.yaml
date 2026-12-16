@@ -1,0 +1,29 @@
+package:
+  name: {{package}}
+  version: 0.1.0
+
+source:
+  path: ..
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - cmake -S . -B build -G Ninja --toolchain "$BUILD_PREFIX/share/v5-toolchain/toolchain.cmake"
+    - cmake --install build --prefix "$PREFIX"
+
+requirements:
+  build:
+    - v5-cmake ~=@V5_CMAKE_VERSION@
+    - @PLATFORM_PACKAGE@
+    - @TOOLCHAIN_PACKAGE@
+  run:
+    - v5-cmake ~=@V5_CMAKE_VERSION@
+    - @PLATFORM_PACKAGE@
+
+tests:
+  - requirements:
+      run:
+        - @TOOLCHAIN_PACKAGE@
+    script:
+      - v5-cmake check-library {{name}}

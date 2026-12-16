@@ -68,9 +68,8 @@ grep -q "name: units" units/recipe/recipe.yaml
 grep -q 'v5-cmake = "~=[0-9]' units/pixi.toml
 test "$(grep -c 'v5-cmake ~=[0-9]' units/recipe/recipe.yaml)" = 2
 cd units
-PIXI_ENVIRONMENT_NAME=host cmake --preset test
-PIXI_ENVIRONMENT_NAME=host cmake --build --preset test
-PIXI_ENVIRONMENT_NAME=host ctest --preset test | tee ctest.log
+PIXI_PROJECT_MANIFEST="$PWD/pixi.toml" PIXI_ENVIRONMENT_NAME=host v5-cmake test > ctest.log
+cat ctest.log
 grep -q "100% tests passed" ctest.log
 cd ..
 cmake -S units -B units/build/package -G Ninja
