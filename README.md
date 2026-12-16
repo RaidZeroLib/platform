@@ -34,7 +34,8 @@ sets it to ON. In CMake projects, declare the `BUILD_TESTING` option with an OFF
 
 `v5_library(name LOCAL ...)` creates a library for targets in the same project. Use
 `v5-cmake check-library name` to verify an installed source library with a fresh V5 consumer. Add `--host` to also
-check it with the host compiler.
+check it with the host compiler. Use `--prefix /path/to/install` when the library is installed outside the driver's
+environment. Omit the name to check every source library in that prefix.
 
 ## Licenses
 
