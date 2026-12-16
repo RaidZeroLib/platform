@@ -1,5 +1,7 @@
 # v5_test adds a host executable and CTest test. The project enables CTest.
 
+# v5_test(name SOURCES ... [LIBRARIES ...] [CXX_STANDARD n])
+
 function(v5_test name)
     set(caller "v5_test(${name})")
     if(V5_TOOLCHAIN)

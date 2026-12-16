@@ -4,10 +4,10 @@ Prefer native CMake errors for target names, target collisions, missing namespac
 
 ## Checks that need the producer project
 
-- Publication requires one declaration file per library and unique ownership of installed files. Downstream builds see the installed result and cannot reconstruct ownership. Keep the source and header boundaries explicit so installed paths match the layout used by the declaration.
+- Publication requires one declaration file per library and unique ownership of installation destinations. Downstream builds see the installed result and cannot reconstruct ownership. A library can reuse another library's source or asset when each installs it to a different path. Keep the source and header boundaries explicit so installed paths match the layout used by the declaration.
 - Check late additions of unshipped sources and direct project-only targets. An independent consumer replays the installed declaration, so it cannot see a source or link edge added later in the producer. The installed package also rejects an unrelated target with the package's name.
 - Keep platform identity checks on the relevant helpers. CMake's compatible interface property enforces conflicting platform names transitively. The helper checks enforce that a program uses a registered platform and that a direct platform link on a library was declared through `PLATFORM`.
-- Keep the declared C++ level check in CMake. A direct CMake probe with a C++17 executable and an indirect C++23 requirement produced C++23 compile flags even with `CXX_STANDARD_REQUIRED ON`. The `CXX_STANDARD` target property still read 17. The File API exposed the effective level after generation, so it cannot replace the early check for plain CMake calls. Python would still need the declared levels and CMake's link interface rules. The current check follows named link targets and explicit `cxx_std_*` requirements. CMake handles compiler support and generator-expression evaluation.
+- CMake validates C++ features and computes the effective dialect from dependency requirements. `CXX_STANDARD` records the library's own minimum. An executable or library can compile at a higher level when a dependency needs it, including through an ordinary CMake target.
 
 ## Checks delegated to the consumer or renderer
 

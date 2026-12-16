@@ -17,6 +17,10 @@ function(_v5_path caller keyword path out)
     set(${out} "${absolute}" PARENT_SCOPE)
 endfunction()
 
+# Resolve explicit files and source folders relative to the declaration's source directory.
+# Reconfigure when matching files appear or disappear. Include nearby headers so source
+# distribution can ship private headers alongside the translation units that use them.
+
 function(_v5_sources caller out)
     set(source_extensions c cpp cc cxx c++ s S)
     set(header_extensions h hh hpp hxx h++ inc ipp)
@@ -61,15 +65,15 @@ function(_v5_target target)
     endforeach()
 endfunction()
 
-function(_v5_set_standard caller target scope standard)
+function(_v5_set_standard target scope standard)
     # CMake validates the feature and propagates public requirements. The target property
     # also requests the declared level when the compiler defaults to a newer dialect.
     target_compile_features(${target} ${scope} cxx_std_${standard})
     if(NOT scope STREQUAL "INTERFACE")
         set_target_properties(${target} PROPERTIES CXX_STANDARD ${standard} CXX_STANDARD_REQUIRED ON)
     endif()
+    # The package checker uses the declared minimum even for interface libraries.
     set_target_properties(${target} PROPERTIES V5_CXX_STANDARD ${standard})
-    _v5_defer(_v5_standard_check "${caller}" ${target})
 endfunction()
 
 function(_v5_executable caller name standard sources libraries)
@@ -84,5 +88,5 @@ function(_v5_executable caller name standard sources libraries)
     if(NOT standard)
         set(standard 26)
     endif()
-    _v5_set_standard("${caller}" ${name} PRIVATE ${standard})
+    _v5_set_standard(${name} PRIVATE ${standard})
 endfunction()

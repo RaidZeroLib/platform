@@ -154,6 +154,18 @@ endforeach()
 # It finds the installed greeter
 set_tests_properties(mistakes/target-collision PROPERTIES FIXTURES_REQUIRED install)
 
+check(transitive-standards NEEDS mistakes/program-below-library mistakes/program-below-indirect
+        mistakes/library-below-dependency SCRIPT [=[
+cmake --build mistakes/program-below-library --target robot
+cmake --build mistakes/program-below-indirect --target robot
+cmake --build mistakes/library-below-dependency --target mistake
+]=])
+
+check(shared-source-install NEEDS mistakes/shared-source SCRIPT [=[
+cmake --install mistakes/shared-source --prefix shared-source-install
+cmp shared-source-install/share/mistake/src/mistake.cpp shared-source-install/share/copy/src/mistake.cpp
+]=])
+
 # An asset name that isn't one fails to link, as an undefined v5::asset
 check(asset-typo NEEDS mistakes/asset-typo SCRIPT [=[
 cmake --build mistakes/asset-typo 2>&1 | tee /dev/stderr | grep -q "undefined reference to .* v5::asset<"

@@ -1,4 +1,7 @@
-# Links a library that needs C++23, so CMake would raise mistake to it silently
-# Stops: v5_library(mistake) has CXX_STANDARD 20, but links newer, which needs C++23: raise it to 23
+# Configures: CMake can raise the effective C++ standard to satisfy a dependency
 include(helpers/newer.cmake)
-v5_library(mistake SOURCES src HEADERS include/mistake CXX_STANDARD 20 LIBRARIES newer)
+v5_library(mistake SOURCES extra/needs-cxx23.cpp HEADERS include/mistake CXX_STANDARD 20 LIBRARIES newer)
+get_target_property(minimum mistake CXX_STANDARD)
+if(NOT minimum STREQUAL "20")
+    message(FATAL_ERROR "The library's declared minimum should remain C++20")
+endif()

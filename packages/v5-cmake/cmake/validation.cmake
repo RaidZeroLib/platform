@@ -1,4 +1,4 @@
-# Deferred checks for declared language levels and source distribution.
+# Deferred checks for source distribution.
 
 function(_v5_defer function)
     # DEFER would otherwise expand the arguments in the top-level directory at execution.
@@ -7,46 +7,6 @@ function(_v5_defer function)
         string(APPEND arguments " [[${argument}]]")
     endforeach()
     cmake_language(EVAL CODE "cmake_language(DEFER DIRECTORY [[${CMAKE_SOURCE_DIR}]] CALL ${function}${arguments})")
-endfunction()
-
-# CMake can raise a target's dialect to satisfy transitive usage requirements.
-# This check enforces the library or executable's explicit v5_* declaration.
-
-function(_v5_standard_check caller target)
-    set(order 98 11 14 17 20 23 26)
-    get_target_property(standard ${target} V5_CXX_STANDARD)
-    list(FIND order ${standard} own)
-    get_property(links TARGET ${target} PROPERTY LINK_LIBRARIES)
-    get_property(interface_links TARGET ${target} PROPERTY INTERFACE_LINK_LIBRARIES)
-    set(seen "")
-    foreach(direct IN LISTS links interface_links)
-        set(pending "${direct}")
-        while(pending)
-            list(POP_FRONT pending link)
-            # A static library's private links, as $<LINK_ONLY:...>, pass on no compile requirements
-            if(NOT TARGET "${link}" OR link IN_LIST seen)
-                continue()
-            endif()
-            list(APPEND seen "${link}")
-            get_property(features TARGET ${link} PROPERTY INTERFACE_COMPILE_FEATURES)
-            foreach(feature IN LISTS features)
-                if(feature MATCHES "^cxx_std_([0-9]+)$")
-                    list(FIND order ${CMAKE_MATCH_1} needed)
-                    if(needed GREATER own)
-                        if(link STREQUAL direct)
-                            set(through "")
-                        else()
-                            set(through " through ${link}")
-                        endif()
-                        message(FATAL_ERROR "${caller} has CXX_STANDARD ${standard}, but links ${direct}, which needs "
-                            "C++${CMAKE_MATCH_1}${through}: raise it to ${CMAKE_MATCH_1}.")
-                    endif()
-                endif()
-            endforeach()
-            get_property(next TARGET ${link} PROPERTY INTERFACE_LINK_LIBRARIES)
-            list(APPEND pending ${next})
-        endwhile()
-    endforeach()
 endfunction()
 
 # A downstream build cannot see sources and target dependencies omitted from the shipped declaration.

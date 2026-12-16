@@ -1,5 +1,12 @@
 # v5_library creates a local, distributable, or installed source library.
 
+# v5_library(name [LOCAL] [SOURCES ...] [HEADERS ...] [CXX_STANDARD n]
+#            [PLATFORM target] [LIBRARIES ...] [ASSETS ...])
+#
+# Without SOURCES the target is header-only. A distributable library declares HEADERS
+# and CXX_STANDARD in a file of its own, which installed consumers run again.
+# LOCAL keeps the target in this build. HEADERS are optional and CXX_STANDARD defaults to 26.
+
 function(v5_library name)
     set(caller "v5_library(${name})")
     cmake_parse_arguments(PARSE_ARGV 1 arg "LOCAL" "PLATFORM;CXX_STANDARD" "SOURCES;HEADERS;ASSETS;LIBRARIES")
@@ -39,7 +46,7 @@ function(v5_library name)
         set(scope PUBLIC)
         _v5_target(${name})
     endif()
-    _v5_set_standard("${caller}" ${name} ${scope} ${arg_CXX_STANDARD})
+    _v5_set_standard(${name} ${scope} ${arg_CXX_STANDARD})
     set(platform "")
     if(arg_PLATFORM)
         _v5_require_platform("${caller}" ${arg_PLATFORM} platform)
@@ -81,7 +88,7 @@ function(v5_library name)
         endif()
     endforeach()
     list(TRANSFORM headers PREPEND "${root}/" OUTPUT_VARIABLE paths)
-    # For check-library.cmake, which compiles each of them on its own
+    # For the independent library checker, which compiles each header on its own
     set_target_properties(${name} PROPERTIES V5_LIBRARY_HEADERS "${paths}")
 
     if(publish)
