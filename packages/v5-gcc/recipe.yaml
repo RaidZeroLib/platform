@@ -27,9 +27,8 @@ outputs:
     build:
       script:
         - cp -a bin libexec lib arm-none-eabi share "$PREFIX/"
-        - mkdir -p "$PREFIX/share/v5-toolchain" "$PREFIX/share/v5-gcc"
+        - mkdir -p "$PREFIX/share/v5-toolchain"
         - cp "$RECIPE_DIR/cmake/toolchain.cmake" "$PREFIX/share/v5-toolchain/"
-        - printf '%s\n' 'include("${CMAKE_CURRENT_LIST_DIR}/../v5-toolchain/toolchain.cmake")' > "$PREFIX/share/v5-gcc/toolchain.cmake"
       files:
         include:
           - bin/**
@@ -39,7 +38,6 @@ outputs:
           - lib/bfd-plugins/**
           - lib/gcc/arm-none-eabi/${{ gcc_version }}/include/**
           - share/gdb/**
-          - share/v5-gcc/**
           - share/v5-toolchain/**
         exclude:
           - bin/*-gfortran
@@ -77,8 +75,6 @@ outputs:
           - cmake --build build
           - arm-none-eabi-objcopy -O binary build/main main.bin
           - test -s main.bin
-          - cmake -S tests -B build-legacy -G Ninja --toolchain "$CONDA_PREFIX/share/v5-gcc/toolchain.cmake"
-          - cmake --build build-legacy
           - arm-none-eabi-gdb --batch --version
 
     about:

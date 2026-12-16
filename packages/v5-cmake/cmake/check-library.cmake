@@ -46,7 +46,7 @@ foreach(library IN LISTS libraries)
         set(arguments -S "${CMAKE_CURRENT_LIST_DIR}/check-library" -B "${build}" -G Ninja
             "-DCMAKE_PREFIX_PATH=${PREFIX}" "-DV5_CHECK_PREFIX=${PREFIX}" "-DLIBRARY=${library}")
         if(target STREQUAL "V5")
-            list(APPEND arguments --toolchain "${CMAKE_CURRENT_LIST_DIR}/../v5-gcc/toolchain.cmake")
+            list(APPEND arguments --toolchain "${CMAKE_CURRENT_LIST_DIR}/../v5-toolchain/toolchain.cmake")
         endif()
 
         execute_process(COMMAND "${CMAKE_COMMAND}" --fresh ${arguments} RESULT_VARIABLE failed)

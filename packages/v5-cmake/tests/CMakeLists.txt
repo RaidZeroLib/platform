@@ -7,7 +7,7 @@ project(v5-cmake-tests NONE)
 enable_testing()
 
 set(share "$ENV{CONDA_PREFIX}/share/v5-cmake")
-set(environment "TESTS=${CMAKE_CURRENT_SOURCE_DIR}" "TOOLCHAIN=$ENV{CONDA_PREFIX}/share/v5-gcc/toolchain.cmake"
+set(environment "TESTS=${CMAKE_CURRENT_SOURCE_DIR}" "TOOLCHAIN=$ENV{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake"
     "CHECK=${share}/check-library.cmake" "NEW=${share}/new.cmake")
 
 # check(<name> [NEEDS <test>...] [STOPS <message>] SCRIPT <script>)
