@@ -9,7 +9,7 @@ package:
   version: ${{ kernel_version }}
 
 build:
-  number: 8
+  number: 11
   noarch: generic
   script:
     - mkdir -p "$PREFIX/share/rz-pros"
