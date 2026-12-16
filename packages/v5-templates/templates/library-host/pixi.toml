@@ -4,11 +4,17 @@ requires-pixi = ">=0.86"
 channels = ["https://prefix.dev/ryan4253/raidzerolib", "https://prefix.dev/conda-forge"]
 platforms = ["linux-64"]
 
+# In every environment: the build tools, and the libraries {{name}} uses
 [dependencies]
-v5-cmake = ">=@VERSION@"
+v5-cmake = ">=@V5_CMAKE_VERSION@"
+
+# The tests, on this computer: pixi run test
+[feature.test.dependencies]
 gxx = "15.*"
 gtest = "1.*"
 
-[tasks.test]
-description = "Build and run the tests"
-cmd = "cmake --preset test && cmake --build build && ./build/{{name}}-test"
+[feature.test.tasks]
+test = "v5-cmake test"
+
+[environments]
+host = ["test"]

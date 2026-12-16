@@ -1,6 +1,6 @@
 # Creates a project or library from a template, as `pixi v5 new` does and a template package's test should:
 #
-#   cmake -DTEMPLATE=<template folder> -DDESTINATION=<folder> -DNAME=<name> -P "$CONDA_PREFIX/share/v5-cmake/new.cmake"
+#   cmake -DTEMPLATE=<template folder> -DDESTINATION=<folder> -DNAME=<name> -P "$CONDA_PREFIX/share/v5-templates/new.cmake"
 #
 # A package ships its templates in share/<package>/templates/<kind>. Each {{name}} becomes NAME and each {{package}} its
 # lowercase form, a package's name, in the names of files and folders, and in each text file. Other files are copied as

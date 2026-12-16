@@ -1,18 +1,28 @@
+# v5-templates' tests, which its recipe runs with v5-templates installed. Each test is a shell script, which stops at the
+# first command that fails. It runs in the build folder, with $TEMPLATES for the installed templates and $NEW for
+# new.cmake.
 cmake_minimum_required(VERSION 4.0)
 project(v5-templates-tests NONE)
 enable_testing()
 
-set(environment
-    "NEW=$ENV{CONDA_PREFIX}/share/v5-templates/new.cmake")
+set(share "$ENV{CONDA_PREFIX}/share/v5-templates")
+set(environment "TEMPLATES=${share}/templates" "NEW=${share}/new.cmake")
 
+# check(<name> [STOPS <message>] SCRIPT <script>)
+#
+#   STOPS   A message it passes only by printing, as a configure that fails with it does. The message may wrap where
+#           it has spaces.
+#   SCRIPT  The script it runs.
 function(check name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "STOPS;SCRIPT" "")
-    set(script "${CMAKE_CURRENT_BINARY_DIR}/${name}.sh")
-    file(WRITE "${script}" "${arg_SCRIPT}")
-    add_test(NAME ${name} COMMAND sh -xe "${script}")
+    # A file keeps the script as it is: CMake would split a command at its semicolons
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/scripts/${name}.sh" "${arg_SCRIPT}")
+    add_test(NAME ${name} COMMAND sh -xe "scripts/${name}.sh" WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
     set_tests_properties(${name} PROPERTIES ENVIRONMENT "${environment}")
     if(arg_STOPS)
-        set_tests_properties(${name} PROPERTIES PASS_REGULAR_EXPRESSION "${arg_STOPS}")
+        string(REGEX REPLACE "([][.*+?^$(){}|])" "\\\\\\1" pattern "${arg_STOPS}")
+        string(REPLACE " " "[ \n]+" pattern "${pattern}")
+        set_tests_properties(${name} PROPERTIES PASS_REGULAR_EXPRESSION "${pattern}")
     endif()
 endfunction()
 
@@ -43,24 +53,43 @@ touch full/.hidden
 cmake -DTEMPLATE=empty-template -DDESTINATION=full -DNAME=MyBot -P "$NEW"
 ]=])
 
-# The library template builds with its placeholders filled in, runs its test, and packages, also as header-only
-check(template SCRIPT [=[
-rm -rf units
-cmake -DTEMPLATE="$CONDA_PREFIX/share/v5-templates/templates/library-host" -DDESTINATION=units -DNAME=units -P "$NEW"
+# The recipe fills the version in both shared templates.
+check(placeholders SCRIPT [=[
+if grep -rE '@[A-Z0-9_]+@' "$TEMPLATES/project" "$TEMPLATES/library-host"; then exit 1; fi
+]=])
+
+# The library template without a platform builds and runs its tests as pixi run test does, packages as its recipe
+# does, also as header-only, and passes the library check
+check(library-host SCRIPT [=[
+rm -rf units units-install header-only-install
+cmake -DTEMPLATE="$TEMPLATES/library-host" -DDESTINATION=units -DNAME=units -P "$NEW"
 grep -q "name: units" units/recipe/recipe.yaml
 # Its environment and recipe start on this version
 grep -q 'v5-cmake = ">=[0-9]' units/pixi.toml
 test "$(grep -c 'v5-cmake >=[0-9]' units/recipe/recipe.yaml)" = 2
-cmake -S units --preset test
-cmake --build units/build
-units/build/units-test
-cmake -S units -B units/package -G Ninja
-cmake --install units/package --prefix units-install
+cd units
+PIXI_PROJECT_MANIFEST="$PWD/pixi.toml" PIXI_ENVIRONMENT_NAME=host v5-cmake test > ctest.log
+cat ctest.log
+grep -q "100% tests passed" ctest.log
+cd ..
+cmake -S units -B units/build/package -G Ninja
+cmake --install units/build/package --prefix units-install
 v5-cmake check-library --prefix "$PWD/units-install" --host
 sed -i 's/ SOURCES src\/units//' units/cmake/units.cmake
-rm -r units/src units/test
-cmake -S units -B units/header-only -G Ninja
-cmake --install units/header-only --prefix header-only-install
+rm -r units/src units/tests units/build
+cmake -S units -B units/build/header-only -G Ninja
+cmake --install units/build/header-only --prefix header-only-install
 test ! -e header-only-install/share/units/src
 v5-cmake check-library --prefix "$PWD/header-only-install" --host
+]=])
+
+# The project template's tests build and pass on this computer, which needs no platform
+check(project-host SCRIPT [=[
+rm -rf robot
+cmake -DTEMPLATE="$TEMPLATES/project" -DDESTINATION=robot -DNAME=robot -P "$NEW"
+cd robot
+PIXI_PROJECT_MANIFEST="$PWD/pixi.toml" PIXI_ENVIRONMENT_NAME=host v5-cmake test
+test -f build/host/compile_commands.json
+test -f build/compile_commands.json
+test ! -f CMakePresets.json
 ]=])

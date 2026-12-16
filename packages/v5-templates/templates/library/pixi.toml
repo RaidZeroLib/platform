@@ -5,8 +5,7 @@ channels = ["https://prefix.dev/ryan4253/raidzerolib", "https://prefix.dev/conda
 platforms = ["linux-64"]
 
 [dependencies]
-rz-pros = "~=@VERSION@"
+v5-cmake = ">=@V5_CMAKE_VERSION@"
 
-[tasks.build]
-description = "Build for V5"
-cmd = "cmake --preset v5 && cmake --build build"
+[feature.v5.tasks]
+v5-build = "v5-cmake build"

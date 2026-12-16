@@ -9,15 +9,15 @@ build:
   number: 0
   noarch: generic
   script:
-    - cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX="$PREFIX"
-    - cmake --install build
+    - cmake -B build/package -G Ninja -DCMAKE_INSTALL_PREFIX="$PREFIX"
+    - cmake --install build/package
 
 requirements:
   build:
     - gxx
-    - v5-cmake >=@VERSION@
+    - v5-cmake >=@V5_CMAKE_VERSION@
   run:
-    - v5-cmake >=@VERSION@
+    - v5-cmake >=@V5_CMAKE_VERSION@
 
 tests:
   - requirements:
@@ -26,4 +26,4 @@ tests:
         - v5-gcc
     script:
       # Builds the library as a team's project would, for V5 and the host
-      - v5-cmake check-library --prefix "$PREFIX" --host {{name}}
+      - v5-cmake check-library {{name}} --host

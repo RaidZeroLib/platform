@@ -1,9 +1,10 @@
 context:
+  # The v5-cmake the templates are written for, which projects created from them start on
   v5_cmake_version: "0.1.3"
 
 package:
   name: v5-templates
-  version: 0.1.1
+  version: 0.1.3
 
 build:
   number: 1
@@ -12,7 +13,7 @@ build:
     - mkdir -p "$PREFIX/share/v5-templates"
     - cp "$RECIPE_DIR/new.cmake" "$PREFIX/share/v5-templates/"
     - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/v5-templates/"
-    - sed -i "s/@VERSION@/${{ v5_cmake_version }}/" "$PREFIX"/share/v5-templates/templates/library-host/{pixi.toml,recipe/recipe.yaml}
+    - find "$PREFIX/share/v5-templates/templates" -type f \( -name pixi.toml -o -name recipe.yaml \) -exec sed -i "s/@V5_CMAKE_VERSION@/${{ v5_cmake_version }}/g" {} +
 
 requirements:
   run:
@@ -34,5 +35,8 @@ tests:
 
 about:
   homepage: https://github.com/RaidZeroLib/platform
-  summary: Template renderer and portable library starter for VEX V5
+  summary: Templates for VEX V5 projects and libraries, and new.cmake, which creates from them
+  description: |
+    The CLI renders the shared robot project base and adds starter files from the selected platform.
+    The library-host template generates a portable library with host tests.
   license: MIT
