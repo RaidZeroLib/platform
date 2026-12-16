@@ -212,3 +212,43 @@ if cmp -s before.bin local/programs/first.bin; then exit 1; fi
 cmake --install local --prefix local-install
 test ! -e local-install
 ]=])
+
+# A platform's package fills in v5-platform-config.cmake.in, and find_package(v5-platform) then finds the platform: here
+# a stand-in, whose config makes a platform with v5_platform
+check(platform-config SCRIPT [=[
+rm -rf platform-prefix
+mkdir -p platform-prefix/share/v5-platform platform-prefix/share/stand-in
+sed -e s/@PLATFORM@/stand-in/g -e s/@PLATFORM_PACKAGE@/stand-in/g -e s/@PLATFORM_TARGET@/stand-in::kernel/g \
+    "$CONDA_PREFIX/share/v5-cmake/v5-platform-config.cmake.in" > platform-prefix/share/v5-platform/v5-platform-config.cmake
+printf 'find_package(v5-cmake REQUIRED)\nadd_library(stand-in::kernel INTERFACE IMPORTED)\nv5_platform(stand-in::kernel)\n' \
+    > platform-prefix/share/stand-in/stand-in-config.cmake
+cmake -S "$TESTS/platform-config" -B platform-config -DCMAKE_PREFIX_PATH="$CONDA_PREFIX;$PWD/platform-prefix"
+]=])
+
+# Without the platform's package, finding v5-platform says which is missing
+check(platform-config-missing NEEDS platform-config STOPS "provided by \"stand-in\"" SCRIPT [=[
+rm -rf platform-prefix-missing
+mkdir -p platform-prefix-missing/share
+cp -R platform-prefix/share/v5-platform platform-prefix-missing/share/
+cmake -S "$TESTS/platform-config" -B platform-config-missing -DCMAKE_PREFIX_PATH="$CONDA_PREFIX;$PWD/platform-prefix-missing"
+]=])
+
+check(driver-host SCRIPT [=[
+cmake -E rm -rf driver-host
+cp -R "$TESTS/host" driver-host
+cd driver-host
+touch pixi.toml
+export PIXI_PROJECT_MANIFEST="$PWD/pixi.toml" PIXI_ENVIRONMENT_NAME=host
+v5-cmake configure --mode host
+grep -Fx 'BUILD_TESTING:BOOL=OFF' build/host/CMakeCache.txt
+v5-cmake configure --mode package -DBUILD_TESTING=ON -DNAME=first '-DNAME:STRING=second; x=y'
+grep -Fx 'NAME:STRING=second; x=y' build/host/CMakeCache.txt
+v5-cmake configure --mode host
+grep -Fx 'BUILD_TESTING:BOOL=ON' build/host/CMakeCache.txt
+grep -Fx 'NAME:STRING=second; x=y' build/host/CMakeCache.txt
+if v5-cmake test -DBUILD_TESTING=OFF; then exit 1; fi
+v5-cmake configure --mode host -DBUILD_TESTING=OFF
+v5-cmake test -DTEST_VALUE=enabled -R counter
+test -x build/host/counter-test
+grep -Fx 'TEST_VALUE:UNINITIALIZED=enabled' build/host/CMakeCache.txt
+]=])

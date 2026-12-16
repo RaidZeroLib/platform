@@ -76,7 +76,7 @@ def build_definitions(args: argparse.Namespace) -> list[str]:
     for item in args.definitions:
         key, value = item.split("=", 1)
         key = key.split(":", 1)[0]
-        if key in {"CMAKE_TOOLCHAIN_FILE", "CMAKE_PREFIX_PATH", "CMAKE_MAKE_PROGRAM", "CMAKE_GENERATOR"}:
+        if key in {"CMAKE_TOOLCHAIN_FILE", "CMAKE_PREFIX_PATH", "CMAKE_MAKE_PROGRAM", "CMAKE_GENERATOR", "V5_TOOLCHAIN"}:
             raise ValueError(f"{key} is set by v5-cmake for the selected mode and Pixi environment")
         if key == "BUILD_TESTING" and args.command == "test":
             if value.upper() not in {"1", "ON", "YES", "TRUE", "Y"}:
