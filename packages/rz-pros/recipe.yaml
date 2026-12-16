@@ -9,7 +9,7 @@ recipe:
   version: ${{ kernel_version }}
 
 build:
-  number: 10
+  number: 12
   noarch: generic
 
 outputs:
@@ -39,7 +39,7 @@ outputs:
             - tests/
         requirements:
           run:
-            - v5-templates >=0.1.2,<0.2
+            - v5-templates >=0.1.3,<0.2
         script:
           - export XDG_CACHE_HOME="$PWD/cache"
           # The platform's generic CMake interface links a standalone program.
