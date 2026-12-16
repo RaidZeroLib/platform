@@ -1,0 +1,37 @@
+context:
+  v5_cmake_version: "0.1.0"
+
+package:
+  name: v5-templates
+  version: 0.1.0
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - mkdir -p "$PREFIX/share/v5-templates"
+    - cp "$RECIPE_DIR/new.cmake" "$PREFIX/share/v5-templates/"
+    - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/v5-templates/"
+    - sed -i "s/@VERSION@/${{ v5_cmake_version }}/" "$PREFIX"/share/v5-templates/templates/library-host/{pixi.toml,recipe/recipe.yaml}
+
+requirements:
+  run:
+    - cmake >=4.0
+
+tests:
+  - files:
+      recipe:
+        - tests/
+    requirements:
+      run:
+        - v5-cmake ==${{ v5_cmake_version }}
+        - gxx 15.*
+        - gtest 1.*
+    script:
+      - cmake -S tests -B tests-build -G Ninja
+      - ctest --test-dir tests-build --output-on-failure --parallel
+
+about:
+  homepage: https://github.com/RaidZeroLib/platform
+  summary: Template renderer and portable library starter for VEX V5
+  license: MIT
