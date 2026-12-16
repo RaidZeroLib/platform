@@ -10,11 +10,6 @@ Toolchain, runtime and tools for building VEX V5 programs with [pixi](https://pi
 | `v5-cmake`   | CMake functions for V5 programs and source libraries, and the library check |
 | `rz-pros`    | The PROS 4 kernel as a platform for `v5-cmake`                        |
 
-## Selecting a V5 toolchain
-
-`v5-gcc` installs its CMake toolchain at `share/v5-toolchain/toolchain.cmake` in the active prefix. The
-`share/v5-gcc/toolchain.cmake` path remains available for existing projects and recipes.
-
 ## Building
 
 ```sh
