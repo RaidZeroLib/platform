@@ -74,13 +74,13 @@ grep -q "100% tests passed" ctest.log
 cd ..
 cmake -S units -B units/build/package -G Ninja
 cmake --install units/build/package --prefix units-install
-cmake -DPREFIX="$PWD/units-install" -DHOST=ON -P "$CONDA_PREFIX/share/v5-cmake/check-library.cmake"
+v5-cmake check-library --prefix "$PWD/units-install" --host
 sed -i 's/ SOURCES src\/units//' units/cmake/units.cmake
 rm -r units/src units/tests units/build
 cmake -S units -B units/build/header-only -G Ninja
 cmake --install units/build/header-only --prefix header-only-install
 test ! -e header-only-install/share/units/src
-cmake -DPREFIX="$PWD/header-only-install" -DHOST=ON -P "$CONDA_PREFIX/share/v5-cmake/check-library.cmake"
+v5-cmake check-library --prefix "$PWD/header-only-install" --host
 ]=])
 
 # The project template's tests build and pass on this computer, which needs no platform
