@@ -3,15 +3,13 @@ package:
   version: 0.1.0
 
 build:
-  number: 5
+  number: 6
   noarch: generic
   script:
     - mkdir -p "$PREFIX/share/v5-cmake"
     - cp "$RECIPE_DIR"/cmake/*.cmake "$PREFIX/share/v5-cmake/"
     - cp -R "$RECIPE_DIR/cmake/check-library" "$PREFIX/share/v5-cmake/"
     - cp -R "$RECIPE_DIR/include" "$PREFIX/share/v5-cmake/"
-    - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/v5-cmake/"
-    - sed -i "s/@VERSION@/$PKG_VERSION/" "$PREFIX"/share/v5-cmake/templates/library/{pixi.toml,recipe/recipe.yaml}
 
 requirements:
   run:
@@ -37,5 +35,5 @@ about:
   summary: Build VEX V5 programs and libraries with CMake
   description: |
     CMake functions for V5 programs, libraries and their tests on the host. Libraries ship as source that each program
-    compiles. Includes the check that library recipes run, and the template to create new libraries.
+    compiles. Includes the check that library recipes run.
   license: MIT
