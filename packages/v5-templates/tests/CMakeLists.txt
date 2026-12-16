@@ -65,8 +65,8 @@ rm -rf units units-install header-only-install
 cmake -DTEMPLATE="$TEMPLATES/library-host" -DDESTINATION=units -DNAME=units -P "$NEW"
 grep -q "name: units" units/recipe/recipe.yaml
 # Its environment and recipe start on this version
-grep -q 'v5-cmake = "~=[0-9]' units/pixi.toml
-test "$(grep -c 'v5-cmake ~=[0-9]' units/recipe/recipe.yaml)" = 2
+grep -q 'v5-cmake = ">=[0-9]' units/pixi.toml
+test "$(grep -c 'v5-cmake >=[0-9]' units/recipe/recipe.yaml)" = 2
 cd units
 PIXI_PROJECT_MANIFEST="$PWD/pixi.toml" PIXI_ENVIRONMENT_NAME=host v5-cmake test > ctest.log
 cat ctest.log
