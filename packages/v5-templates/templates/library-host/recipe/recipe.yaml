@@ -23,6 +23,7 @@ tests:
   - requirements:
       run:
         - gxx
+        - v5-gcc
     script:
       # Builds the library as a team's project would, for V5 and the host
       - cmake -DPREFIX="$PREFIX" -DHOST=ON -DLIBRARIES={{name}} -P "$PREFIX/share/v5-cmake/check-library.cmake"

@@ -25,6 +25,7 @@ tests:
     requirements:
       run:
         - v5-cmake >=0.1.0,<0.2
+        - v5-gcc
         - gxx 15.*
         - gtest 1.*
     script:
