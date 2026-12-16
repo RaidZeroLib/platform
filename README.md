@@ -15,14 +15,6 @@ Toolchain, runtime and tools for building VEX V5 programs with [pixi](https://pi
 `v5-gcc` installs its CMake toolchain at `share/v5-toolchain/toolchain.cmake` in the active prefix. The
 `share/v5-gcc/toolchain.cmake` path remains available for existing projects and recipes.
 
-The GCC package requires the `gcc_0` build of `v5-toolchain-mutex` 1.0. Another active compiler can require its own
-build of that mutex. For projects adopting the shared path, require GCC build 3 or newer so the solver cannot select
-a published GCC build that predates the mutex:
-
-```toml
-v5-gcc = { version = "*", build-number = ">=3" }
-```
-
 ## Building
 
 ```sh
