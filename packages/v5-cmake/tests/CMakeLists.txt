@@ -1,14 +1,13 @@
 # v5-cmake's tests, which its recipe runs with v5-cmake installed. Each test is a shell script, which stops at the first
 # command that fails. It runs in the build folder, with $TESTS for this folder, $TOOLCHAIN for the V5 toolchain file,
-# and $CHECK for check-library.cmake. Each mistakes/cases/<mistake>.cmake is a test too, which its comment describes.
+# and v5-cmake on PATH. Each mistakes/cases/<mistake>.cmake is a test too, which its comment describes.
 # Configure again after changing a comment: the build folder reads them then.
 cmake_minimum_required(VERSION 4.0)
 project(v5-cmake-tests NONE)
 enable_testing()
 
 set(share "$ENV{CONDA_PREFIX}/share/v5-cmake")
-set(environment "TESTS=${CMAKE_CURRENT_SOURCE_DIR}" "TOOLCHAIN=$ENV{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake"
-    "CHECK=${share}/check-library.cmake")
+set(environment "TESTS=${CMAKE_CURRENT_SOURCE_DIR}" "TOOLCHAIN=$ENV{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake")
 
 # check(<name> [NEEDS <test>...] [STOPS <message>] SCRIPT <script>)
 #
@@ -58,6 +57,7 @@ check(install NEEDS project SCRIPT [=[
 cmake --install project --prefix install
 test ! -e install/share/greeter/src/robot
 test ! -e install/include/greeter/robot
+test ! -e install/share/punctuation/src/main.cpp
 cp -R "$TESTS/platform/share" install/
 ]=])
 
@@ -77,21 +77,20 @@ cmake -S "$TESTS/consumer" -B consumer -G Ninja --toolchain "$TOOLCHAIN" -DCMAKE
 cmake --build consumer
 ]=])
 
-# Each installed library builds in a project of its own, as the check in a library's recipe does. check-library builds
-# in v5-check/ of the folder it runs in, so the checks of a library run one after another.
+# Each installed library builds in its own fresh consumer, including standalone public headers.
 check(check-library NEEDS install SCRIPT [=[
-cmake -DPREFIX="$PWD/install" -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/install"
 ]=])
 
-# LIBRARIES checks only the libraries named
+# A named check selects only that library.
 check(check-library-only NEEDS check-library SCRIPT [=[
-cmake -DPREFIX="$PWD/install" -DLIBRARIES=sign -P "$CHECK" > only-sign.log
+v5-cmake check-library --prefix "$PWD/install" sign > only-sign.log
 grep -q "Checked sign$" only-sign.log
 if grep -q "Checked greeter$" only-sign.log; then exit 1; fi
 ]=])
 
 check(check-library-missing NEEDS install STOPS "found no library nothing from v5_library" SCRIPT [=[
-cmake -DPREFIX="$PWD/install" -DLIBRARIES=nothing -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/install" nothing
 ]=])
 
 # Another prefix checked from the same folder is checked itself, not the first one again
@@ -99,7 +98,7 @@ check(check-library-again NEEDS check-library-only STOPS "error: #error broken" 
 rm -rf install-broken
 cp -R install install-broken
 echo '#error broken' >> install-broken/include/Sign/stamp/stamp.hpp
-cmake -DPREFIX="$PWD/install-broken" -DLIBRARIES=sign -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/install-broken" sign
 ]=])
 
 # Libraries that build in their author's project but not in a team's
@@ -110,22 +109,22 @@ cmake --install leaky --prefix install-leaky
 ]=])
 
 check(leaky-dependency NEEDS leaky STOPS "leaky doesn't build on V5 in a project of its own" SCRIPT [=[
-cmake -DPREFIX="$PWD/install-leaky" -DLIBRARIES=leaky -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/install-leaky" leaky
 ]=])
 
 # The library's sources compile in the check too, not only its headers
 check(leaky-sources NEEDS leaky STOPS "secret.hpp: No such file" SCRIPT [=[
-cmake -DPREFIX="$PWD/install-leaky" -DLIBRARIES=unbuilt -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/install-leaky" unbuilt
 ]=])
 
 # Directory definitions are available to the author but are not part of the installed library.
 check(leaky-definitions NEEDS leaky STOPS "error: #error AUTHOR_DEFINITION is required" SCRIPT [=[
-cmake -DPREFIX="$PWD/install-leaky" -DLIBRARIES=definitions -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/install-leaky" definitions
 ]=])
 
 # Headers compile with the standard their library says it needs
 check(leaky-standard NEEDS leaky STOPS "'expected' in namespace 'std' does not name a template type" SCRIPT [=[
-cmake -DPREFIX="$PWD/install-leaky" -DLIBRARIES=understated -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/install-leaky" understated
 ]=])
 
 # Each mistakes/cases/<mistake>.cmake starts with either
@@ -183,7 +182,12 @@ grep -q "100% tests passed" host-ctest.log
 
 check(host-check NEEDS host SCRIPT [=[
 cmake --install host --prefix install-host
-cmake -DPREFIX="$PWD/install-host" -DHOST=ON -P "$CHECK"
+cat >> install-host/share/cmake/counter/counterConfig.cmake <<'EOF'
+if(NOT V5_TOOLCHAIN AND DEFINED ENV{CMAKE_TOOLCHAIN_FILE})
+    message(FATAL_ERROR "The host consumer inherited CMAKE_TOOLCHAIN_FILE")
+endif()
+EOF
+CMAKE_TOOLCHAIN_FILE="$TESTS/host/foreign-toolchain.cmake" v5-cmake check-library --prefix "$PWD/install-host" --host
 ]=])
 
 # Assets still link with link-time optimization, with each function compiled apart
@@ -285,4 +289,28 @@ test -x build/host/counter-test
 grep -Fx 'TEST_VALUE:UNINITIALIZED=enabled' build/host/CMakeCache.txt
 if v5-cmake test -R '^missing-test$' > empty-test.log 2>&1; then exit 1; fi
 grep -F 'No tests were found' empty-test.log
+]=])
+
+# Test a clean host configure, an explicit nested compiler probe, and a CTest process.
+check(driver-host-toolchain SCRIPT [=[
+cmake -E rm -rf driver-host-toolchain
+cp -R "$TESTS/host" driver-host-toolchain
+cd driver-host-toolchain
+touch pixi.toml
+cat >> CMakeLists.txt <<'EOF'
+set(CMAKE_TRY_COMPILE_NO_PLATFORM_VARIABLES TRUE)
+try_compile(host_probe PROJECT host_probe SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/toolchain-probe"
+    TARGET probe NO_CACHE OUTPUT_VARIABLE output)
+unset(CMAKE_TRY_COMPILE_NO_PLATFORM_VARIABLES)
+if(NOT host_probe)
+    message(FATAL_ERROR "Nested host compiler probe failed:\n${output}")
+endif()
+if(BUILD_TESTING)
+    add_test(NAME host-environment COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_SOURCE_DIR}/check-environment.cmake")
+endif()
+EOF
+export PIXI_PROJECT_MANIFEST="$PWD/pixi.toml" PIXI_ENVIRONMENT_NAME=host
+export CMAKE_TOOLCHAIN_FILE="$PWD/foreign-toolchain.cmake"
+v5-cmake configure --mode host
+v5-cmake test -R '^host-environment$'
 ]=])

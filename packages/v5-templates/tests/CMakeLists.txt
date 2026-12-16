@@ -3,8 +3,7 @@ project(v5-templates-tests NONE)
 enable_testing()
 
 set(environment
-    "NEW=$ENV{CONDA_PREFIX}/share/v5-templates/new.cmake"
-    "CHECK=$ENV{CONDA_PREFIX}/share/v5-cmake/check-library.cmake")
+    "NEW=$ENV{CONDA_PREFIX}/share/v5-templates/new.cmake")
 
 function(check name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "STOPS;SCRIPT" "")
@@ -57,11 +56,11 @@ cmake --build units/build
 units/build/units-test
 cmake -S units -B units/package -G Ninja
 cmake --install units/package --prefix units-install
-cmake -DPREFIX="$PWD/units-install" -DHOST=ON -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/units-install" --host
 sed -i 's/ SOURCES src\/units//' units/cmake/units.cmake
 rm -r units/src units/test
 cmake -S units -B units/header-only -G Ninja
 cmake --install units/header-only --prefix header-only-install
 test ! -e header-only-install/share/units/src
-cmake -DPREFIX="$PWD/header-only-install" -DHOST=ON -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/header-only-install" --host
 ]=])

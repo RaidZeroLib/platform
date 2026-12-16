@@ -32,6 +32,7 @@ function(v5_library name)
             "into.")
     endif()
     # The target, with its standard, platform, libraries and assets
+    set(sources "")
     if(NOT arg_SOURCES)
         add_library(${name} INTERFACE)
         set(scope INTERFACE)
