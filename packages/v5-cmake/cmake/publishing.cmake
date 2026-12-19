@@ -60,12 +60,41 @@ function(_v5_publish_library name sources headers)
     # A folder inherits the settings of the folder that adds it, so a team's add_compile_options, definitions, include
     # folders and flags would reach the library's sources: it compiles with only its author's settings. The cached flags
     # stay, with the toolchain's and any the whole build was configured with.
-    configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/library-CMakeLists.txt.in" "${package}/CMakeLists.txt" @ONLY)
+    configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/templates/library-CMakeLists.txt.in" "${package}/CMakeLists.txt" @ONLY)
     _v5_install_file(${name} "${package}/CMakeLists.txt" "share/${name}")
-    configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/library-config.cmake.in" "${package}/${name}Config.cmake" @ONLY)
+    configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/templates/library-config.cmake.in" "${package}/${name}Config.cmake" @ONLY)
     _v5_install_file(${name} "${package}/${name}Config.cmake" "share/cmake/${name}")
     # Lets find_package(${name}) in this project's other libraries find this one, as it finds the installed package
     file(WRITE "${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/${name}Config.cmake" "")
     # Checks the library once the whole project has configured, after anything else has changed it
     _v5_defer(_v5_library_check ${name})
+endfunction()
+
+# A downstream build cannot see sources and target dependencies omitted from the shipped declaration.
+# The independent consumer checks whether the code relies on author-only includes or definitions.
+function(_v5_library_check name)
+    get_target_property(file ${name} V5_LIBRARY_FILE)
+    get_target_property(directory ${name} SOURCE_DIR)
+    get_target_property(shipped ${name} V5_LIBRARY_SHIPPED)
+    get_property(sources TARGET ${name} PROPERTY SOURCES)
+    foreach(source IN LISTS sources)
+        cmake_path(ABSOLUTE_PATH source BASE_DIRECTORY "${directory}")
+        cmake_path(IS_PREFIX CMAKE_BINARY_DIR "${source}" generated)
+        if(NOT source MATCHES "\\$<" AND NOT generated AND NOT source IN_LIST shipped)
+            message(FATAL_ERROR "${name} has the source ${source}, which doesn't ship with it: pass it to "
+                "v5_library(${name}) in ${file}.")
+        endif()
+    endforeach()
+    get_property(links TARGET ${name} PROPERTY LINK_LIBRARIES)
+    get_property(interface_links TARGET ${name} PROPERTY INTERFACE_LINK_LIBRARIES)
+    foreach(link IN LISTS links interface_links)
+        if(TARGET "${link}")
+            get_target_property(imported ${link} IMPORTED)
+            get_target_property(library_file ${link} V5_LIBRARY_FILE)
+            if(NOT imported AND NOT library_file)
+                message(FATAL_ERROR "${name} links ${link}, which a team's project won't have: link packages from "
+                    "find_package, or libraries from v5_library.")
+            endif()
+        endif()
+    endforeach()
 endfunction()

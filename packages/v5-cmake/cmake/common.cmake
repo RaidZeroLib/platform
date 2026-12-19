@@ -20,7 +20,6 @@ endfunction()
 # Resolve explicit files and source folders relative to the declaration's source directory.
 # Reconfigure when matching files appear or disappear. Include nearby headers so source
 # distribution can ship private headers alongside the translation units that use them.
-
 function(_v5_sources caller out)
     set(source_extensions c cpp cc cxx c++ s S)
     set(header_extensions h hh hpp hxx h++ inc ipp)
@@ -89,4 +88,13 @@ function(_v5_executable caller name standard sources libraries)
         set(standard 26)
     endif()
     _v5_set_standard(${name} PRIVATE ${standard})
+endfunction()
+
+function(_v5_defer function)
+    # DEFER would otherwise expand the arguments in the top-level directory at execution.
+    set(arguments "")
+    foreach(argument IN LISTS ARGN)
+        string(APPEND arguments " [[${argument}]]")
+    endforeach()
+    cmake_language(EVAL CODE "cmake_language(DEFER DIRECTORY [[${CMAKE_SOURCE_DIR}]] CALL ${function}${arguments})")
 endfunction()

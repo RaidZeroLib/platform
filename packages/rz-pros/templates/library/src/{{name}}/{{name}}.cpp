@@ -3,6 +3,6 @@
 
 namespace {{name}} {
 
-double seconds() { return pros::millis() / 1000.0; }
+double seconds() { return to_seconds(pros::millis()); }
 
 }  // namespace {{name}}

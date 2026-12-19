@@ -1,5 +1,4 @@
 # v5_platform registers a target whose compatible interface identifies the platform.
-
 function(v5_platform target)
     set_target_properties(${target} PROPERTIES INTERFACE_V5_PLATFORM ${target} COMPATIBLE_INTERFACE_STRING V5_PLATFORM)
 endfunction()

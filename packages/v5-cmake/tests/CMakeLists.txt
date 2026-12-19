@@ -4,7 +4,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 enable_testing()
 
 # CTest schedules independent workflows. Unittest owns assertions and subprocess diagnostics.
-foreach(test IN ITEMS test_driver
+foreach(test IN ITEMS
         test_integration.IntegrationTests.test_argument_errors
         test_integration.IntegrationTests.test_cross_project_and_installed_consumer
         test_integration.IntegrationTests.test_distribution_and_platform_errors

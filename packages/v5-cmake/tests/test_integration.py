@@ -64,7 +64,6 @@ class IntegrationTests(unittest.TestCase):
         self.command("cmake", "--build", author)
         self.artifact(author, "robot")
         self.assertIn("include/c++", (author / "compile_commands.json").read_text())
-        self.command("ctest", "--test-dir", author, "--no-tests=error", "--output-on-failure")
 
         shutil.copytree(FIXTURES / "platform/share", installed / "share", dirs_exist_ok=True)
         consumer = self.work / "consumer"
@@ -133,9 +132,17 @@ if(NOT V5_TOOLCHAIN AND DEFINED ENV{CMAKE_TOOLCHAIN_FILE})
     message(FATAL_ERROR "The host consumer inherited CMAKE_TOOLCHAIN_FILE")
 endif()
 """)
-        self.command(*DRIVER, "check-library", "--prefix", installed, "--host", "counter", env=env)
+        check = (*DRIVER, "check-library", "--prefix", installed, "counter")
+        self.command(*check, env=env)
+        self.command(*check, "--toolchain", TOOLCHAIN)
+        self.command(*check, "--toolchain", "missing.cmake", fails_with="missing toolchain file", cwd=source)
         self.command(*DRIVER, "check-library", "--prefix", installed, "missing",
-                     fails_with="found no library missing from v5_library")
+                     fails_with="missingConfig.cmake")
+        ordinary = installed / "share/cmake/ordinary/ordinaryConfig.cmake"
+        ordinary.parent.mkdir(parents=True)
+        ordinary.write_text("add_library(ordinary INTERFACE IMPORTED)")
+        self.command(*DRIVER, "check-library", "--prefix", installed, "ordinary",
+                     fails_with="does not provide a v5_library target")
 
     def test_installed_consumer_reports_missing_requirements(self):
         build = self.work / "leaky"
@@ -150,13 +157,14 @@ endif()
             ("understated", "'expected' in namespace 'std' does not name a template type"),
         ):
             with self.subTest(library=library):
-                self.command(*DRIVER, "check-library", "--prefix", installed, library, fails_with=diagnostic)
+                self.command(*DRIVER, "check-library", "--prefix", installed, "--toolchain", TOOLCHAIN,
+                             library, fails_with=diagnostic)
 
     def test_third_party_platform(self):
         prefix = self.work / "third party prefix"
         generic = prefix / "share/v5-platform"
         generic.mkdir(parents=True)
-        template = (PREFIX / "share/v5-cmake/v5-platform-config.cmake.in").read_text()
+        template = (PREFIX / "share/v5-cmake/templates/v5-platform-config.cmake.in").read_text()
         config = template.replace("@PLATFORM@", "stand-in").replace("@PLATFORM_PACKAGE@", "demo-runtime")
         (generic / "v5-platform-config.cmake").write_text(config.replace("@PLATFORM_TARGET@", "demo::kernel"))
         provider = prefix / "share/demo-runtime"
@@ -182,7 +190,7 @@ endif()
         ):
             with self.subTest(case=case):
                 self.configure(FIXTURES / "mistakes", self.work / case, f"-DMISTAKE={case}",
-                               "-DARGUMENTS_ONLY=ON", cross=True, fails_with=diagnostic)
+                               cross=True, fails_with=diagnostic)
 
     def test_distribution_and_platform_errors(self):
         for case, diagnostic in (

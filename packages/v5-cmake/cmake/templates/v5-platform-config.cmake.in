@@ -3,7 +3,7 @@
 # v5::platform its target.
 #
 # Each platform's package installs this as share/v5-platform/v5-platform-config.cmake, with its own name, package and
-# target filled in from share/v5-cmake/v5-platform-config.cmake.in.
+# target filled in from share/v5-cmake/templates/v5-platform-config.cmake.in.
 # Pixi selects the provider through its v5-platform-mutex dependency.
 include(CMakeFindDependencyMacro)
 find_dependency(@PLATFORM_PACKAGE@)

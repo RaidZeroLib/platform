@@ -1,20 +1,19 @@
 cmake_minimum_required(VERSION 4.0)
 project({{name}} C CXX)
 
-# Add compile flags for your own code here, such as add_compile_options(-Wall -Wextra).
+# Add project-wide compiler options here, such as add_compile_options(-Wall -Wextra).
 
-# The library, as it ships
 include(cmake/{{name}}.cmake)
 
 option(BUILD_TESTING "Build host tests" OFF)
 include(CTest)
+
 if(BUILD_TESTING)
-    # pixi run test: the library's tests, on this computer. They don't ship.
-    #
-    #   SOURCES       The tests' sources: files, and folders of them.
-    #   LIBRARIES     The library they test, and the test framework.
-    #   CXX_STANDARD  Optional: the C++ standard they compile with, 26 if left out.
+    # Run these tests on your computer with pixi run test.
     find_package(GTest REQUIRED)
-    v5_test({{name}}-test SOURCES tests LIBRARIES {{name}} GTest::gtest_main)
+
+    #   SOURCES       Test files and any portable source files they exercise.
+    #   LIBRARIES     Optional targets to link, including the test framework.
+    #   CXX_STANDARD  Optional minimum C++ standard (default 26).
+    v5_test({{name}}-test SOURCES test/{{name}} LIBRARIES {{name}} GTest::gtest_main)
 endif()
-# Otherwise only the library is configured, which is how its recipe packages it

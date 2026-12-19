@@ -21,7 +21,7 @@ def read_cache(build: Path) -> dict[str, str]:
 
 def merge_compile_commands(build_root: Path) -> None:
     databases = []
-    for database in sorted(build_root.glob("*/compile_commands.json")):
+    for database in build_root.glob("*/compile_commands.json"):
         cache = read_cache(database.parent)
         if cache.get("CMAKE_HOME_DIRECTORY") != str(build_root.parent):
             continue
@@ -51,12 +51,12 @@ def merge_compile_commands(build_root: Path) -> None:
                 continue
             by_source.setdefault(os.path.normcase(str(source)), entry)
 
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=build_root, delete=False) as output:
-        temporary = Path(output.name)
-        try:
+    output = NamedTemporaryFile(mode="w", encoding="utf-8", dir=build_root, delete=False)
+    temporary = Path(output.name)
+    try:
+        with output:
             json.dump(list(by_source.values()), output, indent=2)
             output.write("\n")
-            output.close()
-            temporary.replace(build_root / "compile_commands.json")
-        finally:
-            temporary.unlink(missing_ok=True)
+        temporary.replace(build_root / "compile_commands.json")
+    finally:
+        temporary.unlink(missing_ok=True)

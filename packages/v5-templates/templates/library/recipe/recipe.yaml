@@ -1,3 +1,7 @@
+context:
+  # CI can select a compatible V5 compiler for each verification job.
+  toolchain: ${{ env.get("V5_TOOLCHAIN", default="v5-gcc") }}
+
 package:
   name: {{package}}
   version: 0.1.0
@@ -9,14 +13,14 @@ build:
   number: 0
   noarch: generic
   script:
-    - cmake -S . -B build -G Ninja --toolchain "$BUILD_PREFIX/share/v5-toolchain/toolchain.cmake"
-    - cmake --install build --prefix "$PREFIX"
+    - cmake -S . -B build/package -G Ninja --toolchain "$BUILD_PREFIX/share/v5-toolchain/toolchain.cmake"
+    - cmake --install build/package --prefix "$PREFIX"
 
 requirements:
   build:
     - v5-cmake >=@V5_CMAKE_VERSION@
+    - ${{ toolchain }}
     - @PLATFORM_PACKAGE@
-    - @TOOLCHAIN_PACKAGE@
   run:
     - v5-cmake >=@V5_CMAKE_VERSION@
     - @PLATFORM_PACKAGE@
@@ -24,6 +28,6 @@ requirements:
 tests:
   - requirements:
       run:
-        - @TOOLCHAIN_PACKAGE@
+        - ${{ toolchain }}
     script:
-      - v5-cmake check-library {{name}}
+      - v5-cmake check-library {{name}} --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"

@@ -1,5 +1,5 @@
-# CMake code can tell from this that the build is for V5
-set(V5_TOOLCHAIN TRUE)
+# Identify the installed V5 toolchain by its Pixi package name.
+set(V5_TOOLCHAIN "v5-gcc")
 
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR arm)

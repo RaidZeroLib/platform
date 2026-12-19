@@ -1,32 +1,31 @@
 cmake_minimum_required(VERSION 4.0)
 project({{name}} C CXX)
 
-# Add compile flags for your own code here, such as add_compile_options(-Wall -Wextra).
+# Add project-wide compiler options here, such as add_compile_options(-Wall -Wextra).
 
 find_package(v5-cmake REQUIRED)
 
 option(BUILD_TESTING "Build host tests" OFF)
 include(CTest)
+
 if(BUILD_TESTING)
-    # pixi run test: the tests, on this computer. They can only use code that doesn't use the platform, such as
-    # src/drive.cpp: list those files here.
-    #
-    #   SOURCES       The tests' sources, and the files they test: files, and folders of them.
-    #   LIBRARIES     Optional: what they use, found above, and the test framework.
-    #   CXX_STANDARD  Optional: the C++ standard they compile with, 26 if left out.
+    # Run these tests on your computer with pixi run test.
     find_package(GTest REQUIRED)
-    v5_test(robot-test SOURCES tests src/drive.cpp LIBRARIES GTest::gtest_main)
+
+    #   SOURCES       Test files and any portable source files they exercise.
+    #   LIBRARIES     Optional targets to link, including the test framework.
+    #   CXX_STANDARD  Optional minimum C++ standard (default 26).
+    v5_test(robot-test SOURCES test LIBRARIES GTest::gtest_main)
 endif()
 
 if(V5_TOOLCHAIN)
-    # pixi v5 build: the program for V5, on the platform pixi.toml installs
+    # Build with pixi v5 build robot. Find additional packages here before linking their targets.
     find_package(v5-platform REQUIRED)
-    # Find each library you use here, such as find_package(RaidZeroLib-pros REQUIRED).
 
-    #   SOURCES       Your program's sources: files, and folders of them.
-    #   PLATFORM      The platform it runs on: v5::platform, the one pixi.toml installs.
-    #   LIBRARIES     Optional: the libraries it uses, found above, such as RaidZeroLib-pros.
-    #   ASSETS        Optional: files and folders to build into it, read with v5::asset<"file">().
-    #   CXX_STANDARD  Optional: the C++ standard it compiles with, 26 if left out.
+    #   SOURCES       Source files or directories.
+    #   PLATFORM      The platform target selected by the Pixi environment.
+    #   LIBRARIES     Optional targets to link.
+    #   ASSETS        Optional files or directories to embed. Read with v5::asset<"file">().
+    #   CXX_STANDARD  Optional minimum C++ standard (default 26).
     v5_program(robot SOURCES src PLATFORM v5::platform)
 endif()

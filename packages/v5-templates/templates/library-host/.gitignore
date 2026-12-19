@@ -4,6 +4,3 @@
 
 # Build output
 build/
-
-# Your own CMake presets
-CMakeUserPresets.json

@@ -1,5 +1,0 @@
-cmake_minimum_required(VERSION 4.0)
-project(host_probe CXX)
-include(../check-environment.cmake)
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/probe.cpp" "int probe() { return 0; }\n")
-add_library(probe STATIC "${CMAKE_CURRENT_BINARY_DIR}/probe.cpp")
