@@ -56,11 +56,13 @@ cmake --build units/build
 units/build/units-test
 cmake -S units -B units/package -G Ninja
 cmake --install units/package --prefix units-install
-v5-cmake check-library --prefix "$PWD/units-install" --host
+v5-cmake check-library --prefix "$PWD/units-install" units
+v5-cmake check-library --prefix "$PWD/units-install" units --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
 sed -i 's/ SOURCES src\/units//' units/cmake/units.cmake
 rm -r units/src units/test
 cmake -S units -B units/header-only -G Ninja
 cmake --install units/header-only --prefix header-only-install
 test ! -e header-only-install/share/units/src
-v5-cmake check-library --prefix "$PWD/header-only-install" --host
+v5-cmake check-library --prefix "$PWD/header-only-install" units
+v5-cmake check-library --prefix "$PWD/header-only-install" units --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
 ]=])

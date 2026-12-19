@@ -12,7 +12,6 @@ endfunction()
 #
 # The executable and the BIN share the top-level programs/ directory, including programs
 # declared in subdirectories. Ninja tracks the BIN as a byproduct of linking the executable.
-
 function(v5_program name)
     set(caller "v5_program(${name})")
     if(NOT name MATCHES "^[A-Za-z0-9_][A-Za-z0-9_.+-]*$" OR name MATCHES "^v5-bin-")

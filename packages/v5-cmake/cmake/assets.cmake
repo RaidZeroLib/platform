@@ -42,13 +42,10 @@ function(_v5_assets caller target ship)
     # Written only when it changes, and rebuilt when an asset does. Never link-time optimized, which could compile its
     # assembly apart from the functions that read the symbols, and gains nothing for these few small functions.
     set(generated "${CMAKE_CURRENT_BINARY_DIR}/${target}-assets.cpp")
-    set(renderer "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/render-assets.py")
+    set(renderer "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/scripts/render-assets.py")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${renderer}")
-    find_program(_v5_python NAMES python3 python
-        PATHS "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../bin" "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
-        NO_DEFAULT_PATH NO_CACHE)
-    find_program(_v5_python NAMES python3 python NO_CACHE REQUIRED)
-    execute_process(COMMAND "${_v5_python}" "${renderer}" "${generated}" "${owner}" ${render_arguments}
+    find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+    execute_process(COMMAND "${Python3_EXECUTABLE}" "${renderer}" "${generated}" "${owner}" ${render_arguments}
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         COMMAND_ERROR_IS_FATAL ANY)
     set_source_files_properties("${generated}" PROPERTIES OBJECT_DEPENDS "${assets}" COMPILE_OPTIONS -fno-lto)

@@ -9,7 +9,7 @@ package:
   version: ${{ kernel_version }}
 
 build:
-  number: 13
+  number: 14
   noarch: generic
   script:
     - mkdir -p "$PREFIX/share/rz-pros"
@@ -20,7 +20,7 @@ build:
 
 requirements:
   run:
-    - v5-cmake >=0.1.3
+    - v5-cmake >=0.1.4
     # PROS kernel 4.2.3 and LVGL 9.2.0 are built with GCC 14.3
     - v5-gcc 14.3.*
 
@@ -52,7 +52,7 @@ tests:
       - cmake --install Timer/build --prefix timer-install
       - test -f timer-install/include/Timer/Timer.hpp
       - test ! -e timer-install/share/Timer/src/main.cpp
-      - v5-cmake check-library --prefix "$PWD/timer-install" Timer
+      - v5-cmake check-library --prefix "$PWD/timer-install" Timer --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
       # A library without a platform still links PROS's libm, and v5::asset reads assets with PROS's GCC 14
       - cmake -S tests/library --preset v5
       - cmake --build tests/library/build

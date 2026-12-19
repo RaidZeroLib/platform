@@ -6,7 +6,6 @@
 # Without SOURCES the target is header-only. A distributable library declares HEADERS
 # and CXX_STANDARD in a file of its own, which installed consumers run again.
 # LOCAL keeps the target in this build. HEADERS are optional and CXX_STANDARD defaults to 26.
-
 function(v5_library name)
     set(caller "v5_library(${name})")
     cmake_parse_arguments(PARSE_ARGV 1 arg "LOCAL" "PLATFORM;CXX_STANDARD" "SOURCES;HEADERS;ASSETS;LIBRARIES")

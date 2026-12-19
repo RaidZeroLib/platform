@@ -21,4 +21,4 @@ requirements:
 tests:
   - script:
       # Builds the library as a team's project would, for V5
-      - v5-cmake check-library --prefix "$PREFIX" {{name}}
+      - v5-cmake check-library --prefix "$PREFIX" {{name}} --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"

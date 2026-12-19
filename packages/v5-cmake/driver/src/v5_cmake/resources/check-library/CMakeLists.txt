@@ -1,10 +1,17 @@
 cmake_minimum_required(VERSION 4.0)
 project(check C CXX)
 
-find_package(${LIBRARY} REQUIRED)
+find_package("${LIBRARY}" CONFIG REQUIRED)
 cmake_path(IS_PREFIX V5_CHECK_PREFIX "${${LIBRARY}_DIR}" NORMALIZE inside)
 if(NOT inside)
     message(FATAL_ERROR "find_package(${LIBRARY}) found ${${LIBRARY}_DIR}, which isn't in ${V5_CHECK_PREFIX}.")
+endif()
+
+if(TARGET "${LIBRARY}")
+    get_property(is_v5_library TARGET "${LIBRARY}" PROPERTY V5_LIBRARY_FILE SET)
+endif()
+if(NOT is_v5_library)
+    message(FATAL_ERROR "${LIBRARY} does not provide a v5_library target")
 endif()
 
 set(sources "${CMAKE_CURRENT_BINARY_DIR}/empty.cpp")
