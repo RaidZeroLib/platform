@@ -1,9 +1,9 @@
 context:
-  v5_cmake_version: "0.1.0"
+  v5_cmake_version: "0.1.1"
 
 package:
   name: v5-templates
-  version: 0.1.0
+  version: 0.1.1
 
 build:
   number: 0
@@ -24,7 +24,8 @@ tests:
         - tests/
     requirements:
       run:
-        - v5-cmake ==${{ v5_cmake_version }}
+        - v5-cmake >=${{ v5_cmake_version }}
+        - v5-gcc
         - gxx 15.*
         - gtest 1.*
     script:

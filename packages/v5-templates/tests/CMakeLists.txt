@@ -3,8 +3,7 @@ project(v5-templates-tests NONE)
 enable_testing()
 
 set(environment
-    "NEW=$ENV{CONDA_PREFIX}/share/v5-templates/new.cmake"
-    "CHECK=$ENV{CONDA_PREFIX}/share/v5-cmake/check-library.cmake")
+    "NEW=$ENV{CONDA_PREFIX}/share/v5-templates/new.cmake")
 
 function(check name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "STOPS;SCRIPT" "")
@@ -50,18 +49,20 @@ rm -rf units
 cmake -DTEMPLATE="$CONDA_PREFIX/share/v5-templates/templates/library-host" -DDESTINATION=units -DNAME=units -P "$NEW"
 grep -q "name: units" units/recipe/recipe.yaml
 # Its environment and recipe start on this version
-grep -q 'v5-cmake = "~=[0-9]' units/pixi.toml
-test "$(grep -c 'v5-cmake ~=[0-9]' units/recipe/recipe.yaml)" = 2
+grep -q 'v5-cmake = ">=[0-9]' units/pixi.toml
+test "$(grep -c 'v5-cmake >=[0-9]' units/recipe/recipe.yaml)" = 2
 cmake -S units --preset test
 cmake --build units/build
 units/build/units-test
 cmake -S units -B units/package -G Ninja
 cmake --install units/package --prefix units-install
-cmake -DPREFIX="$PWD/units-install" -DHOST=ON -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/units-install" units
+v5-cmake check-library --prefix "$PWD/units-install" units --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
 sed -i 's/ SOURCES src\/units//' units/cmake/units.cmake
 rm -r units/src units/test
 cmake -S units -B units/header-only -G Ninja
 cmake --install units/header-only --prefix header-only-install
 test ! -e header-only-install/share/units/src
-cmake -DPREFIX="$PWD/header-only-install" -DHOST=ON -P "$CHECK"
+v5-cmake check-library --prefix "$PWD/header-only-install" units
+v5-cmake check-library --prefix "$PWD/header-only-install" units --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
 ]=])

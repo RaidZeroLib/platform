@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 4.0)
 project(toolchain CXX)
 
-if(NOT V5_TOOLCHAIN)
-    message(FATAL_ERROR "The toolchain file did not set V5_TOOLCHAIN")
+if(NOT V5_TOOLCHAIN STREQUAL "v5-gcc")
+    message(FATAL_ERROR "Expected V5_TOOLCHAIN to be v5-gcc, got '${V5_TOOLCHAIN}'")
 endif()
 
 add_executable(main main.cpp)
