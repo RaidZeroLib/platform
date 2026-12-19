@@ -1,10 +1,10 @@
 context:
   # The v5-cmake the templates are written for, which projects created from them start on
-  v5_cmake_version: "0.1.4"
+  v5_cmake_version: "0.1.1"
 
 package:
   name: v5-templates
-  version: 0.1.4
+  version: 0.1.2
 
 build:
   number: 0
