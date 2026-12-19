@@ -1,12 +1,12 @@
 context:
-  v5_cmake_version: "0.1.4"
+  v5_cmake_version: "0.1.1"
 
 package:
   name: v5-templates
   version: 0.1.1
 
 build:
-  number: 2
+  number: 0
   noarch: generic
   script:
     - mkdir -p "$PREFIX/share/v5-templates"

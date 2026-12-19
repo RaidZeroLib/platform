@@ -9,7 +9,7 @@ package:
   version: ${{ kernel_version }}
 
 build:
-  number: 14
+  number: 8
   noarch: generic
   script:
     - mkdir -p "$PREFIX/share/rz-pros"
@@ -20,7 +20,7 @@ build:
 
 requirements:
   run:
-    - v5-cmake >=0.1.4
+    - v5-cmake >=0.1.1
     # PROS kernel 4.2.3 and LVGL 9.2.0 are built with GCC 14.3
     - v5-gcc 14.3.*
 
