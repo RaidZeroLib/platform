@@ -4,59 +4,64 @@ context:
   lvgl_version: "9.2.0"
   lvgl_sha256: 28ff83a873460d1e211ddaab5b7743ec998d63908b23d4021676711f173d4303
 
-package:
+recipe:
   name: rz-pros
   version: ${{ kernel_version }}
 
 build:
-  number: 8
+  number: 9
   noarch: generic
-  script:
-    - mkdir -p "$PREFIX/share/rz-pros"
-    - cp "$RECIPE_DIR"/cmake/*.cmake "$PREFIX/share/rz-pros/"
-    - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/rz-pros/"
-    - sed -i "s/@VERSION@/$PKG_VERSION/" "$PREFIX"/share/rz-pros/templates/{project/pixi.toml,library/pixi.toml,library/recipe/recipe.yaml}
-    - sed -i -e "s/@KERNEL_VERSION@/${{ kernel_version }}/" -e "s/@KERNEL_SHA256@/${{ kernel_sha256 }}/" -e "s/@LVGL_VERSION@/${{ lvgl_version }}/" -e "s/@LVGL_SHA256@/${{ lvgl_sha256 }}/" "$PREFIX/share/rz-pros/rz-pros-config.cmake"
 
-requirements:
-  run:
-    - v5-cmake >=0.1.1
-    # PROS kernel 4.2.3 and LVGL 9.2.0 are built with GCC 14.3
-    - v5-gcc 14.3.*
+outputs:
+  - package:
+      name: rz-pros
+    build:
+      script:
+        - mkdir -p "$PREFIX/share/rz-pros" "$PREFIX/share/v5-platform"
+        - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/rz-pros/"
+        - >-
+          sed -e "s/@PLATFORM@/pros/g"
+          -e "s/@PLATFORM_PACKAGE@/rz-pros/g"
+          -e "s/@PLATFORM_TARGET@/pros::kernel/g"
+          "$BUILD_PREFIX/share/v5-cmake/templates/v5-platform-config.cmake.in"
+          > "$PREFIX/share/v5-platform/v5-platform-config.cmake"
+        - >-
+          sed -e "s/@KERNEL_VERSION@/${{ kernel_version }}/g"
+          -e "s/@KERNEL_SHA256@/${{ kernel_sha256 }}/g"
+          -e "s/@LVGL_VERSION@/${{ lvgl_version }}/g"
+          -e "s/@LVGL_SHA256@/${{ lvgl_sha256 }}/g"
+          "$RECIPE_DIR/cmake/rz-pros-config.cmake"
+          > "$PREFIX/share/rz-pros/rz-pros-config.cmake"
+        - if grep -nE '@[A-Z][A-Z0-9_]*@' "$PREFIX/share/rz-pros/"*.cmake "$PREFIX/share/v5-platform/"*.cmake; then exit 1; fi
 
-tests:
-  - files:
-      recipe:
-        - tests/
     requirements:
+      build:
+        - v5-cmake >=0.1.1
       run:
-        - v5-templates
-    script:
-      - export XDG_CACHE_HOME="$PWD/cache"
-      # The project template builds, with its placeholders filled in
-      - cmake -DTEMPLATE="$CONDA_PREFIX/share/rz-pros/templates/project" -DDESTINATION=robot -DNAME=robot -P "$CONDA_PREFIX/share/v5-templates/new.cmake"
-      - test -f robot/.gitignore
-      - test -f robot/.gitattributes
-      - grep -q 'rz-pros = "~=[0-9]' robot/pixi.toml
-      - cmake -S robot --preset v5
-      - cmake --build robot/build
-      - grep -q "Hello from robot" robot/build/programs/robot.bin
-      # The library template builds its example, installs, and passes the library check
-      - cmake -DTEMPLATE="$CONDA_PREFIX/share/rz-pros/templates/library" -DDESTINATION=Timer -DNAME=Timer -P "$CONDA_PREFIX/share/v5-templates/new.cmake"
-      - grep -q 'rz-pros = "~=[0-9]' Timer/pixi.toml
-      - grep -qx "  name. timer" Timer/recipe/recipe.yaml
-      - test "$(grep -c 'rz-pros ~=[0-9]' Timer/recipe/recipe.yaml)" = 2
-      - cmake -S Timer --preset v5
-      - cmake --build Timer/build
-      - grep -q "Hello from Timer" Timer/build/programs/example.bin
-      - cmake --install Timer/build --prefix timer-install
-      - test -f timer-install/include/Timer/Timer.hpp
-      - test ! -e timer-install/share/Timer/src/main.cpp
-      - v5-cmake check-library --prefix "$PWD/timer-install" Timer --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
-      # A library without a platform still links PROS's libm, and v5::asset reads assets with PROS's GCC 14
-      - cmake -S tests/library --preset v5
-      - cmake --build tests/library/build
-      - grep -q "Read with v5::asset on GCC 14" tests/library/build/programs/example.bin
+        - v5-cmake >=0.1.1
+        # PROS kernel 4.2.3 and LVGL 9.2.0 are built with GCC 14.3
+        - v5-gcc 14.3.*
+        - v5-platform-mutex ==1.0 pros_*
+    tests:
+      - files:
+          recipe:
+            - tests/
+        script:
+          - export XDG_CACHE_HOME="$PWD/cache"
+          - cmake -S tests/platform -B tests/platform/build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
+          - cmake --build tests/platform/build --target v5-bin-robot
+          - grep -q "Hello from v5::platform" tests/platform/build/programs/robot.bin
+          # Verify libm linkage for portable libraries and embedded assets with GCC 14.
+          - cmake -S tests/library -B tests/library/build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
+          - cmake --build tests/library/build --target v5-bin-example
+          - grep -q "Read with v5::asset on GCC 14" tests/library/build/programs/example.bin
+
+  - package:
+      name: v5-platform-mutex
+      version: "1.0"
+    build:
+      number: 0
+      string: pros_0
 
 about:
   homepage: https://github.com/RaidZeroLib/platform

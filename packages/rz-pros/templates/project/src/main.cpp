@@ -16,16 +16,4 @@ void competition_initialize() {}
 void autonomous() {}
 
 // Runs during driver control.
-void opcontrol() {
-    pros::Controller controller(pros::E_CONTROLLER_MASTER);
-    pros::MotorGroup left({1, 2, 3});
-    pros::MotorGroup right({-4, -5, -6});
-
-    while (true) {
-        int forward = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
-        int turn = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X);
-        left.move(forward + turn);
-        right.move(forward - turn);
-        pros::delay(20);
-    }
-}
+void opcontrol() {}

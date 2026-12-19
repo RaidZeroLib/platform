@@ -8,6 +8,7 @@ Toolchain, runtime and tools for building VEX V5 programs with [pixi](https://pi
 | `v5-gcc`     | GCC for V5 (`arm-none-eabi-*`)                                        |
 | `v5-sdk`     | VEXos's functions as C and C++ headers, or (`mock_*` builds) mocked for tests |
 | `v5-cmake`   | CMake functions and a build driver for V5 programs, source libraries, and host tests |
+| `v5-templates` | Shared project and portable library templates |
 | `rz-pros`    | The PROS 4 kernel as a platform for `v5-cmake`                        |
 
 ## Building

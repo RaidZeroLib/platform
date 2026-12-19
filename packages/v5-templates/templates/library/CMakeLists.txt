@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 4.0)
+project({{name}} C CXX)
+
+# Add project-wide compiler options here, such as add_compile_options(-Wall -Wextra).
+
+find_package(v5-cmake REQUIRED)
+
+option(BUILD_TESTING "Build host tests" OFF)
+include(CTest)
+
+if(BUILD_TESTING)
+    # Run these tests on your computer with pixi run test.
+    find_package(GTest REQUIRED)
+
+    #   SOURCES       Test files and any portable source files they exercise.
+    #   LIBRARIES     Optional targets to link, including the test framework.
+    #   CXX_STANDARD  Optional minimum C++ standard (default 26).
+    v5_test({{name}}-test SOURCES test/{{name}} LIBRARIES GTest::gtest_main)
+endif()
+
+if(V5_TOOLCHAIN)
+    # Build with pixi v5 build example. Only the library ships to users.
+    include(cmake/{{name}}.cmake)
+
+    #   SOURCES       Source files or directories.
+    #   PLATFORM      The platform target selected by the Pixi environment.
+    #   LIBRARIES     Optional targets to link.
+    #   ASSETS        Optional files or directories to embed. Read with v5::asset<"file">().
+    #   CXX_STANDARD  Optional minimum C++ standard (default 26).
+    v5_program(example SOURCES src/main.cpp PLATFORM v5::platform LIBRARIES {{name}})
+endif()

@@ -1,9 +1,10 @@
-# This file is shipped to users for them to build the library, so declare all dependencies below:
+# This file ships with the library. Declare all dependencies here so users can build it.
 find_package(v5-cmake REQUIRED)
 
-#   SOURCES       The sources that ship. Leave it out for a header-only library.
-#   HEADERS       The headers that ship.
-#   CXX_STANDARD  Minimum required C++ standard.
-#   LIBRARIES     Optional: dependencies it uses, found above, such as Au::au.
-#   ASSETS        Optional: extra files and folders to embed, read with v5::asset<"{{name}}", "file">().
+#   HEADERS       Public files or directories under include/ to ship.
+#   CXX_STANDARD  Minimum C++ standard required by this library.
+#   SOURCES       Source files or directories to ship. Omit for a header-only library.
+#   PLATFORM      The platform target selected by the Pixi environment. Omit for portable libraries.
+#   LIBRARIES     Optional targets to link.
+#   ASSETS        Optional files or directories to embed. Read with v5::asset<"{{name}}", "file">().
 v5_library({{name}} SOURCES src/{{name}} HEADERS include/{{name}} CXX_STANDARD 20)

@@ -3,7 +3,7 @@ include_guard(DIRECTORY)
 find_package(v5-cmake REQUIRED)
 
 if(NOT V5_TOOLCHAIN)
-    message(FATAL_ERROR "rz-pros builds for V5 with its toolchain. Configure with `cmake --preset v5`, or pass "
+    message(FATAL_ERROR "rz-pros builds for V5 with its toolchain. Configure with `v5-cmake configure --mode v5`, or pass "
         "--toolchain \"$ENV{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake\".")
 endif()
 
