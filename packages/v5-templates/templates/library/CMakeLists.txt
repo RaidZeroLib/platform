@@ -19,7 +19,7 @@ if(BUILD_TESTING)
 endif()
 
 if(V5_TOOLCHAIN)
-    # Build with pixi v5 build example. Only the library ships to users.
+    # Build with pixi v5 build {{name}}-example. Only the library ships to users.
     include(cmake/{{name}}.cmake)
 
     #   SOURCES       Source files or directories.
@@ -27,5 +27,5 @@ if(V5_TOOLCHAIN)
     #   LIBRARIES     Optional targets to link.
     #   ASSETS        Optional files or directories to embed. Read with v5::asset<"file">().
     #   CXX_STANDARD  Optional minimum C++ standard (default 26).
-    v5_program(example SOURCES src/main.cpp PLATFORM v5::platform LIBRARIES {{name}})
+    v5_program({{name}}-example SOURCES src/main.cpp PLATFORM v5::platform LIBRARIES {{name}})
 endif()

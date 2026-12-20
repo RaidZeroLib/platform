@@ -15,11 +15,11 @@ if(BUILD_TESTING)
     #   SOURCES       Test files and any portable source files they exercise.
     #   LIBRARIES     Optional targets to link, including the test framework.
     #   CXX_STANDARD  Optional minimum C++ standard (default 26).
-    v5_test(robot-test SOURCES test LIBRARIES GTest::gtest_main)
+    v5_test({{name}}-test SOURCES test LIBRARIES GTest::gtest_main)
 endif()
 
 if(V5_TOOLCHAIN)
-    # Build with pixi v5 build robot. Find additional packages here before linking their targets.
+    # Build with pixi v5 build {{name}}. Find additional packages here before linking their targets.
     find_package(v5-platform REQUIRED)
 
     #   SOURCES       Source files or directories.
@@ -27,5 +27,5 @@ if(V5_TOOLCHAIN)
     #   LIBRARIES     Optional targets to link.
     #   ASSETS        Optional files or directories to embed. Read with v5::asset<"file">().
     #   CXX_STANDARD  Optional minimum C++ standard (default 26).
-    v5_program(robot SOURCES src PLATFORM v5::platform)
+    v5_program({{name}} SOURCES src PLATFORM v5::platform)
 endif()

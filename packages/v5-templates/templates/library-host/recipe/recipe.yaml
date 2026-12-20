@@ -18,10 +18,10 @@ build:
 
 requirements:
   build:
-    - v5-cmake >=@V5_CMAKE_VERSION@
+    - v5-cmake
     - gxx
   run:
-    - v5-cmake >=@V5_CMAKE_VERSION@
+    - v5-cmake
 
 tests:
   - requirements:

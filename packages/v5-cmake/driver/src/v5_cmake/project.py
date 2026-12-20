@@ -50,7 +50,7 @@ class Project:
         self.run_tool("cmake", "--build", str(self.build_dir), *options)
 
 
-def configure(mode: str, definitions: list[str], *, testing: bool = False) -> Project:
+def configure(mode: str | None, definitions: list[str], *, testing: bool = False) -> Project:
     definitions = configure_definitions(definitions, testing)
     manifest = os.environ.get("PIXI_PROJECT_MANIFEST")
     prefix_name = os.environ.get("CONDA_PREFIX")
@@ -62,12 +62,10 @@ def configure(mode: str, definitions: list[str], *, testing: bool = False) -> Pr
     build = root / "build" / environment
     project = Project(root, build)
 
-    toolchain = ""
-    if mode == "v5":
-        path = prefix / "share/v5-toolchain/toolchain.cmake"
-        if not path.is_file():
-            raise ValueError(f"missing {path}. Install a V5 toolchain such as v5-gcc in '{environment}'.")
-        toolchain = str(path)
+    path = prefix / "share/v5-toolchain/toolchain.cmake"
+    if mode == "v5" and not path.is_file():
+        raise ValueError(f"missing {path}. Install a V5 toolchain such as v5-gcc in '{environment}'.")
+    toolchain = str(path) if mode != "host" and path.is_file() else ""
 
     options = [
         "-S", str(root), "-B", str(build), "-G", "Ninja",

@@ -84,6 +84,16 @@ class DriverArgumentsTests(unittest.TestCase):
         self.enterContext(patch.object(project, "merge_compile_commands"))
         self.run_process = self.enterContext(patch.object(project.subprocess, "run"))
 
+    def test_configure_detects_installed_toolchain(self):
+        self.assertEqual(cli.main(["configure"]), 0)
+        self.assertIn(str(self.toolchain), self.run_process.call_args.args[0])
+        self.toolchain.unlink()
+        self.assertEqual(cli.main(["configure"]), 0)
+        self.assertNotIn("--toolchain", self.run_process.call_args.args[0])
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(["build"]), 1)
+        self.assertEqual(self.run_process.call_count, 2)
+
     def test_configure_only(self):
         self.assertEqual(cli.main(["configure", "--mode", "host"]), 0)
         self.run_process.assert_called_once()
@@ -107,15 +117,29 @@ class DriverArgumentsTests(unittest.TestCase):
 
     def test_build_forwards_definitions_intact_and_in_order(self):
         flags = ["-Duser label=ok", "-DNAME=first", "-DNAME:STRING=second; x=y", "-DLOG=ON"]
-        self.assertEqual(cli.main(["build", "--target", "v5-bin-robot", *flags]), 0)
+        self.assertEqual(cli.main(["build", *flags]), 0)
         configure, compile = self.run_process.call_args_list
         self.assertEqual(configure.args[0][-len(flags):], flags)
         self.assertEqual(configure.args[0][0], "cmake")
         self.assertFalse(any(arg.startswith("-DCMAKE_MAKE_PROGRAM") for arg in configure.args[0]))
         self.assertIn(str(self.toolchain), configure.args[0])
-        self.assertEqual(compile.args[0], ["cmake", "--build", str(self.root / "build/demo"), "--target", "v5-bin-robot"])
+        self.assertEqual(compile.args[0], ["cmake", "--build", str(self.root / "build/demo")])
         for call in (configure, compile):
             self.assertNotIn("CMAKE_TOOLCHAIN_FILE", call.kwargs["env"])
+
+    def test_program_requires_both_nonempty_artifacts(self):
+        folder = self.root / "build/demo/programs"
+        folder.mkdir(parents=True)
+        for suffix in ("elf", "bin"):
+            path = folder / f"robot.{suffix}"
+            with self.subTest(suffix=suffix), redirect_stderr(io.StringIO()) as output:
+                if suffix == "bin":
+                    path.touch()
+                self.assertNotEqual(cli.main(["build", "robot"]), 0)
+                self.assertIn(str(path), output.getvalue())
+            path.write_bytes(b"artifact")
+        self.assertEqual(cli.main(["build", "robot"]), 0)
+        self.assertEqual(self.run_process.call_args.args[0][-2:], ["--target", "v5-bin-robot"])
 
     def test_test_forwards_filters_to_ctest_only(self):
         self.assertEqual(cli.main(["test", "-R", "counter|drive", "-L", "host tests"]), 0)
