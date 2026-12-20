@@ -61,7 +61,9 @@ target_link_options(pros::kernel INTERFACE
 # Preserve the PROS link order because it determines which weak definition the linker selects.
 # Set this group as the standard libraries so CMake places it at the end of each link line.
 # This lets the linker resolve references to libc and libm from all preceding libraries.
-set(_libraries "-Wl,--start-group ${_firmware}/libc.a ${RZ_PROS_LVGL_DIR}/firmware/liblvgl.a ${_firmware}/libm.a \
-${_firmware}/libpros.a -lgcc -lstdc++ -Wl,--end-group")
+# PROS declares weak LCD references. Load LVGL's definitions before section garbage collection.
+set(_libraries "-Wl,--start-group ${_firmware}/libc.a \
+-Wl,--whole-archive ${RZ_PROS_LVGL_DIR}/firmware/liblvgl.a -Wl,--no-whole-archive \
+${_firmware}/libm.a ${_firmware}/libpros.a -lgcc -lstdc++ -Wl,--end-group")
 set(CMAKE_C_STANDARD_LIBRARIES "${_libraries}")
 set(CMAKE_CXX_STANDARD_LIBRARIES "${_libraries}")
