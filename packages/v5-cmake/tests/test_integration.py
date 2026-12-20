@@ -80,8 +80,13 @@ class IntegrationTests(unittest.TestCase):
 
     def test_local_library_and_artifact_rebuilds(self):
         source = self.work / "local"
-        build = self.work / "build"
+        build = source / "build/pros"
         shutil.copytree(FIXTURES / "local", source)
+        manifest = source / "pixi.toml"
+        manifest.touch()
+        env = dict(os.environ, CONDA_PREFIX=str(PREFIX), PIXI_PROJECT_MANIFEST=str(manifest),
+                   PIXI_ENVIRONMENT_NAME="pros")
+        selected = (*DRIVER, "build", "second")
         self.configure(source, build, cross=True)
         self.command("cmake", "--build", build, "--target", "first")
         self.artifact(build, "first")
@@ -90,7 +95,7 @@ class IntegrationTests(unittest.TestCase):
         self.command("cmake", "--build", build)
         self.artifact(build, "second")
         second.unlink()
-        self.command("cmake", "--build", build, "--target", "v5-bin-second")
+        self.command(*selected, env=env)
         self.artifact(build, "second")
         first = build / "programs/first.bin"
         before = first.read_bytes()
@@ -100,6 +105,13 @@ class IntegrationTests(unittest.TestCase):
         stage = self.work / "stage"
         self.command("cmake", "--install", build, "--prefix", stage)
         self.assertFalse(stage.exists())
+
+        # A successful ordinary target build must not make the old image uploadable.
+        declarations = source / "programs/CMakeLists.txt"
+        for replacement in ("add_library(second INTERFACE)", ""):
+            declarations.write_text(replacement)
+            self.command(*selected, env=env, fails_with="v5-bin-second")
+            self.assertTrue(second.exists())
 
     def test_host_driver_lto_and_independent_library_check(self):
         source = self.work / "host project"

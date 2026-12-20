@@ -6,7 +6,7 @@ platforms = ["linux-64"]
 
 # Dependencies shared by all environments
 [dependencies]
-v5-cmake = ">=@V5_CMAKE_VERSION@"
+v5-cmake = "*"
 
 # Run host tests with pixi run test
 [feature.test.dependencies]
@@ -17,8 +17,16 @@ gtest = "1.*"
 test = "v5-cmake test"
 
 # Build a V5 program with pixi v5 build <program>
+[feature.v5.dependencies]
+{{platform_package}} = "*"
+{{toolchain}} = "*"
+
 [feature.v5.tasks]
 v5-build = "v5-cmake build"
 
 [environments]
 host = ["test"]
+{{platform}} = ["v5"]
+
+[tool.v5.program.{{name}}-example]
+environment = "{{platform}}"

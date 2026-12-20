@@ -6,7 +6,7 @@ platforms = ["linux-64"]
 
 # Dependencies shared by all environments
 [dependencies]
-v5-cmake = ">=@V5_CMAKE_VERSION@"
+v5-cmake = "*"
 
 # Run host tests with pixi run test
 [feature.test.dependencies]

@@ -18,12 +18,12 @@ build:
 
 requirements:
   build:
-    - v5-cmake >=@V5_CMAKE_VERSION@
+    - v5-cmake
     - ${{ toolchain }}
-    - @PLATFORM_PACKAGE@
+    - {{platform_package}}
   run:
-    - v5-cmake >=@V5_CMAKE_VERSION@
-    - @PLATFORM_PACKAGE@
+    - v5-cmake
+    - {{platform_package}}
 
 tests:
   - requirements:
