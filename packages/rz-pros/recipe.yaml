@@ -9,7 +9,7 @@ recipe:
   version: ${{ kernel_version }}
 
 build:
-  number: 10
+  number: 11
   noarch: generic
 
 outputs:
@@ -51,6 +51,8 @@ outputs:
           - cmake -S tests/platform -B tests/platform/build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
           - cmake --build tests/platform/build --target v5-bin-robot
           - grep -q "Hello from v5::platform" tests/platform/build/programs/robot.bin
+          # The greeting survives even when PROS links its weak display stub instead of LVGL.
+          - arm-none-eabi-nm tests/platform/build/programs/robot.elf | grep ' T display_initialize$'
           # Verify libm linkage for portable libraries and embedded assets with GCC 14.
           - cmake -S tests/library -B tests/library/build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
           - cmake --build tests/library/build --target v5-bin-example
