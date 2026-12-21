@@ -9,7 +9,7 @@ recipe:
   version: ${{ kernel_version }}
 
 build:
-  number: 11
+  number: 12
   noarch: generic
 
 outputs:
@@ -42,18 +42,28 @@ outputs:
         # PROS kernel 4.2.3 and LVGL 9.2.0 are built with GCC 14.3
         - v5-gcc 14.3.*
         - v5-platform-mutex ==1.0 pros_*
+
     tests:
       - files:
           recipe:
             - tests/
         script:
           - export XDG_CACHE_HOME="$PWD/cache"
+
+          # Build a robot through the generic v5::platform target.
           - cmake -S tests/platform -B tests/platform/build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
           - cmake --build tests/platform/build --target v5-bin-robot
           - grep -q "Hello from v5::platform" tests/platform/build/programs/robot.bin
-          # The greeting survives even when PROS links its weak display stub instead of LVGL.
+
+          # Check that LVGL overrides the weak PROS display stub.
           - arm-none-eabi-nm tests/platform/build/programs/robot.elf | grep ' T display_initialize$'
-          # Verify libm linkage for portable libraries and embedded assets with GCC 14.
+
+          # Verify 8 KiB alignment in the linked ELF in case the upstream script changes.
+          - |
+            arm-none-eabi-size -A tests/platform/build/programs/robot.elf |
+              awk '$1 ~ /^\.(rodata|data|bss)$/ && $3 % 8192 == 0 { aligned++ } END { exit aligned != 3 }'
+
+          # Build a portable library with libm and embedded assets on GCC 14.
           - cmake -S tests/library -B tests/library/build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
           - cmake --build tests/library/build --target v5-bin-example
           - grep -q "Read with v5::asset on GCC 14" tests/library/build/programs/example.bin
