@@ -1,9 +1,12 @@
 cmake_minimum_required(VERSION 4.0)
 project({{name}} C CXX)
 
-# Add project-wide compiler options here, such as add_compile_options(-Wall -Wextra).
-
 include(cmake/{{name}}.cmake)
+
+# Optional development settings. These do not ship with the library.
+# v5_compile_options({{name}} -Wall -Wextra)
+# v5_compile_definitions({{name}} ENABLE_LOGGING=1)
+# v5_precompile_headers({{name}} <vector> <string>)
 
 option(BUILD_TESTING "Build host tests" OFF)
 include(CTest)

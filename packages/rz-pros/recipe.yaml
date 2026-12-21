@@ -9,7 +9,7 @@ recipe:
   version: ${{ kernel_version }}
 
 build:
-  number: 12
+  number: 13
   noarch: generic
 
 outputs:

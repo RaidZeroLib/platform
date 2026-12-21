@@ -1,8 +1,6 @@
 cmake_minimum_required(VERSION 4.0)
 project({{name}} C CXX)
 
-# Add project-wide compiler options here, such as add_compile_options(-Wall -Wextra).
-
 find_package(v5-cmake REQUIRED)
 
 option(BUILD_TESTING "Build host tests" OFF)
@@ -28,4 +26,9 @@ if(V5_TOOLCHAIN)
     #   ASSETS        Optional files or directories to embed. Read with v5::asset<"file">().
     #   CXX_STANDARD  Optional minimum C++ standard (default 26).
     v5_program({{name}} SOURCES src PLATFORM v5::platform)
+
+    # Optional settings for this program.
+    # v5_compile_options({{name}} -Wall -Wextra)
+    # v5_compile_definitions({{name}} ENABLE_LOGGING=1)
+    # v5_precompile_headers({{name}} <vector> <string>)
 endif()
