@@ -9,12 +9,9 @@ platforms = ["linux-64"]
 v5-cmake = "*"
 
 # Run host tests with pixi run test
-[feature.test.dependencies]
+[environments.host.dependencies]
 gxx = "15.*"
 gtest = "1.*"
 
-[feature.test.tasks]
+[environments.host.tasks]
 test = "v5-cmake test"
-
-[environments]
-host = ["test"]
