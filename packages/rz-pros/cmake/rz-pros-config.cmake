@@ -58,10 +58,30 @@ target_compile_options(pros::kernel INTERFACE
 target_precompile_headers(pros::kernel INTERFACE
     "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>>:<${RZ_PROS_KERNEL_DIR}/include/main.h$<ANGLE-R>>")
 
+# Leave room for small edits before the next function moves.
+if(V5_TOOLCHAIN STREQUAL "v5-gcc")
+    target_compile_options(pros::kernel INTERFACE $<$<COMPILE_LANGUAGE:C,CXX>:-fmin-function-alignment=64>)
+endif()
+
+# Keep the boot code first, then archives, then project objects. Align the data sections
+# so small changes to one section don't shift every address that follows it.
+set(_layout "${CMAKE_CURRENT_BINARY_DIR}/rz-pros.ld")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_firmware}/v5-common.ld")
+file(READ "${_firmware}/v5-common.ld" _script)
+foreach(_section IN ITEMS .text .rodata .data .bss)
+    string(REPLACE "*(${_section})" "*.a:*(${_section} SORT_BY_NAME(${_section}.*))\n   *(${_section})"
+        _script "${_script}")
+endforeach()
+foreach(_section IN ITEMS .rodata .data ".bss (NOLOAD)")
+    string(REPLACE "${_section} : {" "${_section} : ALIGN(8192) {" _script "${_script}")
+endforeach()
+file(CONFIGURE OUTPUT "${_layout}" CONTENT "${_script}" @ONLY)
+set_property(TARGET pros::kernel APPEND PROPERTY INTERFACE_LINK_DEPENDS "${_firmware}/v5.ld" "${_layout}")
+
 # PROS links its own libc and libm, so only libgcc and libstdc++ come from the toolchain
 target_link_options(pros::kernel INTERFACE
     -nostdlib -funwind-tables
-    "LINKER:-T,${_firmware}/v5.ld,-T,${_firmware}/v5-common.ld"
+    "LINKER:-T,${_firmware}/v5.ld,-T,${_layout}"
     "LINKER:--gc-sections,--no-warn-rwx-segments,--sort-section=alignment,--sort-common")
 # Preserve the PROS link order because it determines which weak definition the linker selects.
 # Set this group as the standard libraries so CMake places it at the end of each link line.

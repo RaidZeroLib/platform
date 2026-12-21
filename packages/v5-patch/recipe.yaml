@@ -1,0 +1,66 @@
+package:
+  name: v5-patch
+  version: "0.1.0"
+
+# Build the matcher as a private extension. Use the verified PyPI source.
+source:
+  - url: https://files.pythonhosted.org/packages/source/b/bsdiff4/bsdiff4-1.4.4.tar.gz
+    sha256: 8fccc83b422385cc0227acb0ad2c3d86f8d32668c7c75752bff5b56700aaf28f
+  - path: ../../LICENSE
+    target_directory: platform
+
+build:
+  number: 0
+  skip: not linux64
+  script:
+    # Host matcher and encoder
+    - |
+      set -eu
+      site="$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')"
+      dest="$site/v5_patch"
+      mkdir -p "$dest"
+      cp "$site"/pybind11-*.dist-info/licenses/LICENSE "$SRC_DIR/pybind11-LICENSE"
+      cp "$RECIPE_DIR/src/v5_patch/"*.py "$dest/"
+
+      "$CC" -O3 -shared -fPIC -I"$(python -c 'import sysconfig; print(sysconfig.get_path("include"))')" \
+          bsdiff4/core.c -o "$dest/core.so"
+      "$CXX" -std=c++17 -O3 -shared -fPIC -fvisibility=hidden $(python -m pybind11 --includes) \
+          -I"$RECIPE_DIR/shared" "$RECIPE_DIR/src/v5_patch/encode.cpp" -o "$dest/encode.so"
+
+    # ARM bootstrap and symbol addresses for the host encoder
+    - |
+      cd "$RECIPE_DIR/bootstrap"
+      arm-none-eabi-gcc -I"$RECIPE_DIR/shared" -mcpu=cortex-a9 -marm -Os -ffreestanding -nostdlib -Wl,-T,boot.ld \
+          boot.S bootstrap.c patch.c -o "$SRC_DIR/boot.elf"
+      arm-none-eabi-objcopy -O binary "$SRC_DIR/boot.elf" "$dest/boot.bin"
+      arm-none-eabi-nm "$SRC_DIR/boot.elf" | awk '$3 ~ /^(boot|saved_size|saved_word|failed)$/ { print $3 " = 0x" $1 }' > "$dest/_symbols.py"
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - v5-gcc 15.*
+  host:
+    - pybind11 >=3
+    - python >=3.11
+  run:
+    - python >=3.11
+
+tests:
+  - files:
+      recipe:
+        - tests/
+    requirements:
+      run:
+        - pytest
+        - python-unicorn
+    script:
+      - pytest -q tests
+
+about:
+  license: MIT AND BSD-2-Clause AND BSD-3-Clause
+  license_file:
+    - LICENSE
+    - platform/LICENSE
+    - pybind11-LICENSE
+  summary: Encode differential uploads for VEX V5 standalone programs
