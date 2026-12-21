@@ -53,6 +53,11 @@ target_compile_definitions(pros::kernel INTERFACE
     _PROS_INCLUDE_LIBLVGL_LLEMU_H _PROS_INCLUDE_LIBLVGL_LLEMU_HPP)
 target_compile_options(pros::kernel INTERFACE
     -ffunction-sections -fdata-sections -funwind-tables $<$<COMPILE_LANGUAGE:C,CXX>:-Wno-psabi>)
+
+# Use an angle include so CMake does not copy the timestamp of main.h to the generated PCH wrapper.
+target_precompile_headers(pros::kernel INTERFACE
+    "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>>:<${RZ_PROS_KERNEL_DIR}/include/main.h$<ANGLE-R>>")
+
 # PROS links its own libc and libm, so only libgcc and libstdc++ come from the toolchain
 target_link_options(pros::kernel INTERFACE
     -nostdlib -funwind-tables
