@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 4.0)
 project(check C CXX)
+set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON)
 
 find_package("${LIBRARY}" CONFIG REQUIRED)
 cmake_path(IS_PREFIX V5_CHECK_PREFIX "${${LIBRARY}_DIR}" NORMALIZE inside)

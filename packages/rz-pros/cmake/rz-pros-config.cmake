@@ -46,17 +46,13 @@ _rz_pros_fetch(liblvgl@${RZ_PROS_LVGL_VERSION}
 
 set(_firmware "${RZ_PROS_KERNEL_DIR}/firmware")
 add_library(pros::kernel INTERFACE IMPORTED)
-v5_platform(pros::kernel)
+v5_platform(pros::kernel PRECOMPILED_HEADERS "${RZ_PROS_KERNEL_DIR}/include/main.h")
 target_include_directories(pros::kernel INTERFACE "${RZ_PROS_KERNEL_DIR}/include" "${RZ_PROS_LVGL_DIR}/include")
 target_compile_definitions(pros::kernel INTERFACE
     _POSIX_THREADS _UNIX98_THREAD_MUTEX_ATTRIBUTES _POSIX_TIMERS _POSIX_MONOTONIC_CLOCK
     _PROS_INCLUDE_LIBLVGL_LLEMU_H _PROS_INCLUDE_LIBLVGL_LLEMU_HPP)
 target_compile_options(pros::kernel INTERFACE
     -ffunction-sections -fdata-sections -funwind-tables $<$<COMPILE_LANGUAGE:C,CXX>:-Wno-psabi>)
-
-# Use an angle include so CMake does not copy the timestamp of main.h to the generated PCH wrapper.
-target_precompile_headers(pros::kernel INTERFACE
-    "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>>:<${RZ_PROS_KERNEL_DIR}/include/main.h$<ANGLE-R>>")
 
 # Leave room for small edits before the next function moves.
 if(V5_TOOLCHAIN STREQUAL "v5-gcc")

@@ -28,6 +28,11 @@ function(v5_program name)
     # The platform links first, then the libraries
     set(libraries ${arg_PLATFORM} ${arg_LIBRARIES})
     _v5_executable("${caller}" ${name} "${arg_CXX_STANDARD}" "${arg_SOURCES}" "${libraries}")
+
+    # Apply platform headers before any project headers appended by v5_precompile_headers.
+    get_property(headers TARGET ${arg_PLATFORM} PROPERTY V5_PRECOMPILED_HEADERS)
+    v5_precompile_headers(${name} ${headers})
+
     set(programs "${CMAKE_BINARY_DIR}/programs")
     set(binary "${programs}/${name}.bin")
     set_target_properties(${name} PROPERTIES
