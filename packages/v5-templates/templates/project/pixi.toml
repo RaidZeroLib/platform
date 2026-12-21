@@ -12,6 +12,7 @@ ccache = "*"
 [activation.env]
 CMAKE_C_COMPILER_LAUNCHER = "ccache"
 CMAKE_CXX_COMPILER_LAUNCHER = "ccache"
+CCACHE_DEPEND = "1"
 
 # Run host tests with pixi run test
 [environments.host.dependencies]
