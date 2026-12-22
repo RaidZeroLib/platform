@@ -1,21 +1,19 @@
 """Fast tests of the Python driver, without invoking a compiler."""
 
-from contextlib import redirect_stderr
-import io
 import json
-import os
 import sys
-from pathlib import Path
-from tempfile import TemporaryDirectory
-import unittest
-from unittest.mock import patch
+from unittest.mock import Mock
+
+import pytest
 
 from v5_cmake import clangd, cli, cmake, configure
 
 
-class CompilationDatabaseTests(unittest.TestCase):
-    def setUp(self):
-        self.root = Path(self.enterContext(TemporaryDirectory(prefix="v5 project ")))
+class TestCompilationDatabase:
+    @pytest.fixture(autouse=True)
+    def workspace(self, tmp_path):
+        self.root = tmp_path / "v5 project"
+        self.root.mkdir()
         self.build = self.root / "build"
         self.compiler = self.root / "a compiler"
         self.compiler.touch()
@@ -46,14 +44,14 @@ class CompilationDatabaseTests(unittest.TestCase):
         self.database("a-host", [host])
         self.database("z-cross", [later], self.toolchain)
         self.database("b-cross", [later, cross], self.toolchain)
-        self.assertEqual(self.merged(), [cross])
-        self.assertEqual(self.merged(), [cross])
+        assert self.merged() == [cross]
+        assert self.merged() == [cross]
 
     def test_relative_sources_and_compiler_paths(self):
         entry = {"directory": str(self.root), "file": "./drive.cpp",
                  "command": f'"./{self.compiler.name}" -c "./drive.cpp"'}
         self.database("host", [entry])
-        self.assertEqual(self.merged(), [entry])
+        assert self.merged() == [entry]
 
     def test_ignores_stale_and_invalid_databases(self):
         valid = {"directory": str(self.root), "file": str(self.source),
@@ -66,105 +64,102 @@ class CompilationDatabaseTests(unittest.TestCase):
                       project=self.root / "old-checkout")
         broken = self.database("c-invalid-json", [])
         (broken / "compile_commands.json").write_text("{")
-        self.assertEqual(self.merged(), [valid])
+        assert self.merged() == [valid]
 
 
-class DriverArgumentsTests(unittest.TestCase):
-    def setUp(self):
-        self.root = Path(self.enterContext(TemporaryDirectory(prefix="v5 project ")))
+class TestDriverArguments:
+    @pytest.fixture(autouse=True)
+    def workspace(self, tmp_path, monkeypatch):
+        self.root = tmp_path / "v5 project"
         prefix = self.root / "pixi prefix"
         self.toolchain = prefix / "share/v5-toolchain/toolchain.cmake"
         self.toolchain.parent.mkdir(parents=True)
         self.toolchain.touch()
-        self.enterContext(patch.object(sys, "prefix", str(prefix)))
-        self.enterContext(patch.dict(os.environ, {
-            "PIXI_PROJECT_MANIFEST": str(self.root / "pixi.toml"),
-            "PIXI_ENVIRONMENT_NAME": "demo",
-            "CMAKE_TOOLCHAIN_FILE": "unrelated.cmake",
-        }))
-        self.enterContext(patch.object(configure, "merge_compile_commands"))
-        self.run_process = self.enterContext(patch.object(cmake.subprocess, "run"))
+        monkeypatch.setattr(sys, "prefix", str(prefix))
+        monkeypatch.setenv("PIXI_PROJECT_MANIFEST", str(self.root / "pixi.toml"))
+        monkeypatch.setenv("PIXI_ENVIRONMENT_NAME", "demo")
+        monkeypatch.setenv("CMAKE_TOOLCHAIN_FILE", "unrelated.cmake")
+        monkeypatch.delenv("PREFIX", raising=False)
+        monkeypatch.setattr(configure, "merge_compile_commands", Mock())
+        self.run_process = Mock()
+        monkeypatch.setattr(cmake.subprocess, "run", self.run_process)
 
     def test_configure_detects_installed_toolchain(self):
-        self.assertEqual(cli.main(["configure"]), 0)
-        self.assertIn(str(self.toolchain), self.run_process.call_args.args[0])
+        assert cli.main(["configure"]) == 0
+        assert str(self.toolchain) in self.run_process.call_args.args[0]
         self.toolchain.unlink()
-        self.assertEqual(cli.main(["configure"]), 0)
-        self.assertNotIn("--toolchain", self.run_process.call_args.args[0])
-        with redirect_stderr(io.StringIO()):
-            self.assertEqual(cli.main(["build"]), 1)
-        self.assertEqual(self.run_process.call_count, 2)
+        assert cli.main(["configure"]) == 0
+        assert "--toolchain" not in self.run_process.call_args.args[0]
+        assert cli.main(["build"]) == 1
+        assert self.run_process.call_count == 2
 
     def test_rejects_wrong_environment_before_configuring(self):
-        with redirect_stderr(io.StringIO()), patch.dict(os.environ, PREFIX=""):
-            self.assertEqual(cli.main(["test"]), 1)
-            self.assertEqual(cli.main(["install", "demo"]), 1)
+        assert cli.main(["test"]) == 1
+        assert cli.main(["install", "demo"]) == 1
         self.run_process.assert_not_called()
 
-    def test_fresh_only_when_cached_toolchain_changes(self):
+    @pytest.mark.parametrize("previous, current, fresh", [
+        ("host", "host", False),
+        ("host", "v5", True),
+        ("v5", "host", True),
+        ("v5", "v5", False),
+        ("other.cmake", "v5", True),
+    ])
+    def test_fresh_only_when_cached_toolchain_changes(self, previous, current, fresh):
         cache = self.root / "build/demo/CMakeCache.txt"
         cache.parent.mkdir(parents=True)
-        for previous, mode, fresh in (
-            ("", "host", False),
-            ("", "v5", True),
-            (self.toolchain, "host", True),
-            (self.toolchain, "v5", False),
-            ("other.cmake", "v5", True),
-        ):
-            with self.subTest(previous=previous, mode=mode):
-                cache.write_text(f"CMAKE_TOOLCHAIN_FILE:FILEPATH={previous}\n")
-                if mode == "host":
-                    self.toolchain.unlink(missing_ok=True)
-                else:
-                    self.toolchain.touch()
-                self.assertEqual(cli.main(["configure"]), 0)
-                self.assertEqual("--fresh" in self.run_process.call_args.args[0], fresh)
+        path = {"host": "", "v5": self.toolchain}.get(previous, previous)
+        cache.write_text(f"CMAKE_TOOLCHAIN_FILE:FILEPATH={path}\n")
+        if current == "host":
+            self.toolchain.unlink()
+        assert cli.main(["configure"]) == 0
+        assert ("--fresh" in self.run_process.call_args.args[0]) == fresh
 
     def test_build_forwards_definitions_intact_and_in_order(self):
         flags = ["-Duser label=ok", "-DNAME=first", "-DNAME:STRING=second; x=y", "-DLOG=ON"]
-        self.assertEqual(cli.main(["build", *flags]), 0)
+        assert cli.main(["build", *flags]) == 0
         configure, compile = self.run_process.call_args_list
-        self.assertEqual(configure.args[0][-len(flags):], flags)
-        self.assertEqual(configure.args[0][0], "cmake")
-        self.assertFalse(any(arg.startswith("-DCMAKE_MAKE_PROGRAM") for arg in configure.args[0]))
-        self.assertIn(str(self.toolchain), configure.args[0])
-        self.assertEqual(compile.args[0], ["cmake", "--build", str(self.root / "build/demo")])
+        assert configure.args[0][-len(flags):] == flags
+        assert configure.args[0][0] == "cmake"
+        assert not any(arg.startswith("-DCMAKE_MAKE_PROGRAM") for arg in configure.args[0])
+        assert str(self.toolchain) in configure.args[0]
+        assert compile.args[0] == ["cmake", "--build", str(self.root / "build/demo")]
         for call in (configure, compile):
-            self.assertNotIn("CMAKE_TOOLCHAIN_FILE", call.kwargs["env"])
+            assert "CMAKE_TOOLCHAIN_FILE" not in call.kwargs["env"]
 
-    def test_program_requires_both_nonempty_artifacts(self):
+    def test_program_requires_both_nonempty_artifacts(self, capsys):
         folder = self.root / "build/demo/programs"
         folder.mkdir(parents=True)
-        for suffix in ("elf", "bin"):
-            path = folder / f"robot.{suffix}"
-            with self.subTest(suffix=suffix), redirect_stderr(io.StringIO()) as output:
-                if suffix == "bin":
-                    path.touch()
-                self.assertNotEqual(cli.main(["build", "robot"]), 0)
-                self.assertIn(str(path), output.getvalue())
-            path.write_bytes(b"artifact")
-        self.assertEqual(cli.main(["build", "robot"]), 0)
-        self.assertEqual(self.run_process.call_args.args[0][-2:], ["--target", "v5-bin-robot"])
+        elf = folder / "robot.elf"
+        binary = folder / "robot.bin"
+        binary.touch()
+        assert cli.main(["build", "robot"]) != 0
+        assert str(elf) in capsys.readouterr().err
+        elf.write_bytes(b"artifact")
+        assert cli.main(["build", "robot"]) != 0
+        assert str(binary) in capsys.readouterr().err
+        binary.write_bytes(b"artifact")
+        assert cli.main(["build", "robot"]) == 0
+        assert self.run_process.call_args.args[0][-2:] == ["--target", "v5-bin-robot"]
 
     def test_test_forwards_filters_to_ctest_only(self):
         self.toolchain.unlink()
-        self.assertEqual(cli.main(["test", "-R", "counter|drive", "-L", "host tests"]), 0)
+        assert cli.main(["test", "-R", "counter|drive", "-L", "host tests"]) == 0
         configure, compile, ctest = self.run_process.call_args_list
-        self.assertIn("-DBUILD_TESTING:BOOL=ON", configure.args[0])
-        self.assertNotIn("--toolchain", configure.args[0])
-        self.assertNotIn("-R", configure.args[0])
-        self.assertNotIn("-L", compile.args[0])
-        self.assertEqual(ctest.args[0][-4:], ["-R", "counter|drive", "-L", "host tests"])
-        self.assertEqual(ctest.args[0][0], "ctest")
-        self.assertIn("--no-tests=error", ctest.args[0])
-        self.assertNotIn("CMAKE_TOOLCHAIN_FILE", ctest.kwargs["env"])
+        assert "-DBUILD_TESTING:BOOL=ON" in configure.args[0]
+        assert "--toolchain" not in configure.args[0]
+        assert "-R" not in configure.args[0]
+        assert "-L" not in compile.args[0]
+        assert ctest.args[0][-4:] == ["-R", "counter|drive", "-L", "host tests"]
+        assert ctest.args[0][0] == "ctest"
+        assert "--no-tests=error" in ctest.args[0]
+        assert "CMAKE_TOOLCHAIN_FILE" not in ctest.kwargs["env"]
 
-    def test_rejects_conflicting_definitions_before_configuring(self):
-        for args, diagnostic in (
-            (["test", "-DBUILD_TESTING:BOOL=OFF"], "requires BUILD_TESTING=ON"),
-            (["build", "-DCMAKE_TOOLCHAIN_FILE=other.cmake"], "CMAKE_TOOLCHAIN_FILE is set by v5-cmake"),
-        ):
-            with self.subTest(args=args), redirect_stderr(io.StringIO()) as output:
-                self.assertNotEqual(cli.main(args), 0)
-                self.assertIn(diagnostic, output.getvalue())
+    @pytest.mark.parametrize("args, diagnostic", [
+        (["test", "-DBUILD_TESTING:BOOL=OFF"], "requires BUILD_TESTING=ON"),
+        (["build", "-DCMAKE_TOOLCHAIN_FILE=other.cmake"], "CMAKE_TOOLCHAIN_FILE is set by v5-cmake"),
+    ])
+    def test_rejects_conflicting_definitions_before_configuring(self, capsys, args, diagnostic):
+        assert cli.main(args) != 0
+        assert diagnostic in capsys.readouterr().err
         self.run_process.assert_not_called()
