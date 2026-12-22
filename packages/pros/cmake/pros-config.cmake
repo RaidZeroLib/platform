@@ -3,12 +3,12 @@ include_guard(DIRECTORY)
 find_package(v5-cmake REQUIRED)
 
 if(NOT V5_TOOLCHAIN)
-    message(FATAL_ERROR "rz-pros builds for V5 with its toolchain. Run "
+    message(FATAL_ERROR "pros builds for V5 with its toolchain. Run "
         "v5-cmake configure in an environment with a V5 toolchain, or pass --toolchain to CMake.")
 endif()
 
-set(RZ_PROS_KERNEL_VERSION @KERNEL_VERSION@)
-set(RZ_PROS_LVGL_VERSION @LVGL_VERSION@)
+set(PROS_KERNEL_VERSION @KERNEL_VERSION@)
+set(PROS_LVGL_VERSION @LVGL_VERSION@)
 
 if(DEFINED ENV{XDG_CACHE_HOME})
     set(_cache "$ENV{XDG_CACHE_HOME}/rz")
@@ -20,7 +20,7 @@ endif()
 
 # PROS templates contain VEX's SDK or have no license, so they are downloaded instead of packaged.
 # Files are made read-only because editors open them when navigating into PROS headers.
-function(_rz_pros_fetch name url sha256 out_dir)
+function(_pros_fetch name url sha256 out_dir)
     set(dir "${_cache}/pros/${name}")
     file(LOCK "${dir}.lock")
     if(NOT EXISTS "${dir}")
@@ -37,17 +37,17 @@ function(_rz_pros_fetch name url sha256 out_dir)
     set(${out_dir} "${dir}" PARENT_SCOPE)
 endfunction()
 
-_rz_pros_fetch(kernel@${RZ_PROS_KERNEL_VERSION}
-    "https://github.com/purduesigbots/pros/releases/download/${RZ_PROS_KERNEL_VERSION}/kernel%40${RZ_PROS_KERNEL_VERSION}.zip"
-    @KERNEL_SHA256@ RZ_PROS_KERNEL_DIR)
-_rz_pros_fetch(liblvgl@${RZ_PROS_LVGL_VERSION}
-    "https://pros.cs.purdue.edu/v5/_static/releases/liblvgl%40${RZ_PROS_LVGL_VERSION}.zip"
-    @LVGL_SHA256@ RZ_PROS_LVGL_DIR)
+_pros_fetch(kernel@${PROS_KERNEL_VERSION}
+    "https://github.com/purduesigbots/pros/releases/download/${PROS_KERNEL_VERSION}/kernel%40${PROS_KERNEL_VERSION}.zip"
+    @KERNEL_SHA256@ PROS_KERNEL_DIR)
+_pros_fetch(liblvgl@${PROS_LVGL_VERSION}
+    "https://pros.cs.purdue.edu/v5/_static/releases/liblvgl%40${PROS_LVGL_VERSION}.zip"
+    @LVGL_SHA256@ PROS_LVGL_DIR)
 
-set(_firmware "${RZ_PROS_KERNEL_DIR}/firmware")
+set(_firmware "${PROS_KERNEL_DIR}/firmware")
 add_library(pros::kernel INTERFACE IMPORTED)
-v5_platform(pros::kernel PRECOMPILED_HEADERS "${RZ_PROS_KERNEL_DIR}/include/main.h")
-target_include_directories(pros::kernel INTERFACE "${RZ_PROS_KERNEL_DIR}/include" "${RZ_PROS_LVGL_DIR}/include")
+v5_platform(pros::kernel PRECOMPILED_HEADERS "${PROS_KERNEL_DIR}/include/main.h")
+target_include_directories(pros::kernel INTERFACE "${PROS_KERNEL_DIR}/include" "${PROS_LVGL_DIR}/include")
 target_compile_definitions(pros::kernel INTERFACE
     _POSIX_THREADS _UNIX98_THREAD_MUTEX_ATTRIBUTES _POSIX_TIMERS _POSIX_MONOTONIC_CLOCK
     _PROS_INCLUDE_LIBLVGL_LLEMU_H _PROS_INCLUDE_LIBLVGL_LLEMU_HPP)
@@ -61,7 +61,7 @@ endif()
 
 # Keep the boot code first, then archives, then project objects. Align the data sections
 # so small changes to one section don't shift every address that follows it.
-set(_layout "${CMAKE_CURRENT_BINARY_DIR}/rz-pros.ld")
+set(_layout "${CMAKE_CURRENT_BINARY_DIR}/pros.ld")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_firmware}/v5-common.ld")
 file(READ "${_firmware}/v5-common.ld" _script)
 foreach(_section IN ITEMS .text .rodata .data .bss)
@@ -84,7 +84,7 @@ target_link_options(pros::kernel INTERFACE
 # This lets the linker resolve references to libc and libm from all preceding libraries.
 # PROS declares weak LCD references. Load LVGL's definitions before section garbage collection.
 set(_libraries "-Wl,--start-group ${_firmware}/libc.a \
--Wl,--whole-archive ${RZ_PROS_LVGL_DIR}/firmware/liblvgl.a -Wl,--no-whole-archive \
+-Wl,--whole-archive ${PROS_LVGL_DIR}/firmware/liblvgl.a -Wl,--no-whole-archive \
 ${_firmware}/libm.a ${_firmware}/libpros.a -lgcc -lstdc++ -Wl,--end-group")
 set(CMAKE_C_STANDARD_LIBRARIES "${_libraries}")
 set(CMAKE_CXX_STANDARD_LIBRARIES "${_libraries}")

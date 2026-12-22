@@ -16,7 +16,7 @@ function(v5_program name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "PLATFORM;CXX_STANDARD" "SOURCES;HEADERS;ASSETS;LIBRARIES")
     _v5_arguments("${caller}" "${arg_UNPARSED_ARGUMENTS}" "${arg_KEYWORDS_MISSING_VALUES}")
     if(NOT arg_PLATFORM)
-        message(FATAL_ERROR "${caller} needs PLATFORM, the platform it runs on, such as pros::kernel from rz-pros.")
+        message(FATAL_ERROR "${caller} needs PLATFORM, the platform it runs on, such as pros::kernel from pros.")
     endif()
     _v5_require_platform("${caller}" ${arg_PLATFORM})
     # The platform links first, then the libraries

@@ -24,7 +24,7 @@ test = "v5-cmake test"
 
 # Build a V5 program with pixi v5 build <program>
 [environments.{{platform}}.dependencies]
-{{platform_package}} = "*"
+{{platform}} = "*"
 {{toolchain}} = "*"
 
 [tool.v5.program.{{name}}-example]

@@ -5,5 +5,5 @@ project(bearing C CXX)
 add_compile_options(-Wall -Wextra -Werror)
 include(cmake/bearing.cmake)
 
-find_package(rz-pros REQUIRED)
+find_package(pros REQUIRED)
 v5_program(example SOURCES src/main.cpp ASSETS static PLATFORM pros::kernel LIBRARIES bearing)

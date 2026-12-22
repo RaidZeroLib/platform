@@ -5,23 +5,23 @@ context:
   lvgl_sha256: 28ff83a873460d1e211ddaab5b7743ec998d63908b23d4021676711f173d4303
 
 recipe:
-  name: rz-pros
+  name: pros
   version: ${{ kernel_version }}
 
 build:
-  number: 14
+  number: 0
   noarch: generic
 
 outputs:
   - package:
-      name: rz-pros
+      name: pros
     build:
       script:
-        - mkdir -p "$PREFIX/share/rz-pros" "$PREFIX/share/v5-platform"
-        - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/rz-pros/"
+        - mkdir -p "$PREFIX/share/pros" "$PREFIX/share/v5-platform"
+        - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/pros/"
         - >-
           sed -e "s/@PLATFORM@/pros/g"
-          -e "s/@PLATFORM_PACKAGE@/rz-pros/g"
+          -e "s/@PLATFORM_PACKAGE@/pros/g"
           -e "s/@PLATFORM_TARGET@/pros::kernel/g"
           "$BUILD_PREFIX/share/v5-cmake/templates/v5-platform-config.cmake.in"
           > "$PREFIX/share/v5-platform/v5-platform-config.cmake"
@@ -30,9 +30,9 @@ outputs:
           -e "s/@KERNEL_SHA256@/${{ kernel_sha256 }}/g"
           -e "s/@LVGL_VERSION@/${{ lvgl_version }}/g"
           -e "s/@LVGL_SHA256@/${{ lvgl_sha256 }}/g"
-          "$RECIPE_DIR/cmake/rz-pros-config.cmake"
-          > "$PREFIX/share/rz-pros/rz-pros-config.cmake"
-        - if grep -nE '@[A-Z][A-Z0-9_]*@' "$PREFIX/share/rz-pros/"*.cmake "$PREFIX/share/v5-platform/"*.cmake; then exit 1; fi
+          "$RECIPE_DIR/cmake/pros-config.cmake"
+          > "$PREFIX/share/pros/pros-config.cmake"
+        - if grep -nE '@[A-Z][A-Z0-9_]*@' "$PREFIX/share/pros/"*.cmake "$PREFIX/share/v5-platform/"*.cmake; then exit 1; fi
 
     requirements:
       build:
