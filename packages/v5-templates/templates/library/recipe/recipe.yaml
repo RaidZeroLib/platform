@@ -19,10 +19,10 @@ requirements:
   build:
     - v5-cmake
     - ${{ toolchain }}
-    - {{platform_package}}
+    - {{platform}}
   run:
     - v5-cmake
-    - {{platform_package}}
+    - {{platform}}
 
 tests:
   - requirements:

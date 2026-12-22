@@ -6,7 +6,7 @@ source:
   path: driver
 
 build:
-  number: 0
+  number: 1
   noarch: python
   python:
     entry_points:
