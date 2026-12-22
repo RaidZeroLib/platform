@@ -35,18 +35,20 @@ tests:
     requirements:
       run:
         - gxx
+        - pytest
     script:
-      - python -m unittest discover -s driver/tests -v
-      - python -m unittest discover -s tests -k test_host_ -v
+      - pytest driver/tests
+      - pytest tests/test_host.py
   - files:
       recipe:
         - tests/
     requirements:
       run:
         - v5-gcc
+        - pytest
+        - pytest-xdist
     script:
-      - cmake -S tests -B tests-build -G Ninja
-      - ctest --test-dir tests-build --output-on-failure --parallel -E test_host_
+      - pytest tests/test_v5.py -n auto
 
 about:
   homepage: https://github.com/RaidZeroLib/platform
