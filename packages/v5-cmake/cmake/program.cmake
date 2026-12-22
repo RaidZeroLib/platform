@@ -1,13 +1,5 @@
 # v5_program creates a V5 executable and its tracked standalone upload image.
 
-function(_v5_require_toolchain caller)
-    if(NOT V5_TOOLCHAIN)
-        message(FATAL_ERROR "${caller} is a program for V5, but this build doesn't use the V5 toolchain. Configure "
-            "with `v5-cmake configure --mode v5`, or pass --toolchain \"$ENV{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake\". "
-            "A build folder keeps the compiler it was first configured with, so add --fresh to reconfigure one.")
-    endif()
-endfunction()
-
 # v5_program(name SOURCES ... [HEADERS ...] PLATFORM target [LIBRARIES ...] [ASSETS ...] [CXX_STANDARD n])
 #
 # The executable and the BIN share the top-level programs/ directory, including programs
@@ -18,7 +10,9 @@ function(v5_program name)
         message(FATAL_ERROR "${caller} has an invalid or reserved program name.")
     endif()
     set(binary_target "v5-bin-${name}")
-    _v5_require_toolchain("${caller}")
+    if(NOT V5_TOOLCHAIN)
+        message(FATAL_ERROR "${caller} requires a V5 toolchain. Use a V5 environment or pass --toolchain to CMake.")
+    endif()
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "PLATFORM;CXX_STANDARD" "SOURCES;HEADERS;ASSETS;LIBRARIES")
     _v5_arguments("${caller}" "${arg_UNPARSED_ARGUMENTS}" "${arg_KEYWORDS_MISSING_VALUES}")
     if(NOT arg_PLATFORM)
@@ -46,5 +40,4 @@ function(v5_program name)
         BYPRODUCTS "${binary}"
         VERBATIM)
     add_custom_target("${binary_target}" DEPENDS "${binary}")
-    add_dependencies("${binary_target}" "${name}")
 endfunction()

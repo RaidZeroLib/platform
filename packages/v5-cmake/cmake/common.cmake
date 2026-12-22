@@ -90,11 +90,7 @@ function(_v5_executable caller name standard sources headers libraries)
     _v5_set_standard(${name} PRIVATE ${standard})
 endfunction()
 
-function(_v5_defer function)
-    # DEFER would otherwise expand the arguments in the top-level directory at execution.
-    set(arguments "")
-    foreach(argument IN LISTS ARGN)
-        string(APPEND arguments " [[${argument}]]")
-    endforeach()
-    cmake_language(EVAL CODE "cmake_language(DEFER DIRECTORY [[${CMAKE_SOURCE_DIR}]] CALL ${function}${arguments})")
+function(_v5_defer function target)
+    # Freeze the target name before the declaring scope ends.
+    cmake_language(EVAL CODE "cmake_language(DEFER DIRECTORY [[${CMAKE_SOURCE_DIR}]] CALL ${function} [[${target}]])")
 endfunction()

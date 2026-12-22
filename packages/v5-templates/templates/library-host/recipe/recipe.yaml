@@ -13,8 +13,7 @@ build:
   number: 0
   noarch: generic
   script:
-    - cmake -S . -B build/package -G Ninja
-    - cmake --install build/package --prefix "$PREFIX"
+    - v5-cmake install {{name}}
 
 requirements:
   build:
@@ -28,7 +27,7 @@ tests:
       run:
         - ${{ toolchain }}
     script:
-      - v5-cmake check-library {{name}} --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
+      - v5-cmake check-library {{name}}
   - requirements:
       run:
         - gxx

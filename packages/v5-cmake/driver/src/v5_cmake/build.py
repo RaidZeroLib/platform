@@ -1,13 +1,14 @@
 import argparse
 import re
 
-from . import project
+from . import cmake
+from .configure import configure
 
 
 def add_parser(commands: argparse._SubParsersAction) -> None:
     parser = commands.add_parser("build", help="configure and build for V5")
     parser.add_argument("program", nargs="?", help="V5 program to build and verify (default: build all)")
-    project.add_definitions(parser)
+    cmake.add_definitions(parser)
     parser.set_defaults(run=run)
 
 
@@ -17,7 +18,7 @@ def run(args: argparse.Namespace) -> int:
                                 or program.startswith("v5-bin-")):
         raise ValueError(f"invalid V5 program target {program!r}")
 
-    configured = project.configure("v5", args.definitions)
+    configured = configure(args.definitions, require_v5=True)
     if program is None:
         configured.build()
         return 0
