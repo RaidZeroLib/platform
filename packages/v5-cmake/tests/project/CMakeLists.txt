@@ -17,8 +17,8 @@ target_compile_options(greeter PRIVATE -Wall -Werror)
 add_library(robot_stamp INTERFACE)
 target_link_libraries(robot_stamp INTERFACE sign)
 add_library(robot_platform ALIAS test::platform)
-v5_program(robot SOURCES src/main.cpp src/robot ASSETS static/greeting.txt CXX_STANDARD 20 PLATFORM robot_platform
-    LIBRARIES greeter robot_stamp)
+v5_program(robot SOURCES src/main.cpp src/robot HEADERS include/greeter/robot ASSETS static/greeting.txt
+    CXX_STANDARD 20 PLATFORM robot_platform LIBRARIES greeter robot_stamp)
 if(ADD_HOST_TEST)
     v5_test(host-only SOURCES src/main.cpp)
 endif()

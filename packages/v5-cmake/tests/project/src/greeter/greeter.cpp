@@ -1,3 +1,6 @@
+#if __has_include(<greeter/robot/autonomous.hpp>) || __has_include(<pros/api.h>)
+#error "Unselected project headers reached the library"
+#endif
 #include "greeter/greeter.hpp"
 #include "punctuation/punctuation.hpp"
 

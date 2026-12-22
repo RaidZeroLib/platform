@@ -8,7 +8,7 @@ function(_v5_require_toolchain caller)
     endif()
 endfunction()
 
-# v5_program(name SOURCES ... PLATFORM target [LIBRARIES ...] [ASSETS ...] [CXX_STANDARD n])
+# v5_program(name SOURCES ... [HEADERS ...] PLATFORM target [LIBRARIES ...] [ASSETS ...] [CXX_STANDARD n])
 #
 # The executable and the BIN share the top-level programs/ directory, including programs
 # declared in subdirectories. Ninja tracks the BIN as a byproduct of linking the executable.
@@ -19,7 +19,7 @@ function(v5_program name)
     endif()
     set(binary_target "v5-bin-${name}")
     _v5_require_toolchain("${caller}")
-    cmake_parse_arguments(PARSE_ARGV 1 arg "" "PLATFORM;CXX_STANDARD" "SOURCES;ASSETS;LIBRARIES")
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "PLATFORM;CXX_STANDARD" "SOURCES;HEADERS;ASSETS;LIBRARIES")
     _v5_arguments("${caller}" "${arg_UNPARSED_ARGUMENTS}" "${arg_KEYWORDS_MISSING_VALUES}")
     if(NOT arg_PLATFORM)
         message(FATAL_ERROR "${caller} needs PLATFORM, the platform it runs on, such as pros::kernel from rz-pros.")
@@ -27,7 +27,7 @@ function(v5_program name)
     _v5_require_platform("${caller}" ${arg_PLATFORM})
     # The platform links first, then the libraries
     set(libraries ${arg_PLATFORM} ${arg_LIBRARIES})
-    _v5_executable("${caller}" ${name} "${arg_CXX_STANDARD}" "${arg_SOURCES}" "${libraries}")
+    _v5_executable("${caller}" ${name} "${arg_CXX_STANDARD}" "${arg_SOURCES}" "${arg_HEADERS}" "${libraries}")
 
     # Apply platform headers before any project headers appended by v5_precompile_headers.
     get_property(headers TARGET ${arg_PLATFORM} PROPERTY V5_PRECOMPILED_HEADERS)

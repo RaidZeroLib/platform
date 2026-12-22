@@ -1,3 +1,6 @@
+#if __has_include(<pros/api.h>)
+#error "Unselected PROS headers reached the program"
+#endif
 #include "Sign/stamp/stamp.hpp"
 #include "greeter/greeter.hpp"
 

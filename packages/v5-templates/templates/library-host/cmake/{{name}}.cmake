@@ -1,7 +1,7 @@
 # This file ships with the library. Declare all dependencies here so users can build it.
 find_package(v5-cmake REQUIRED)
 
-#   HEADERS       Public files or directories under include/ to ship.
+#   HEADERS       Public files or directories to ship. Paths drop a leading include/ only.
 #   CXX_STANDARD  Minimum C++ standard required by this library.
 #   SOURCES       Source files or directories to ship. Omit for a header-only library.
 #   PLATFORM      The platform target selected by the Pixi environment. Omit for portable libraries.

@@ -1,3 +1,8 @@
+#if __has_include(<unselected.hpp>)
+#error "Unselected project headers reached the test"
+#endif
+
+#include <test/mocks/motor.hpp>
 #include "counter/counter.hpp"
 
 #include <cstdint>
@@ -9,5 +14,5 @@ int main() {
     auto asset = v5::asset<"counter", "count.txt">();
     std::string_view text{reinterpret_cast<const char*>(asset.data()), asset.size()};
     bool aligned = reinterpret_cast<std::uintptr_t>(asset.data()) % 16 == 0;
-    return count() == 42 && text == "42" && aligned ? 0 : 1;
+    return count() == MOCK_VALUE && text == "42" && aligned ? 0 : 1;
 }

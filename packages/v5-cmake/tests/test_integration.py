@@ -137,6 +137,9 @@ class IntegrationTests(unittest.TestCase):
 
         installed = self.work / "host install"
         self.command("cmake", "--install", build, "--prefix", installed)
+        self.assertTrue((installed / "include/public/value.hpp").is_file())
+        # Other packages can install files in the same directory.
+        (installed / "include/counter/unrelated.hpp").write_text('#error "not part of counter"')
         config = installed / "share/cmake/counter/counterConfig.cmake"
         with config.open("a") as file:
             file.write("""
@@ -209,7 +212,7 @@ endif()
             ("added-source", "extra.cpp, which doesn't ship with it"),
             ("asset-outside", "has ASSETS ../platform, which is outside the project"),
             ("asset-same-name", "assets static/data.txt and static/mistake/data.txt, both named data.txt"),
-            ("headers-escape", "has HEADERS include/../src, which isn't in include/"),
+            ("headers-escape", "has HEADERS include/../../platform, which is outside the project"),
             ("package-file-collision", "to share/mistake/CMakeLists.txt, already claimed by mistake"),
             ("project-target", "links helper, which a team's project won't have"),
             ("private-platform", "pass it as v5_library(mistake PLATFORM test::platform)"),
