@@ -1,3 +1,4 @@
+#include <public/value.hpp>
 #include "counter/counter.hpp"
 
-int count() { return 42; }
+int count() { return COUNT_VALUE; }

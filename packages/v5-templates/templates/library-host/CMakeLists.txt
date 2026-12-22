@@ -16,6 +16,7 @@ if(BUILD_TESTING)
     find_package(GTest REQUIRED)
 
     #   SOURCES       Test files and any portable source files they exercise.
+    #   HEADERS       Optional files or directories to expose instead of all of include/.
     #   LIBRARIES     Optional targets to link, including the test framework.
     #   CXX_STANDARD  Optional minimum C++ standard (default 26).
     v5_test({{name}}-test SOURCES test/{{name}} LIBRARIES {{name}} GTest::gtest_main)

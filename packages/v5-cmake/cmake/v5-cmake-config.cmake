@@ -3,6 +3,7 @@ include_guard(GLOBAL)
 
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/target.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/headers.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/platform.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/assets.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/publishing.cmake")

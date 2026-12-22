@@ -1,0 +1,1 @@
+#define COUNT_VALUE 42
