@@ -11,7 +11,7 @@ import unittest
 
 
 FIXTURES = Path(__file__).resolve().parent
-PREFIX = Path(os.environ.get("CONDA_PREFIX", sys.prefix))
+PREFIX = Path(sys.prefix)
 TOOLCHAIN = PREFIX / "share/v5-toolchain/toolchain.cmake"
 DRIVER = ["v5-cmake"]
 
@@ -53,7 +53,8 @@ class IntegrationTests(unittest.TestCase):
         self.assertFalse((component / "include/punctuation").exists())
 
         installed = self.work / "installed"
-        self.command("cmake", "--install", author, "--prefix", installed)
+        self.command(*DRIVER, "install", "greeter", "sign", "punctuation", "--prefix", installed,
+                     cwd=FIXTURES / "project")
         self.assertFalse((installed / "lib").exists())
         self.assertFalse((installed / "share/greeter/src/robot").exists())
         self.assertFalse((installed / "include/greeter/robot").exists())
@@ -66,6 +67,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("include/c++", (author / "compile_commands.json").read_text())
 
         shutil.copytree(FIXTURES / "platform/share", installed / "share", dirs_exist_ok=True)
+        self.command(*DRIVER, "check-library", "sign", "punctuation", "--prefix", installed)
         consumer = self.work / "consumer"
         search = f"-DCMAKE_PREFIX_PATH={installed};{PREFIX}"
         self.configure(FIXTURES / "consumer", consumer, search, cross=True)
@@ -84,7 +86,7 @@ class IntegrationTests(unittest.TestCase):
         shutil.copytree(FIXTURES / "local", source)
         manifest = source / "pixi.toml"
         manifest.touch()
-        env = dict(os.environ, CONDA_PREFIX=str(PREFIX), PIXI_PROJECT_MANIFEST=str(manifest),
+        env = dict(os.environ, PIXI_PROJECT_MANIFEST=str(manifest),
                    PIXI_ENVIRONMENT_NAME="pros")
         selected = (*DRIVER, "build", "second")
         self.configure(source, build, cross=True)
@@ -118,16 +120,16 @@ class IntegrationTests(unittest.TestCase):
         shutil.copytree(FIXTURES / "host", source)
         manifest = source / "pixi.toml"
         manifest.touch()
-        env = dict(os.environ, CONDA_PREFIX=str(PREFIX), PIXI_PROJECT_MANIFEST=str(manifest),
+        env = dict(os.environ, PIXI_PROJECT_MANIFEST=str(manifest),
                    PIXI_ENVIRONMENT_NAME="host", CMAKE_TOOLCHAIN_FILE=str(source / "foreign-toolchain.cmake"))
         build = source / "build/host"
-        self.command(*DRIVER, "configure", "--mode", "host", "-DCMAKE_CXX_FLAGS=-flto -flto-partition=max",
+        self.command(*DRIVER, "configure", "-DCMAKE_CXX_FLAGS=-flto -flto-partition=max",
                      "-DNAME=first", "-DNAME:STRING=second; x=y", cwd=source, env=env)
         cache = build / "CMakeCache.txt"
         self.assertIn("BUILD_TESTING:BOOL=OFF", cache.read_text())
         self.assertFalse((build / "CTestTestfile.cmake").exists())
         self.command(*DRIVER, "test", cwd=source, env=env)
-        self.command(*DRIVER, "configure", "--mode", "host", cwd=source, env=env)
+        self.command(*DRIVER, "configure", cwd=source, env=env)
         self.assertIn("BUILD_TESTING:BOOL=ON", cache.read_text())
         self.assertIn("NAME:STRING=second; x=y", cache.read_text())
         commands = json.loads((build / "compile_commands.json").read_text())
@@ -136,7 +138,7 @@ class IntegrationTests(unittest.TestCase):
         self.command(*DRIVER, "test", "-R", "^missing-test$", cwd=source, env=env, fails_with="No tests were found")
 
         installed = self.work / "host install"
-        self.command("cmake", "--install", build, "--prefix", installed)
+        self.command(*DRIVER, "install", "counter", cwd=source, env=dict(env, PREFIX=str(installed)))
         self.assertTrue((installed / "include/public/value.hpp").is_file())
         # Other packages can install files in the same directory.
         (installed / "include/counter/unrelated.hpp").write_text('#error "not part of counter"')
@@ -149,13 +151,13 @@ endif()
 """)
         check = (*DRIVER, "check-library", "--prefix", installed, "counter")
         self.command(*check, env=env)
-        self.command(*check, "--toolchain", TOOLCHAIN)
-        self.command(*check, "--toolchain", "missing.cmake", fails_with="missing toolchain file", cwd=source)
         self.command(*DRIVER, "check-library", "--prefix", installed, "missing",
                      fails_with="missingConfig.cmake")
         ordinary = installed / "share/cmake/ordinary/ordinaryConfig.cmake"
         ordinary.parent.mkdir(parents=True)
         ordinary.write_text("add_library(ordinary INTERFACE IMPORTED)")
+        self.command(*DRIVER, "install", "ordinary", "--prefix", installed, cwd=source,
+                     fails_with="did not install")
         self.command(*DRIVER, "check-library", "--prefix", installed, "ordinary",
                      fails_with="does not provide a v5_library target")
 
@@ -172,7 +174,7 @@ endif()
             ("understated", "'expected' in namespace 'std' does not name a template type"),
         ):
             with self.subTest(library=library):
-                self.command(*DRIVER, "check-library", "--prefix", installed, "--toolchain", TOOLCHAIN,
+                self.command(*DRIVER, "check-library", "--prefix", installed,
                              library, fails_with=diagnostic)
 
     def test_third_party_platform(self):

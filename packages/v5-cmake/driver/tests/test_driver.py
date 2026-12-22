@@ -4,12 +4,13 @@ from contextlib import redirect_stderr
 import io
 import json
 import os
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from v5_cmake import clangd, cli, project
+from v5_cmake import clangd, cli, cmake, configure
 
 
 class CompilationDatabaseTests(unittest.TestCase):
@@ -75,14 +76,14 @@ class DriverArgumentsTests(unittest.TestCase):
         self.toolchain = prefix / "share/v5-toolchain/toolchain.cmake"
         self.toolchain.parent.mkdir(parents=True)
         self.toolchain.touch()
+        self.enterContext(patch.object(sys, "prefix", str(prefix)))
         self.enterContext(patch.dict(os.environ, {
-            "CONDA_PREFIX": str(prefix),
             "PIXI_PROJECT_MANIFEST": str(self.root / "pixi.toml"),
             "PIXI_ENVIRONMENT_NAME": "demo",
             "CMAKE_TOOLCHAIN_FILE": "unrelated.cmake",
         }))
-        self.enterContext(patch.object(project, "merge_compile_commands"))
-        self.run_process = self.enterContext(patch.object(project.subprocess, "run"))
+        self.enterContext(patch.object(configure, "merge_compile_commands"))
+        self.run_process = self.enterContext(patch.object(cmake.subprocess, "run"))
 
     def test_configure_detects_installed_toolchain(self):
         self.assertEqual(cli.main(["configure"]), 0)
@@ -94,11 +95,11 @@ class DriverArgumentsTests(unittest.TestCase):
             self.assertEqual(cli.main(["build"]), 1)
         self.assertEqual(self.run_process.call_count, 2)
 
-    def test_configure_only(self):
-        self.assertEqual(cli.main(["configure", "--mode", "host"]), 0)
-        self.run_process.assert_called_once()
-        self.assertNotIn("--toolchain", self.run_process.call_args.args[0])
-        self.assertFalse(any(arg.startswith("-DBUILD_TESTING") for arg in self.run_process.call_args.args[0]))
+    def test_rejects_wrong_environment_before_configuring(self):
+        with redirect_stderr(io.StringIO()), patch.dict(os.environ, PREFIX=""):
+            self.assertEqual(cli.main(["test"]), 1)
+            self.assertEqual(cli.main(["install", "demo"]), 1)
+        self.run_process.assert_not_called()
 
     def test_fresh_only_when_cached_toolchain_changes(self):
         cache = self.root / "build/demo/CMakeCache.txt"
@@ -112,7 +113,11 @@ class DriverArgumentsTests(unittest.TestCase):
         ):
             with self.subTest(previous=previous, mode=mode):
                 cache.write_text(f"CMAKE_TOOLCHAIN_FILE:FILEPATH={previous}\n")
-                self.assertEqual(cli.main(["configure", "--mode", mode]), 0)
+                if mode == "host":
+                    self.toolchain.unlink(missing_ok=True)
+                else:
+                    self.toolchain.touch()
+                self.assertEqual(cli.main(["configure"]), 0)
                 self.assertEqual("--fresh" in self.run_process.call_args.args[0], fresh)
 
     def test_build_forwards_definitions_intact_and_in_order(self):
@@ -142,6 +147,7 @@ class DriverArgumentsTests(unittest.TestCase):
         self.assertEqual(self.run_process.call_args.args[0][-2:], ["--target", "v5-bin-robot"])
 
     def test_test_forwards_filters_to_ctest_only(self):
+        self.toolchain.unlink()
         self.assertEqual(cli.main(["test", "-R", "counter|drive", "-L", "host tests"]), 0)
         configure, compile, ctest = self.run_process.call_args_list
         self.assertIn("-DBUILD_TESTING:BOOL=ON", configure.args[0])

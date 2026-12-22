@@ -1,6 +1,6 @@
 package:
   name: v5-cmake
-  version: 0.1.4
+  version: 0.2.0
 
 source:
   path: driver
@@ -35,11 +35,18 @@ tests:
     requirements:
       run:
         - gxx
-        - v5-gcc
     script:
       - python -m unittest discover -s driver/tests -v
+      - python -m unittest discover -s tests -k test_host_ -v
+  - files:
+      recipe:
+        - tests/
+    requirements:
+      run:
+        - v5-gcc
+    script:
       - cmake -S tests -B tests-build -G Ninja
-      - ctest --test-dir tests-build --output-on-failure --parallel
+      - ctest --test-dir tests-build --output-on-failure --parallel -E test_host_
 
 about:
   homepage: https://github.com/RaidZeroLib/platform

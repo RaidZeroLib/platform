@@ -32,9 +32,6 @@ add_library(check OBJECT ${sources})
 get_target_property(standard ${LIBRARY} V5_CXX_STANDARD)
 set_target_properties(check PROPERTIES CXX_STANDARD ${standard} CXX_STANDARD_REQUIRED ON)
 target_link_libraries(check PRIVATE ${LIBRARY})
-get_target_property(type ${LIBRARY} TYPE)
-if(NOT type STREQUAL "INTERFACE_LIBRARY")
-    # The library is EXCLUDE_FROM_ALL, as in a team's build, so build it explicitly
-    add_custom_target(check-library ALL)
-    add_dependencies(check-library ${LIBRARY})
-endif()
+
+# Build the installed sources as well as the standalone header checks.
+set_property(TARGET ${LIBRARY} PROPERTY EXCLUDE_FROM_ALL FALSE)

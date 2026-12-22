@@ -4,7 +4,7 @@ import argparse
 import subprocess
 import sys
 
-from . import build, check_library, configure, test
+from . import build, check_library, configure, install, test
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -13,6 +13,7 @@ def main(argv: list[str] | None = None) -> int:
     configure.add_parser(commands)
     build.add_parser(commands)
     test.add_parser(commands)
+    install.add_parser(commands)
     check_library.add_parser(commands)
 
     args = parser.parse_args(argv)

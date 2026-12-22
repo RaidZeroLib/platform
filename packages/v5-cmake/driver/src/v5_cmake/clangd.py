@@ -3,20 +3,11 @@
 import json
 import os
 from pathlib import Path
-import re
 import shlex
 import shutil
 from tempfile import NamedTemporaryFile
 
-
-def read_cache(build: Path) -> dict[str, str]:
-    cache = build / "CMakeCache.txt"
-    if not cache.is_file():
-        return {}
-    return dict(
-        (match[1], match[2])
-        for match in re.finditer(r"^([^/#\n][^:\n]*):[^=\n]*=(.*)$", cache.read_text(), re.MULTILINE)
-    )
+from .cmake import read_cache
 
 
 def merge_compile_commands(build_root: Path) -> None:
