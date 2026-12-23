@@ -8,5 +8,5 @@ rattler-build = ">=0.81,<0.82"
 
 [tasks]
 # List each package by name. --recipe-dir doesn't work, since templates also contain recipes.
-build = "rattler-build build -r packages/v5-sysroot -r packages/v5-gcc -r packages/v5-sdk -r packages/v5-cmake -r packages/v5-templates -r packages/pros -r packages/v5-patch --output-dir output --skip-existing local"
+build = "rattler-build build -r packages/v5-sysroot -r packages/v5-gcc -r packages/v5-sdk -r packages/v5-cmake -r packages/v5-templates -r packages/v5-patch --output-dir output --skip-existing local"
 clean = "rm -rf output"
