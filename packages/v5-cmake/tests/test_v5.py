@@ -80,6 +80,7 @@ def test_local_library_and_artifact_rebuilds(tmp_path, command, configure):
     configure(source, build, cross=True)
     command("cmake", "--build", build, "--target", "first")
     assert_artifacts(build, "first")
+    assert (build / "first.map").is_file()
     second = build / "programs/second.bin"
     assert not second.exists()
     command("cmake", "--build", build)
@@ -123,6 +124,7 @@ def test_installed_consumer_reports_missing_requirements(tmp_path, command, conf
     ("bare-sources", "was given src: name sources with SOURCES"),
     ("empty-keyword", "has SOURCES with nothing after it"),
     ("missing-source", "has SOURCES src/typo, which doesn't exist"),
+    ("library-link-options", "v5_link_options(mistake) is for programs and tests"),
     ("missing-bare-library", "links missing_library, which isn't a target"),
     ("header-only-asset", "has ASSETS but no SOURCES"),
     ("added-source", "extra.cpp, which doesn't ship with it"),
