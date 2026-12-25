@@ -9,6 +9,14 @@ set(CMAKE_CXX_COMPILER arm-none-eabi-g++)
 set(CMAKE_ASM_COMPILER arm-none-eabi-gcc)
 
 set(V5_FLAGS "-mcpu=cortex-a9 -mfpu=neon-fp16 -mfloat-abi=hard -mthumb -Os -g")
+# Let the linker drop unused functions and data
+string(APPEND V5_FLAGS " -ffunction-sections -fdata-sections")
+# Keep unwind tables for backtraces
+string(APPEND V5_FLAGS " -funwind-tables")
+# Leave room for small edits before the next function moves, which keeps patch uploads small
+string(APPEND V5_FLAGS " -fmin-function-alignment=64")
+# Hide notes about argument passing that changed in older GCC versions
+string(APPEND V5_FLAGS " -Wno-psabi")
 set(CMAKE_C_FLAGS_INIT "${V5_FLAGS}")
 set(CMAKE_CXX_FLAGS_INIT "${V5_FLAGS}")
 set(CMAKE_ASM_FLAGS_INIT "${V5_FLAGS}")
