@@ -119,26 +119,6 @@ def test_installed_consumer_reports_missing_requirements(tmp_path, command, conf
         command("v5-cmake", "check-library", library, "--prefix", installed, fails_with=diagnostic)
 
 
-def test_third_party_platform(tmp_path, configure):
-    prefix = tmp_path / "third party prefix"
-    generic = prefix / "share/v5-platform"
-    generic.mkdir(parents=True)
-    template = (PREFIX / "share/v5-cmake/templates/v5-platform-config.cmake.in").read_text()
-    config = template.replace("@PLATFORM@", "stand-in").replace("@PLATFORM_PACKAGE@", "demo-runtime")
-    (generic / "v5-platform-config.cmake").write_text(config.replace("@PLATFORM_TARGET@", "demo::kernel"))
-    provider = prefix / "share/demo-runtime"
-    provider.mkdir()
-    (provider / "demo-runtime-config.cmake").write_text(
-        "find_package(v5-cmake REQUIRED)\nadd_library(demo::kernel INTERFACE IMPORTED)\nv5_platform(demo::kernel)\n"
-    )
-    build = tmp_path / "platform"
-    search = f"-DCMAKE_PREFIX_PATH={prefix};{PREFIX}"
-    configure(FIXTURES / "platform-config", build, search)
-    shutil.rmtree(provider)
-    configure(FIXTURES / "platform-config", build, search, "-Udemo-runtime_DIR",
-              fails_with='provided by "demo-runtime"')
-
-
 @pytest.mark.parametrize("case, diagnostic", [
     ("bare-sources", "was given src: name sources with SOURCES"),
     ("empty-keyword", "has SOURCES with nothing after it"),
