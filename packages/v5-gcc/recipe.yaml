@@ -3,7 +3,7 @@ recipe:
   version: ${{ gcc_version }}
 
 build:
-  number: 4
+  number: 5
   skip: not linux64
 
 outputs:
