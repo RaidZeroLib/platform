@@ -163,3 +163,22 @@ class TestDriverArguments:
         assert cli.main(args) != 0
         assert diagnostic in capsys.readouterr().err
         self.run_process.assert_not_called()
+
+
+def test_install_share(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PREFIX", str(tmp_path / "prefix"))
+    monkeypatch.setenv("PKG_NAME", "demo")
+    source = tmp_path / "src/main.cpp"
+    source.parent.mkdir()
+    source.touch()
+
+    assert cli.main(["install-share", "v5-sources", "src", "--destination", "nested/src"]) == 0
+    assert (tmp_path / "prefix/share/v5-sources/demo/nested/src/main.cpp").is_file()
+    assert cli.main(["install-share", "v5-sources", "src/main.cpp"]) == 0
+    assert (tmp_path / "prefix/share/v5-sources/demo/main.cpp").is_file()
+
+    outside = tmp_path / "outside"
+    assert cli.main(["install-share", "v5-sources", "src", "--destination", str(outside)]) == 1
+    assert "must be a relative path" in capsys.readouterr().err
+    assert not outside.exists()
