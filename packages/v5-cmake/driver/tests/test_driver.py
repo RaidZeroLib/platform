@@ -50,7 +50,7 @@ class TestCompilationDatabase:
     def test_relative_sources_and_compiler_paths(self):
         entry = {"directory": str(self.root), "file": "./drive.cpp",
                  "command": f'"./{self.compiler.name}" -c "./drive.cpp"'}
-        self.database("host", [entry])
+        self.database("host", [entry], project=f"{self.root.as_posix()}/")
         assert self.merged() == [entry]
 
     def test_ignores_stale_and_invalid_databases(self):
@@ -108,7 +108,8 @@ class TestDriverArguments:
     def test_fresh_only_when_cached_toolchain_changes(self, previous, current, fresh):
         cache = self.root / "build/demo/CMakeCache.txt"
         cache.parent.mkdir(parents=True)
-        path = {"host": "", "v5": self.toolchain}.get(previous, previous)
+        toolchain = f"{self.toolchain.parent.as_posix()}/./{self.toolchain.name}"
+        path = {"host": "", "v5": toolchain}.get(previous, previous)
         cache.write_text(f"CMAKE_TOOLCHAIN_FILE:FILEPATH={path}\n")
         if current == "host":
             self.toolchain.unlink()

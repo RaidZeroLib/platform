@@ -14,7 +14,8 @@ def merge_compile_commands(build_root: Path) -> None:
     databases = []
     for database in build_root.glob("*/compile_commands.json"):
         cache = read_cache(database.parent)
-        if cache.get("CMAKE_HOME_DIRECTORY") != str(build_root.parent):
+        home = cache.get("CMAKE_HOME_DIRECTORY")
+        if not home or Path(home) != build_root.parent:
             continue
         toolchain = cache.get("CMAKE_TOOLCHAIN_FILE")
         if toolchain and not Path(toolchain).is_file():

@@ -63,7 +63,7 @@ class Build:
         flags = configure_definitions(definitions, testing)
         tools = Path(sys.prefix).resolve()
         path = tools / "share/v5-toolchain/toolchain.cmake"
-        toolchain = str(path) if path.is_file() else ""
+        toolchain = path if path.is_file() else None
         if require_v5 and not toolchain:
             raise ValueError("build requires a V5 toolchain such as v5-gcc in this environment")
         if testing and toolchain:
@@ -73,10 +73,12 @@ class Build:
         options = ["-S", str(self.root), "-B", str(self.build_dir), "-G", "Ninja",
                    f"-DCMAKE_PREFIX_PATH={search}"]
         cache = read_cache(self.build_dir)
-        if cache and cache.get("CMAKE_TOOLCHAIN_FILE", "") != toolchain:
+        cached = cache.get("CMAKE_TOOLCHAIN_FILE")
+        previous = Path(cached) if cached else None
+        if cache and previous != toolchain:
             options.append("--fresh")
         if toolchain:
-            options.extend(("--toolchain", toolchain))
+            options.extend(("--toolchain", str(toolchain)))
         if testing:
             options.append("-DBUILD_TESTING:BOOL=ON")
         self.run_tool("cmake", *options, *flags)
