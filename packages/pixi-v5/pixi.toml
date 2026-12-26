@@ -1,0 +1,22 @@
+[workspace]
+name = "pixi-v5"
+channels = ["https://prefix.dev/ryan4253/raidzerolib", "conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = ">=3.11"
+v5-patch = "*"
+platformdirs = "*"
+pyserial = "*"
+pyserial-asyncio = ">=0.6"
+rich = "*"
+pytest-asyncio = "*"
+pytest = "*"
+rattler-build = ">=0.81,<0.82"
+
+[pypi-dependencies]
+pixi-v5 = { path = ".", editable = true }
+
+[tasks]
+test = "pytest"
+build = "rattler-build build --recipe recipe -c https://prefix.dev/ryan4253/raidzerolib -c conda-forge --output-dir output"
