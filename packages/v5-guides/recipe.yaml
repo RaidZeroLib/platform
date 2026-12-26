@@ -1,0 +1,23 @@
+package:
+  name: v5-guides
+  version: 0.1.0
+
+source:
+  - path: .
+  - path: ../../LICENSE
+    target_directory: platform
+
+build:
+  number: 0
+  noarch: generic
+  script: v5-cmake install-share v5-docs guides
+
+requirements:
+  build:
+    - v5-cmake
+
+about:
+  homepage: https://github.com/RaidZeroLib/platform
+  summary: Guides for building VEX V5 programs with Pixi
+  license: MIT
+  license_file: platform/LICENSE
