@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools", "pybind11>=3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "v5-patch"
+dynamic = ["version"]
+requires-python = ">=3.11"
+
+[tool.setuptools]
+include-package-data = false
+package-dir = {"" = "src"}
+packages = ["v5_patch"]
+
+[tool.setuptools.package-data]
+v5_patch = ["boot.bin"]

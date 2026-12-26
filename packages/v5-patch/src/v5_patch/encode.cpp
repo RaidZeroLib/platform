@@ -28,7 +28,7 @@ static std::string encode(std::string_view source, std::string_view image,
     }
 
     // Validate the match ranges before giving them to the shared ARM predictor.
-    std::vector<int> shifts(page_count(source.size()));
+    std::vector<int> shifts(shift_page_count(source.size()));
     size_t pos = 0;
 
     for (auto [offset, match, literal] : blocks) {

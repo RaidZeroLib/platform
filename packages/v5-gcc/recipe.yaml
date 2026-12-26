@@ -24,14 +24,18 @@ outputs:
       url: https://developer.arm.com/-/media/Files/downloads/gnu/${{ arm_release }}/binrel/arm-gnu-toolchain-${{ arm_release }}-${{ arm_archive }}
       sha256: ${{ arm_sha256 }}
     build:
+      skip: arm_archive is undefined
       script:
         interpreter: python
         content: |
-          import os, shutil
-          prefix = os.environ["PREFIX"]
+          import os
+          import shutil
+          from pathlib import Path
+
+          prefix = Path(os.environ["PREFIX"])
           for folder in ["bin", "libexec", "lib", "arm-none-eabi", "share"]:
-              shutil.copytree(folder, f"{prefix}/{folder}", dirs_exist_ok=True)
-          shutil.copytree(os.environ["RECIPE_DIR"] + "/cmake", f"{prefix}/share/v5-toolchain")
+              shutil.copytree(folder, prefix / folder, dirs_exist_ok=True)
+          shutil.copytree(Path(os.environ["RECIPE_DIR"]) / "cmake", prefix / "share/v5-toolchain")
       python:
         # Ship GDB's Python scripts unchanged.
         skip_pyc_compilation: ["**"]
