@@ -7,7 +7,7 @@
 // Validate all ranges before copying. Forward branches need the shifts of later blocks.
 static bool prepare_blocks(const Patch *patch, uint32_t base_size, int *shifts) {
     if (patch->mode) {
-        for (uint32_t page = 0; page < page_count(base_size); ++page) {
+        for (uint32_t page = 0; page < shift_page_count(base_size); ++page) {
             shifts[page] = 0;
         }
     }

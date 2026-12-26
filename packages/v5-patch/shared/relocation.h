@@ -2,13 +2,14 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 
 // Both sides must make the same guesses. Sparse corrections fix any wrong guesses.
 enum Prediction { PREDICT_POINTER = 1, PREDICT_ARM = 2, PREDICT_THUMB = 4 };
-enum { IMAGE_ADDRESS = 0x03800000, PAGE_SIZE = 256, MIN_MATCH = 16 };
+enum { IMAGE_ADDRESS = 0x03800000, SHIFT_PAGE_SIZE = 256, MIN_MATCH = 16 };
 
-static unsigned page_count(unsigned size) {
-    return (size + PAGE_SIZE - 1) / PAGE_SIZE;
+static unsigned shift_page_count(unsigned size) {
+    return (size + SHIFT_PAGE_SIZE - 1) / SHIFT_PAGE_SIZE;
 }
 
 // Round the start to the nearest page boundary, rounding ties down.
@@ -17,8 +18,8 @@ static void record_relocation(int *shifts, int offset, int length, int shift) {
         return;
     }
 
-    int first_page = (offset + PAGE_SIZE / 2 - 1) / PAGE_SIZE;
-    for (int page = first_page; page * PAGE_SIZE < offset + length; ++page) {
+    int first_page = (offset + SHIFT_PAGE_SIZE / 2 - 1) / SHIFT_PAGE_SIZE;
+    for (int page = first_page; page * SHIFT_PAGE_SIZE < offset + length; ++page) {
         shifts[page] = shift;
     }
 }
@@ -31,7 +32,7 @@ static bool adjust_arm_branch(uint32_t *word, int pos, int shift, const int *shi
         return false;
     }
 
-    displacement += shifts[target / PAGE_SIZE] - shift;
+    displacement += shifts[target / SHIFT_PAGE_SIZE] - shift;
     *word = (*word & 0xff000000) | ((displacement >> 2) & 0xffffff);
     return true;
 }
@@ -59,7 +60,7 @@ static bool adjust_thumb_branch(uint32_t *word, int pos, int shift, const int *s
         return false;
     }
 
-    immediate = (immediate + (shifts[target / PAGE_SIZE] + pc - new_pc) / 2) & 0xffffff;
+    immediate = (immediate + (shifts[target / SHIFT_PAGE_SIZE] + pc - new_pc) / 2) & 0xffffff;
     sign = immediate >> 23;
     unsigned j1 = 1 ^ ((immediate >> 22) & 1) ^ sign;
     unsigned j2 = 1 ^ ((immediate >> 21) & 1) ^ sign;
@@ -75,12 +76,12 @@ static void predict_relocations(uint8_t *output, const uint8_t *base, int size, 
     // Thumb instructions can start at any halfword. ARM instructions and pointers need word alignment.
     for (int pos = offset + (offset & 1); pos + 4 <= offset + length; pos += 2) {
         uint32_t word;
-        __builtin_memcpy(&word, base + pos, sizeof(word));
+        memcpy(&word, base + pos, sizeof(word));
         bool aligned = pos % 4 == 0;
         uint32_t pointer_offset = word - IMAGE_ADDRESS;
 
         if ((mode & PREDICT_POINTER) && aligned && pointer_offset < (unsigned)size) {
-            word += shifts[pointer_offset / PAGE_SIZE];
+            word += shifts[pointer_offset / SHIFT_PAGE_SIZE];
         } else if ((mode & PREDICT_ARM) && aligned && (word & 0x0e000000) == 0x0a000000) {
             if (!adjust_arm_branch(&word, pos, shift, shifts, size)) {
                 continue;
@@ -94,7 +95,7 @@ static void predict_relocations(uint8_t *output, const uint8_t *base, int size, 
             continue;
         }
 
-        __builtin_memcpy(output + (pos + shift), &word, sizeof(word));
+        memcpy(output + (pos + shift), &word, sizeof(word));
         pos += 2; // Skip the second halfword of the value just written.
     }
 }
