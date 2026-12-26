@@ -1,13 +1,37 @@
-# Arm GNU Toolchain releases, the same list as in v5-sysroot. 14.3 matches the PROS kernel and LVGL; 15.2 is for the new runtime.
+# Keep releases in sync with v5-sysroot.
 gcc_version:
   - "14.3.1"
   - "15.2.1"
 arm_release:
   - "14.3.rel1"
   - "15.2.rel1"
+
+arm_archive:
+  - if: linux64
+    then: x86_64-arm-none-eabi.tar.xz
+  - if: linux and aarch64
+    then: aarch64-arm-none-eabi.tar.xz
+  - if: osx and arm64
+    then: darwin-arm64-arm-none-eabi.tar.xz
+  - if: win64
+    then: mingw-w64-x86_64-arm-none-eabi.zip
 arm_sha256:
-  - 8f6903f8ceb084d9227b9ef991490413014d991874a1e34074443c2a72b14dbd
-  - 597893282ac8c6ab1a4073977f2362990184599643b4c5ee34870a8215783a16
+  - if: linux64
+    then:
+      - 8f6903f8ceb084d9227b9ef991490413014d991874a1e34074443c2a72b14dbd
+      - 597893282ac8c6ab1a4073977f2362990184599643b4c5ee34870a8215783a16
+  - if: linux and aarch64
+    then:
+      - 2d465847eb1d05f876270494f51034de9ace9abe87a4222d079f3360240184d3
+      - d061559d814b205ed30c5b7c577c03317ec447ca51cd5a159d26b12a5bbeb20c
+  - if: osx and arm64
+    then:
+      - 30f4d08b219190a37cded6aa796f4549504902c53cfc3c7e044a8490b6eba1f7
+      - 1938a84b7105c192e3fb4fa5e893ba25f425f7ddab40515ae608cd40f68669a8
+  - if: win64
+    then:
+      - 864c0c8815857d68a1bbba2e5e2782255bb922845c71c97636004a3d74f60986
+      - 7936cac895611023ffb22a64b8e426098c7104cb689778c1894572ca840b9ece
 
 zip_keys:
   - [gcc_version, arm_release, arm_sha256]
