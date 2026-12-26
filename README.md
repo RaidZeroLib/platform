@@ -1,6 +1,6 @@
 # platform
 
-Toolchain and tools for building VEX V5 programs with [pixi](https://pixi.sh).
+Toolchain and tools for building VEX V5 programs with [Pixi](https://pixi.sh).
 
 | Package      | Contents                                                              |
 | ------------ | --------------------------------------------------------------------- |
@@ -10,6 +10,8 @@ Toolchain and tools for building VEX V5 programs with [pixi](https://pixi.sh).
 | `v5-cmake`   | CMake functions and a build driver for V5 programs, source libraries, and host tests |
 | `v5-patch`   | Host encoder and prebuilt ARM bootstrap for differential uploads |
 | `v5-templates` | Shared project and portable library templates |
+| [`v5-guides`](packages/v5-guides/guides/README.md) | Guides for developing V5 programs with Pixi |
+| [`v5-skills`](packages/v5-skills/skills/README.md) | AI skills for developing V5 programs with Pixi |
 
 ## Building
 
@@ -23,7 +25,9 @@ Packages land in `output/`, which works as a local channel:
 channels = ["file:///path/to/platform/output", "conda-forge"]
 ```
 
-## Licenses
+## Formatting and linting
 
-The files in this repository are MIT licensed. Each package includes its upstream license text, and the toolchain
-packages link to their source.
+```sh
+pixi run format
+pixi run lint
+```
