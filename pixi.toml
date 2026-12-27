@@ -11,6 +11,7 @@ platformdirs = "*"
 pyserial = "*"
 pyserial-asyncio = ">=0.6"
 rich = "*"
+textual = ">=8"
 
 [pypi-dependencies]
 pixi-v5 = { path = "packages/pixi-v5", editable = true }
