@@ -72,13 +72,13 @@ outputs:
     tests:
       - files:
           recipe:
-            - tests/
+            - tests/toolchain/
         requirements:
           run:
             - cmake >=4.0
             - ninja
         script:
-          - cmake -S tests -B build -G Ninja
+          - cmake -S tests/toolchain -B build -G Ninja
           - cmake --build build
           - arm-none-eabi-objcopy -O binary build/main main.bin
           - arm-none-eabi-gdb --batch --version

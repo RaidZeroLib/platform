@@ -9,7 +9,7 @@ FIXTURES = Path(__file__).resolve().parent
 
 def test_host_driver_lto_and_independent_library_check(tmp_path, command):
     source = tmp_path / "host project"
-    shutil.copytree(FIXTURES / "host", source)
+    shutil.copytree(FIXTURES / "project", source)
     manifest = source / "pixi.toml"
     manifest.touch()
     env = dict(os.environ, PIXI_PROJECT_MANIFEST=str(manifest),

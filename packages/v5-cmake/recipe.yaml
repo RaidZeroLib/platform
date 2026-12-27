@@ -30,25 +30,13 @@ requirements:
 tests:
   - files:
       recipe:
-        - tests/
         - driver/tests/
-    requirements:
-      run:
-        - gxx
-        - pytest
-    script:
-      - pytest driver/tests
-      - pytest tests/test_host.py
-  - files:
-      recipe:
         - tests/
     requirements:
       run:
-        - v5-gcc
         - pytest
-        - pytest-xdist
     script:
-      - pytest tests/test_v5.py -n auto
+      - pytest driver/tests tests
 
 about:
   homepage: https://github.com/RaidZeroLib/platform

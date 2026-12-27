@@ -11,8 +11,6 @@ platformdirs = "*"
 pyserial = "*"
 pyserial-asyncio = ">=0.6"
 rich = "*"
-pytest-asyncio = "*"
-pytest = "*"
 
 [pypi-dependencies]
 pixi-v5 = { path = "packages/pixi-v5", editable = true }
@@ -20,19 +18,43 @@ v5-cmake = { path = "packages/v5-cmake/driver", editable = true }
 
 [tasks]
 v5 = "pixi-v5"
-test = "pytest packages/pixi-v5/tests packages/v5-cmake/driver/tests"
+
+[environments.test.dependencies]
+pytest = "*"
+pytest-asyncio = "*"
+python-unicorn = "*"
+cmake = ">=4.0"
+ninja = "*"
+gxx = "15.*"
+gtest = "1.*"
+v5-sdk = { path = "packages/v5-sdk", build = "mock_*" }
+
+[environments.test.tasks]
+test = { depends-on = ["ctest", "pytest"] }
+ctest = "v5-cmake test"
+pytest = "python -B -m pytest -q -c pytest-unit.ini"
 
 [environments.package]
 no-default-feature = true
 
 [environments.package.dependencies]
 python = ">=3.11"
-rattler-build = ">=0.81,<0.82"
+rattler-build = "*"
+filelock = "*"
+pytest = "*"
 
 [environments.package.tasks]
-# List each package by name. --recipe-dir doesn't work, since templates also contain recipes.
-build = "rattler-build build -r packages/v5-sysroot -r packages/v5-gcc -r packages/v5-sdk -r packages/v5-cmake -r packages/v5-templates -r packages/v5-patch -r packages/v5-guides -r packages/v5-skills -r packages/pixi-v5 --output-dir output --skip-existing local"
+build = "python scripts/build.py"
 clean = "rm -rf output"
+
+# Refresh archive hashes even when local package versions haven't changed.
+[environments.package.tasks.integration]
+depends-on = ["build"]
+cmd = """
+python -m pytest -q tests/packaging &&
+pixi update --manifest-path tests --no-install &&
+pixi run --manifest-path tests --locked all
+"""
 
 [environments.lint]
 no-default-feature = true

@@ -26,21 +26,14 @@ requirements:
 tests:
   - if: target == "v5"
     then:
-      - files:
-          recipe:
-            - tests/v5/
-        requirements:
-          run:
-            - v5-gcc
-            - cmake >=4.0
-            - ninja
-        script:
-          - cmake -S tests/v5 -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
-          - cmake --build build
+      - package_contents:
+          files:
+            - share/v5-sdk/v5-sdk-config.cmake
+            - share/v5-sdk/include/v5/sdk.h
     else:
       - files:
           recipe:
-            - tests/mock/
+            - tests/
         requirements:
           run:
             - gxx 15.*
@@ -48,9 +41,9 @@ tests:
             - cmake >=4.0
             - ninja
         script:
-          - cmake -S tests/mock -B build -G Ninja
+          - cmake -S tests -B build -G Ninja
           - cmake --build build
-          - ctest --test-dir build --output-on-failure
+          - ctest --test-dir build --output-on-failure --no-tests=error
 
 about:
   homepage: https://github.com/RaidZeroLib/platform
