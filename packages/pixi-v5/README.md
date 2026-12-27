@@ -189,16 +189,7 @@ For a platform library, build the example with `pixi v5 build Timer-example`.
 The `--toolchain` option selects the example's compiler.
 Consumers compile the library with their own project's toolchain.
 
-## Development
-
-From the CLI repository, run the following commands.
-
-```sh
-pixi run test     # Run unit tests
-pixi run build    # Build pixi-v5 in output/ and test each template from the channel
-```
-
-### Providing platform templates
+## Providing platform templates
 
 Install starter files under `share/<package>/templates/project/` or `share/<package>/templates/library/`.
 The CLI renders `v5-templates` first, then applies the platform files.

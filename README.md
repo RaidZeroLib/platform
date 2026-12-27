@@ -4,6 +4,7 @@ Toolchain and tools for building VEX V5 programs with [Pixi](https://pixi.sh).
 
 | Package      | Contents                                                              |
 | ------------ | --------------------------------------------------------------------- |
+| [`pixi-v5`](packages/pixi-v5/README.md) | CLI for creating, building, uploading and debugging V5 programs |
 | `v5-sysroot` | newlib, libstdc++, libgcc and crt files for the V5 (Cortex-A9, Thumb, hard float) |
 | `v5-gcc`     | GCC for V5 (`arm-none-eabi-*`)                                        |
 | `v5-sdk`     | VEXos's functions as C and C++ headers, or (`mock_*` builds) mocked for tests |
@@ -23,6 +24,14 @@ Packages land in `output/`, which works as a local channel:
 
 ```toml
 channels = ["file:///path/to/platform/output", "conda-forge"]
+```
+
+## Development
+
+Run the CLI from the working tree with `pixi run v5`.
+
+```sh
+pixi run v5 --help
 ```
 
 ## Formatting and linting
