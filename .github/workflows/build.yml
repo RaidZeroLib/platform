@@ -19,9 +19,10 @@ jobs:
 
       - uses: prefix-dev/setup-pixi@v0.11.3
         with:
-          environments: package
+          environments: package test
 
-      - run: pixi run build
+      - run: pixi run test
+      - run: pixi run integration
 
       - name: Check for CLI changes
         if: github.event_name == 'pull_request'

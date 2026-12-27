@@ -1,0 +1,34 @@
+[workspace]
+name = "platform-integration"
+channels = ["../output", "conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+pytest = "*"
+
+[tasks]
+all = { depends-on = ["host", "v5", "cli"] }
+
+# The CMake driver selects a cross toolchain whenever one is installed.
+[environments.host.dependencies]
+v5-cmake = "*"
+gxx = "*"
+
+[environments.host.tasks]
+host = "python -m pytest -q host"
+
+[environments.v5.dependencies]
+v5-cmake = "*"
+v5-gcc = "*"
+v5-sdk = { version = "*", build = "v5_*" }
+pytest-xdist = "*"
+
+[environments.v5.tasks]
+v5 = "python -m pytest -q -n 4 v5"
+
+[environments.cli.dependencies]
+pixi-v5 = "*"
+pytest-xdist = "*"
+
+[environments.cli.tasks]
+cli = "python -m pytest -q -n 3 cli"

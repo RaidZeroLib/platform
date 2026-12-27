@@ -1,6 +1,10 @@
 # pixi environment
 .pixi/*
 !.pixi/config.toml
+tests/.pixi/
+# The integration lock records absolute paths to this checkout's output/
+# and checksums that can change on rebuilds even at the same version.
+tests/pixi.lock
 
 # Build output
 build/

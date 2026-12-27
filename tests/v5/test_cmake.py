@@ -3,22 +3,8 @@ from pathlib import Path
 import shutil
 import sys
 
-import pytest
-
-
 FIXTURES = Path(__file__).resolve().parent
 PREFIX = Path(sys.prefix)
-TOOLCHAIN = PREFIX / "share/v5-toolchain/toolchain.cmake"
-
-
-@pytest.fixture
-def configure(command):
-    def run(source, build, *options, cross=False, fails_with=None):
-        toolchain = ("--toolchain", TOOLCHAIN) if cross else ()
-        command("cmake", "-S", source, "-B", build, "-G", "Ninja",
-                f"-DCMAKE_PREFIX_PATH={PREFIX}", *toolchain, *options, fails_with=fails_with)
-
-    return run
 
 
 def assert_artifacts(build, program):
@@ -28,7 +14,7 @@ def assert_artifacts(build, program):
 
 def test_cross_project_and_installed_consumer(tmp_path, command, configure):
     author = tmp_path / "author"
-    configure(FIXTURES / "project", author, "-DBUILD_TESTING=ON", cross=True)
+    configure(FIXTURES / "project", author, "-DBUILD_TESTING=ON")
 
     # Install before building. The component must carry sources and headers without an archive.
     component = tmp_path / "component"
@@ -57,14 +43,14 @@ def test_cross_project_and_installed_consumer(tmp_path, command, configure):
     command("v5-cmake", "check-library", "sign", "punctuation", "--prefix", installed)
     consumer = tmp_path / "consumer"
     search = f"-DCMAKE_PREFIX_PATH={installed};{PREFIX}"
-    configure(FIXTURES / "consumer", consumer, search, cross=True)
+    configure(FIXTURES / "consumer", consumer, search)
     command("cmake", "--build", consumer)
     assert_artifacts(consumer, "consumer")
-    configure(FIXTURES / "consumer", consumer, search, "-DCLAIM_GREETER=ON", cross=True,
+    configure(FIXTURES / "consumer", consumer, search, "-DCLAIM_GREETER=ON",
               fails_with="find_package(greeter) found the library greeter, but this project already has a target named greeter")
 
     # CTest is allowed in a cross project. Its host-only helper is not.
-    configure(FIXTURES / "project", author, "-DADD_HOST_TEST=ON", cross=True,
+    configure(FIXTURES / "project", author, "-DADD_HOST_TEST=ON",
               fails_with="v5_test(host-only) is a test that runs on this computer, but this build uses the V5 toolchain")
 
 
@@ -77,7 +63,7 @@ def test_local_library_and_artifact_rebuilds(tmp_path, command, configure):
     env = dict(os.environ, PIXI_PROJECT_MANIFEST=str(manifest),
                PIXI_ENVIRONMENT_NAME="pros")
     selected = ("v5-cmake", "build", "second")
-    configure(source, build, cross=True)
+    configure(source, build)
     command("cmake", "--build", build, "--target", "first")
     assert_artifacts(build, "first")
     assert (build / "first.map").is_file()
@@ -108,7 +94,7 @@ def test_local_library_and_artifact_rebuilds(tmp_path, command, configure):
 def test_installed_consumer_reports_missing_requirements(tmp_path, command, configure):
     build = tmp_path / "leaky"
     installed = tmp_path / "installed"
-    configure(FIXTURES / "leaky", build, cross=True)
+    configure(FIXTURES / "leaky", build)
     command("cmake", "--build", build, "--target", "unbuilt", "definitions")
     command("cmake", "--install", build, "--prefix", installed)
     for library, diagnostic in (
@@ -118,24 +104,3 @@ def test_installed_consumer_reports_missing_requirements(tmp_path, command, conf
         ("understated", "'expected' in namespace 'std' does not name a template type"),
     ):
         command("v5-cmake", "check-library", library, "--prefix", installed, fails_with=diagnostic)
-
-
-@pytest.mark.parametrize("case, diagnostic", [
-    ("bare-sources", "was given src: name sources with SOURCES"),
-    ("empty-keyword", "has SOURCES with nothing after it"),
-    ("missing-source", "has SOURCES src/typo, which doesn't exist"),
-    ("library-link-options", "v5_link_options(mistake) is for programs and tests"),
-    ("missing-bare-library", "links missing_library, which isn't a target"),
-    ("header-only-asset", "has ASSETS but no SOURCES"),
-    ("added-source", "extra.cpp, which doesn't ship with it"),
-    ("asset-outside", "has ASSETS ../platform, which is outside the project"),
-    ("asset-same-name", "assets static/data.txt and static/mistake/data.txt, both named data.txt"),
-    ("headers-escape", "has HEADERS include/../../platform, which is outside the project"),
-    ("package-file-collision", "to share/mistake/CMakeLists.txt, already claimed by mistake"),
-    ("project-target", "links helper, which a team's project won't have"),
-    ("private-platform", "pass it as v5_library(mistake PLATFORM test::platform)"),
-    ("shared-file", "to include/mistake/mistake.hpp, already claimed by mistake"),
-    ("two-libraries", "give second its own file"),
-])
-def test_configuration_errors(tmp_path, configure, case, diagnostic):
-    configure(FIXTURES / "mistakes", tmp_path / case, f"-DMISTAKE={case}", cross=True, fails_with=diagnostic)

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.0)
 project(mistakes NONE)
 find_package(v5-cmake REQUIRED)
-list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../platform")
-find_package(test-platform REQUIRED)
+add_library(test::platform INTERFACE IMPORTED)
+v5_platform(test::platform)
 include(cases/${MISTAKE}.cmake)

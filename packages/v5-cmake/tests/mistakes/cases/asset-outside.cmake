@@ -1,1 +1,1 @@
-v5_library(mistake SOURCES src HEADERS include/mistake ASSETS ../platform CXX_STANDARD 20)
+v5_library(mistake SOURCES src HEADERS include/mistake ASSETS ../test_configuration.py CXX_STANDARD 20)
