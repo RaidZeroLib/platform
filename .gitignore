@@ -2,5 +2,10 @@
 .pixi/*
 !.pixi/config.toml
 
-# rattler-build output (local channel)
+# Build output
+build/
 output/
+
+# Python
+__pycache__/
+*.egg-info/

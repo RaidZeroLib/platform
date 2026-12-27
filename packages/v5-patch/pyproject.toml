@@ -14,3 +14,6 @@ packages = ["v5_patch"]
 
 [tool.setuptools.package-data]
 v5_patch = ["boot.bin"]
+
+[tool.pixi.package.build.backend]
+name = "pixi-build-rattler-build"

@@ -14,7 +14,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
-path = "recipe/recipe.yaml"
+path = "recipe.yaml"
 pattern = 'version: "(?P<version>[^"]+)"'
 
 [tool.pytest.ini_options]
