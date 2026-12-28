@@ -31,14 +31,12 @@ tests:
   - files:
       recipe:
         - tests/
-        - driver/tests/
     requirements:
       run:
         - gxx
         - pytest
     script:
-      - pytest driver/tests
-      - pytest tests/test_host.py
+      - pytest tests/test_driver.py tests/test_host.py
   - files:
       recipe:
         - tests/

@@ -1,6 +1,2 @@
-# pixi environment
-.pixi/*
-!.pixi/config.toml
-
 # Build output
 build/

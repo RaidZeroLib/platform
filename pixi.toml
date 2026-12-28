@@ -5,41 +5,33 @@ platforms = ["linux-64"]
 preview = ["pixi-build"]
 
 [dependencies]
+rattler-build = ">=0.82"
+rumdl = "0.4.*"
+
+[tasks]
+clean = "rm -rf output build/packages"
+build = "rm -f output/*/*.conda output/*/repodata.json && rattler-build build --recipe-dir packages --output-dir output"
+test = { cmd = """
+rattler-build build -r packages/{{ package }}/recipe.yaml --output-dir build/packages/{{ package }} \
+  -c https://prefix.dev/ryan4253/raidzerolib -c conda-forge
+""", args = ["package"] }
+# Rebuilt packages can keep the same version, so don't reuse an earlier environment.
+integration = { cmd = """
+pixi exec --force-reinstall -c ./output -c conda-forge -s pixi-v5 -s pytest -s pytest-xdist pytest -n auto tests
+""", depends-on = ["build"] }
+format = "rumdl fmt ."
+lint = "rumdl check ."
+
+[environments.cli.dependencies]
 python = ">=3.11"
 v5-patch = { path = "packages/v5-patch" }
 platformdirs = "*"
 pyserial = "*"
 pyserial-asyncio = ">=0.6"
 rich = "*"
-pytest-asyncio = "*"
-pytest = "*"
 
-[pypi-dependencies]
+[environments.cli.pypi-dependencies]
 pixi-v5 = { path = "packages/pixi-v5", editable = true }
-v5-cmake = { path = "packages/v5-cmake/driver", editable = true }
 
-[tasks]
+[environments.cli.tasks]
 v5 = "pixi-v5"
-test = "pytest packages/pixi-v5/tests packages/v5-cmake/driver/tests"
-
-[environments.package]
-no-default-feature = true
-
-[environments.package.dependencies]
-python = ">=3.11"
-rattler-build = ">=0.81,<0.82"
-
-[environments.package.tasks]
-# List each package by name. --recipe-dir doesn't work, since templates also contain recipes.
-build = "rattler-build build -r packages/v5-sysroot -r packages/v5-gcc -r packages/v5-sdk -r packages/v5-cmake -r packages/v5-templates -r packages/v5-patch -r packages/v5-guides -r packages/v5-skills -r packages/pixi-v5 --output-dir output --skip-existing local"
-clean = "rm -rf output"
-
-[environments.lint]
-no-default-feature = true
-
-[environments.lint.dependencies]
-rumdl = "0.4.*"
-
-[environments.lint.tasks]
-format = "rumdl fmt ."
-lint = "rumdl check ."

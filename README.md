@@ -14,29 +14,14 @@ Toolchain and tools for building VEX V5 programs with [Pixi](https://pixi.sh).
 | [`v5-guides`](packages/v5-guides/guides/README.md) | Guides for developing V5 programs with Pixi |
 | [`v5-skills`](packages/v5-skills/skills/README.md) | AI skills for developing V5 programs with Pixi |
 
-## Building
-
-```sh
-pixi run build
-```
-
-Packages land in `output/`, which works as a local channel:
-
-```toml
-channels = ["file:///path/to/platform/output", "conda-forge"]
-```
-
 ## Development
 
-Run the CLI from the working tree with `pixi run v5`.
-
-```sh
-pixi run v5 --help
-```
-
-## Formatting and linting
-
-```sh
-pixi run format
-pixi run lint
-```
+| Command | What it does |
+| ------- | ------------ |
+| `pixi run test <package>` | Build and test one package against published dependencies |
+| `pixi run integration` | Rebuild and test all packages together then run integration tests |
+| `pixi run build` | Rebuild and test all packages together |
+| `pixi run v5` | Run the local cli |
+| `pixi run format` | Format |
+| `pixi run lint` | Lint |
+| `pixi run clean` | Remove builds including cached downloads |
