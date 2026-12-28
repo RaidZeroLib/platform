@@ -45,13 +45,13 @@ def compatible(image: bytes) -> bool:
     if not 36 <= len(image) <= IMAGE_LIMIT or image[:4] != b"XVX5":
         return False
 
-    word = int.from_bytes(image[ENTRY:ENTRY + 4], "little")
+    word = int.from_bytes(image[ENTRY : ENTRY + 4], "little")
     # PROS pushes registers on entry. Other runtimes may branch to startup.
     if word >> 16 == 0xE92D:
         return bool(word & 0xFFFF)
 
     if word >> 24 == 0xEA:
-        displacement = int.from_bytes(image[ENTRY:ENTRY + 3], "little", signed=True)
+        displacement = int.from_bytes(image[ENTRY : ENTRY + 3], "little", signed=True)
         return ENTRY <= ENTRY + 8 + displacement * 4 <= len(image) - 4
     return False
 
@@ -63,7 +63,7 @@ def linked_image(base: bytes) -> bytes:
 
     image = bytearray(base + bytes(IMAGE_LIMIT - len(base)) + _boot)
     struct.pack_into("<I", image, _symbols.saved_size - BASE_ADDRESS, len(base))
-    struct.pack_into("<4s", image, _symbols.saved_word - BASE_ADDRESS, base[ENTRY:ENTRY + 4])
+    struct.pack_into("<4s", image, _symbols.saved_word - BASE_ADDRESS, base[ENTRY : ENTRY + 4])
 
     # The ARM branch displacement is relative to PC (instruction address + 8).
     struct.pack_into("<I", image, ENTRY, 0xEA000000 | ((IMAGE_LIMIT - ENTRY - 8) >> 2))
@@ -92,8 +92,9 @@ def _matches(base: bytes, target: bytes) -> bytes:
     return bytes(result)
 
 
-def _pack(strategy: Prediction, payload: bytes, base_crc: int, target_crc: int, target_size: int,
-          block_count: int) -> bytes | None:
+def _pack(
+    strategy: Prediction, payload: bytes, base_crc: int, target_crc: int, target_size: int, block_count: int
+) -> bytes | None:
     """Both the expanded patch in RAM and the compressed file in flash must fit."""
     if HEADER.size + len(payload) > FILE_LIMIT:
         return None

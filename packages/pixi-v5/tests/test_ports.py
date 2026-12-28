@@ -2,7 +2,6 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
-
 from fake_v5 import FakeV5
 from pixi_v5 import ports
 from pixi_v5.protocol import Product, SystemFlags
@@ -12,8 +11,7 @@ def test_multiple_brains_use_physical_usb_location(monkeypatch):
     def port(name, location):
         return SimpleNamespace(device=name, location=location, vid=ports.VEX_VENDOR_ID, pid=ports.BRAIN_PRODUCT_ID)
 
-    devices = [port("ACM0", "1-1:1.0"), port("ACM1", "1-2:1.0"),
-               port("ACM2", "1-2:1.2"), port("ACM3", "1-1:1.2")]
+    devices = [port("ACM0", "1-1:1.0"), port("ACM1", "1-2:1.0"), port("ACM2", "1-2:1.2"), port("ACM3", "1-1:1.2")]
     monkeypatch.setattr(ports.sys, "platform", "linux")
     monkeypatch.setattr(ports.list_ports, "comports", lambda: devices)
     with pytest.raises(ValueError, match="--device"):

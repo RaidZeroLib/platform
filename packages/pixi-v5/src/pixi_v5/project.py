@@ -25,7 +25,9 @@ async def pixi(root: Path | None, command: str, *args: str, capture: bool = Fals
     manifest = ["--manifest-path", str((root / "pixi.toml").resolve())] if root is not None else []
     argv = ["pixi", command, *manifest, *args]
     process = await asyncio.create_subprocess_exec(
-        *argv, cwd=root, stdout=asyncio.subprocess.PIPE if capture else None,
+        *argv,
+        cwd=root,
+        stdout=asyncio.subprocess.PIPE if capture else None,
         start_new_session=os.name == "posix",
     )
 
@@ -37,7 +39,7 @@ async def pixi(root: Path | None, command: str, *args: str, capture: bool = Fals
 
     if process.returncode:
         raise subprocess.CalledProcessError(process.returncode, argv, output=stdout)
-    
+
     return stdout or b""
 
 
@@ -45,7 +47,7 @@ async def _stop_process_tree(process: asyncio.subprocess.Process) -> None:
     """Stop Pixi and its build tools when the command is cancelled."""
     if process.returncode is not None:
         return
-    
+
     with suppress(ProcessLookupError):
         if os.name == "posix":
             os.killpg(process.pid, signal.SIGTERM)
@@ -56,12 +58,17 @@ async def _stop_process_tree(process: asyncio.subprocess.Process) -> None:
                 os.killpg(process.pid, signal.SIGKILL)
         else:
             kill = await asyncio.create_subprocess_exec(
-                "taskkill", "/PID", str(process.pid), "/T", "/F",
-                stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+                "taskkill",
+                "/PID",
+                str(process.pid),
+                "/T",
+                "/F",
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
             )
             if await kill.wait():
                 process.kill()
-    
+
     await process.wait()
 
 
@@ -81,6 +88,7 @@ async def get_environment_prefix(root: Path, environment: str) -> Path:
 async def install_temporary_package(package: str, channels: list[str]) -> Path:
     """Install a package in a temporary Pixi environment and return its prefix."""
     flags = [arg for channel in [*channels, *CHANNELS] for arg in ("--channel", channel)]
-    output = await pixi(None, "exec", *flags, "--force-reinstall", "--spec", package, "--",
-                        *_PRINT_PREFIX, capture=True)
+    output = await pixi(
+        None, "exec", *flags, "--force-reinstall", "--spec", package, "--", *_PRINT_PREFIX, capture=True
+    )
     return _parse_prefix(output, package)

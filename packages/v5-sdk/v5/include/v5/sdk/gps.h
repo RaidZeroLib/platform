@@ -46,20 +46,20 @@ V5_SDK_FUNCTION double vexDeviceGpsDegreesGet(V5_DeviceT device) {
     return V5_SDK_CALL(0x5d0, double, (V5_DeviceT))(device);
 }
 
-V5_SDK_FUNCTION void vexDeviceGpsQuaternionGet(V5_DeviceT device, V5_DeviceGpsQuaternion *data) {
-    V5_SDK_CALL(0x5d4, void, (V5_DeviceT, V5_DeviceGpsQuaternion *))(device, data);
+V5_SDK_FUNCTION void vexDeviceGpsQuaternionGet(V5_DeviceT device, V5_DeviceGpsQuaternion* data) {
+    V5_SDK_CALL(0x5d4, void, (V5_DeviceT, V5_DeviceGpsQuaternion*))(device, data);
 }
 
-V5_SDK_FUNCTION void vexDeviceGpsAttitudeGet(V5_DeviceT device, V5_DeviceGpsAttitude *data, bool bRaw) {
-    V5_SDK_CALL(0x5d8, void, (V5_DeviceT, V5_DeviceGpsAttitude *, bool))(device, data, bRaw);
+V5_SDK_FUNCTION void vexDeviceGpsAttitudeGet(V5_DeviceT device, V5_DeviceGpsAttitude* data, bool bRaw) {
+    V5_SDK_CALL(0x5d8, void, (V5_DeviceT, V5_DeviceGpsAttitude*, bool))(device, data, bRaw);
 }
 
-V5_SDK_FUNCTION void vexDeviceGpsRawGyroGet(V5_DeviceT device, V5_DeviceGpsRaw *data) {
-    V5_SDK_CALL(0x5dc, void, (V5_DeviceT, V5_DeviceGpsRaw *))(device, data);
+V5_SDK_FUNCTION void vexDeviceGpsRawGyroGet(V5_DeviceT device, V5_DeviceGpsRaw* data) {
+    V5_SDK_CALL(0x5dc, void, (V5_DeviceT, V5_DeviceGpsRaw*))(device, data);
 }
 
-V5_SDK_FUNCTION void vexDeviceGpsRawAccelGet(V5_DeviceT device, V5_DeviceGpsRaw *data) {
-    V5_SDK_CALL(0x5e0, void, (V5_DeviceT, V5_DeviceGpsRaw *))(device, data);
+V5_SDK_FUNCTION void vexDeviceGpsRawAccelGet(V5_DeviceT device, V5_DeviceGpsRaw* data) {
+    V5_SDK_CALL(0x5e0, void, (V5_DeviceT, V5_DeviceGpsRaw*))(device, data);
 }
 
 V5_SDK_FUNCTION uint32_t vexDeviceGpsStatusGet(V5_DeviceT device) {
@@ -82,8 +82,8 @@ V5_SDK_FUNCTION void vexDeviceGpsOriginSet(V5_DeviceT device, double ox, double 
     V5_SDK_CALL(0x5fc, void, (V5_DeviceT, double, double))(device, ox, oy);
 }
 
-V5_SDK_FUNCTION void vexDeviceGpsOriginGet(V5_DeviceT device, double *ox, double *oy) {
-    V5_SDK_CALL(0x600, void, (V5_DeviceT, double *, double *))(device, ox, oy);
+V5_SDK_FUNCTION void vexDeviceGpsOriginGet(V5_DeviceT device, double* ox, double* oy) {
+    V5_SDK_CALL(0x600, void, (V5_DeviceT, double*, double*))(device, ox, oy);
 }
 
 V5_SDK_FUNCTION void vexDeviceGpsRotationSet(V5_DeviceT device, double value) {

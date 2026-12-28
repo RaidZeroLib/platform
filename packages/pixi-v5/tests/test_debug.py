@@ -1,7 +1,6 @@
 from unittest.mock import MagicMock, Mock
 
 import pytest
-
 from pixi_v5 import ports
 from pixi_v5.cli import main
 
@@ -46,19 +45,34 @@ def test_debug_attaches_with_existing_elf(manifest, pixi, monkeypatch, capsys, p
 
     with pytest.raises(SystemExit):
         main(["debug", "robot", "--", "--lldb", "-C=--tui"])
-    launch.assert_called_once_with("pixi", [
-        "pixi", "run", "--manifest-path", str(manifest), "-e", "pros",
-        "v5gdb", "--user-io", "raw",
-        *(f"--client-arg=--directory={sources / package}" for package in packages),
-        str(elf), "--lldb", "-C=--tui",
-    ])
+    launch.assert_called_once_with(
+        "pixi",
+        [
+            "pixi",
+            "run",
+            "--manifest-path",
+            str(manifest),
+            "-e",
+            "pros",
+            "v5gdb",
+            "--user-io",
+            "raw",
+            *(f"--client-arg=--directory={sources / package}" for package in packages),
+            str(elf),
+            "--lldb",
+            "-C=--tui",
+        ],
+    )
 
 
-@pytest.mark.parametrize("devices", [
-    [],
-    [ports.Device("controller", None)],
-    [ports.Device("a", "b"), ports.Device("c", "d")],
-])
+@pytest.mark.parametrize(
+    "devices",
+    [
+        [],
+        [ports.Device("controller", None)],
+        [ports.Device("a", "b"), ports.Device("c", "d")],
+    ],
+)
 def test_debug_requires_one_wired_brain(manifest, monkeypatch, capsys, devices):
     elf = manifest.parent / "build/pros/programs/robot.elf"
     elf.parent.mkdir(parents=True)

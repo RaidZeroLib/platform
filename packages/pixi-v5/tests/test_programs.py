@@ -24,9 +24,17 @@ mode = "direct"
     assert main(["programs", "--json"]) == 0
     robot, practice = json.loads(capsys.readouterr().out)
     assert robot == {
-        "program": "robot", "environment": "pros", "target": "robot",
-        "bin": "build/pros/programs/robot.bin", "elf": "build/pros/programs/robot.elf",
-        "slot": 1, "name": "robot", "description": "", "icon": "robot", "after": "screen", "mode": "auto",
+        "program": "robot",
+        "environment": "pros",
+        "target": "robot",
+        "bin": "build/pros/programs/robot.bin",
+        "elf": "build/pros/programs/robot.elf",
+        "slot": 1,
+        "name": "robot",
+        "description": "",
+        "icon": "robot",
+        "after": "screen",
+        "mode": "auto",
     }
     assert practice == dict(robot, program="practice", name="practice", slot=2, icon="x", after="run", mode="direct")
     assert not pixi.commands

@@ -2,7 +2,6 @@ import tomllib
 from unittest.mock import AsyncMock
 
 import pytest
-
 from pixi_v5 import project
 from pixi_v5.cli import main
 

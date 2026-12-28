@@ -2,11 +2,11 @@
 #error "Unselected project headers reached the test"
 #endif
 
-#include <test/mocks/motor.hpp>
 #include "counter/counter.hpp"
 
 #include <cstdint>
 #include <string_view>
+#include <test/mocks/motor.hpp>
 #include <v5/assets.hpp>
 
 // The library's asset, built with the host's compiler, and aligned for reading as wider types

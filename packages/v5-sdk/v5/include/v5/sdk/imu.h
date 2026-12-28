@@ -54,23 +54,23 @@ V5_SDK_FUNCTION double vexDeviceImuDegreesGet(V5_DeviceT device) {
 }
 
 /// Returns quaternion defined by the IMU's rotation.
-V5_SDK_FUNCTION void vexDeviceImuQuaternionGet(V5_DeviceT device, V5_DeviceImuQuaternion *data) {
-    V5_SDK_CALL(0x41c, void, (V5_DeviceT, V5_DeviceImuQuaternion *))(device, data);
+V5_SDK_FUNCTION void vexDeviceImuQuaternionGet(V5_DeviceT device, V5_DeviceImuQuaternion* data) {
+    V5_SDK_CALL(0x41c, void, (V5_DeviceT, V5_DeviceImuQuaternion*))(device, data);
 }
 
 /// Returns the 3-axis euler angles of the IMU bounded from -180 to 180 degrees.
-V5_SDK_FUNCTION void vexDeviceImuAttitudeGet(V5_DeviceT device, V5_DeviceImuAttitude *data) {
-    V5_SDK_CALL(0x420, void, (V5_DeviceT, V5_DeviceImuAttitude *))(device, data);
+V5_SDK_FUNCTION void vexDeviceImuAttitudeGet(V5_DeviceT device, V5_DeviceImuAttitude* data) {
+    V5_SDK_CALL(0x420, void, (V5_DeviceT, V5_DeviceImuAttitude*))(device, data);
 }
 
 /// Returns the raw gyroscope readings of the IMU in degrees per second,
-V5_SDK_FUNCTION void vexDeviceImuRawGyroGet(V5_DeviceT device, V5_DeviceImuRaw *data) {
-    V5_SDK_CALL(0x424, void, (V5_DeviceT, V5_DeviceImuRaw *))(device, data);
+V5_SDK_FUNCTION void vexDeviceImuRawGyroGet(V5_DeviceT device, V5_DeviceImuRaw* data) {
+    V5_SDK_CALL(0x424, void, (V5_DeviceT, V5_DeviceImuRaw*))(device, data);
 }
 
 /// Returns the raw accelerometer readings of the IMU in G.
-V5_SDK_FUNCTION void vexDeviceImuRawAccelGet(V5_DeviceT device, V5_DeviceImuRaw *data) {
-    V5_SDK_CALL(0x428, void, (V5_DeviceT, V5_DeviceImuRaw *))(device, data);
+V5_SDK_FUNCTION void vexDeviceImuRawAccelGet(V5_DeviceT device, V5_DeviceImuRaw* data) {
+    V5_SDK_CALL(0x428, void, (V5_DeviceT, V5_DeviceImuRaw*))(device, data);
 }
 
 /// Returns the IMU's status bits.

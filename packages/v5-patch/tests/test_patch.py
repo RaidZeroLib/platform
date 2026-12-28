@@ -3,7 +3,7 @@ import struct
 
 import pytest
 import v5_patch as patch
-from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
+from unicorn import UC_ARCH_ARM, UC_MODE_ARM, Uc
 from unicorn.arm_const import UC_ARM_REG_CPSR, UC_ARM_REG_PC, UC_ARM_REG_SP
 
 ENTRY = patch.BASE_ADDRESS + 32

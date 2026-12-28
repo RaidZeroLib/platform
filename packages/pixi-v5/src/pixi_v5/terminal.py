@@ -6,6 +6,8 @@ import os
 import sys
 import threading
 from contextlib import suppress
+from io import BufferedReader
+from typing import cast
 
 import serial_asyncio
 
@@ -67,6 +69,7 @@ async def run_controller(device: ports.Device) -> None:
 
 async def read_input(size: int) -> bytes:
     """Read stdin in a daemon thread, so a blocked read doesn't delay exit."""
+    stdin = cast(BufferedReader, sys.stdin.buffer).raw
     loop = asyncio.get_running_loop()
     result = loop.create_future()
 
@@ -81,7 +84,7 @@ async def read_input(size: int) -> bytes:
     def read() -> None:
         data, error = b"", None
         try:
-            data = sys.stdin.buffer.raw.read(size)
+            data = stdin.read(size)
         except OSError as caught:
             error = caught
         with suppress(RuntimeError):  # The event loop has closed.

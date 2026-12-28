@@ -40,8 +40,9 @@ class Transport:
     because acknowledgments do not identify individual requests.
     """
 
-    def __init__(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter,
-                 timeout: float = 0.1, attempts: int = 3):
+    def __init__(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, timeout: float = 0.1, attempts: int = 3
+    ):
         self._reader = reader
         self._writer = writer
         self.timeout = timeout

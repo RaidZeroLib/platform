@@ -1,9 +1,9 @@
 """Build installed libraries in independent CMake consumers."""
 
 import argparse
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .cmake import Build
@@ -12,7 +12,9 @@ from .cmake import Build
 def add_parser(commands: argparse._SubParsersAction) -> None:
     parser = commands.add_parser("check-library", help="build an installed source library in a fresh consumer")
     parser.add_argument("names", metavar="name", nargs="+", help="installed source libraries to check")
-    parser.add_argument("--prefix", type=Path, help="prefix containing the libraries (default: the driver's Python prefix)")
+    parser.add_argument(
+        "--prefix", type=Path, help="prefix containing the libraries (default: the driver's Python prefix)"
+    )
     parser.set_defaults(run=run)
 
 

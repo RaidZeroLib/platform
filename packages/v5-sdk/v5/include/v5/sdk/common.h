@@ -20,4 +20,4 @@
 
 #define V5_SDK_TABLE 0x037fc000u
 // The function that the table points to at offset, with its result and parameter types
-#define V5_SDK_CALL(offset, result, parameters) (**(result(*const *) parameters)(V5_SDK_TABLE + (offset)))
+#define V5_SDK_CALL(offset, result, parameters) (**(result(*const*) parameters)(V5_SDK_TABLE + (offset)))

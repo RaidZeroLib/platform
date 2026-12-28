@@ -1,8 +1,7 @@
 import json
 import os
-from pathlib import Path
 import shutil
-
+from pathlib import Path
 
 FIXTURES = Path(__file__).resolve().parent
 
@@ -12,11 +11,22 @@ def test_host_driver_lto_and_independent_library_check(tmp_path, command):
     shutil.copytree(FIXTURES / "host", source)
     manifest = source / "pixi.toml"
     manifest.touch()
-    env = dict(os.environ, PIXI_PROJECT_MANIFEST=str(manifest),
-               PIXI_ENVIRONMENT_NAME="host", CMAKE_TOOLCHAIN_FILE=str(source / "foreign-toolchain.cmake"))
+    env = dict(
+        os.environ,
+        PIXI_PROJECT_MANIFEST=str(manifest),
+        PIXI_ENVIRONMENT_NAME="host",
+        CMAKE_TOOLCHAIN_FILE=str(source / "foreign-toolchain.cmake"),
+    )
     build = source / "build/host"
-    command("v5-cmake", "configure", "-DCMAKE_CXX_FLAGS=-flto -flto-partition=max",
-            "-DNAME=first", "-DNAME:STRING=second; x=y", cwd=source, env=env)
+    command(
+        "v5-cmake",
+        "configure",
+        "-DCMAKE_CXX_FLAGS=-flto -flto-partition=max",
+        "-DNAME=first",
+        "-DNAME:STRING=second; x=y",
+        cwd=source,
+        env=env,
+    )
     cache = build / "CMakeCache.txt"
     assert "BUILD_TESTING:BOOL=OFF" in cache.read_text()
     assert not (build / "CTestTestfile.cmake").exists()
@@ -42,12 +52,16 @@ if(NOT V5_TOOLCHAIN AND DEFINED ENV{CMAKE_TOOLCHAIN_FILE})
 endif()
 """)
     command("v5-cmake", "check-library", "--prefix", installed, "counter", env=env)
-    command("v5-cmake", "check-library", "--prefix", installed, "missing",
-            fails_with="missingConfig.cmake")
+    command("v5-cmake", "check-library", "--prefix", installed, "missing", fails_with="missingConfig.cmake")
     ordinary = installed / "share/cmake/ordinary/ordinaryConfig.cmake"
     ordinary.parent.mkdir(parents=True)
     ordinary.write_text("add_library(ordinary INTERFACE IMPORTED)")
-    command("v5-cmake", "install", "ordinary", "--prefix", installed, cwd=source,
-            fails_with="did not install")
-    command("v5-cmake", "check-library", "--prefix", installed, "ordinary",
-            fails_with="does not provide a v5_library target")
+    command("v5-cmake", "install", "ordinary", "--prefix", installed, cwd=source, fails_with="did not install")
+    command(
+        "v5-cmake",
+        "check-library",
+        "--prefix",
+        installed,
+        "ordinary",
+        fails_with="does not provide a v5_library target",
+    )

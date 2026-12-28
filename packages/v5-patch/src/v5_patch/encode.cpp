@@ -16,8 +16,7 @@ struct Block {
 };
 static_assert(sizeof(Block) == 12);
 
-static std::string encode(std::string_view source, std::string_view image,
-                          std::string_view records, unsigned mode) {
+static std::string encode(std::string_view source, std::string_view image, std::string_view records, unsigned mode) {
     if (mode > 7 || records.size() % sizeof(Block) || source.size() > 0x400000 || image.size() > 0x400000) {
         throw std::invalid_argument("invalid encoder input");
     }
@@ -32,8 +31,8 @@ static std::string encode(std::string_view source, std::string_view image,
     size_t pos = 0;
 
     for (auto [offset, match, literal] : blocks) {
-        if (offset > source.size() || match > source.size() - offset ||
-            match > image.size() - pos || literal > image.size() - pos - match || (!match && !literal)) {
+        if (offset > source.size() || match > source.size() - offset || match > image.size() - pos ||
+            literal > image.size() - pos - match || (!match && !literal)) {
             throw std::invalid_argument("invalid match range");
         }
         if (mode) {
@@ -46,7 +45,7 @@ static std::string encode(std::string_view source, std::string_view image,
         throw std::invalid_argument("incomplete match data");
     }
 
-    const auto *bytes = reinterpret_cast<const uint8_t *>(source.data());
+    const auto* bytes = reinterpret_cast<const uint8_t*>(source.data());
     std::string payload(records);
     std::vector<uint8_t> predicted(image.size());
     pos = 0;

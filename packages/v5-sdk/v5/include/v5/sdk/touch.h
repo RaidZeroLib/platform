@@ -25,8 +25,8 @@ V5_SDK_FUNCTION void vexTouchUserCallbackSet(void (*callback)(V5_TouchEvent, int
     V5_SDK_CALL(0x960, void, (void (*)(V5_TouchEvent, int32_t, int32_t)))(callback);
 }
 
-V5_SDK_FUNCTION bool vexTouchDataGet(V5_TouchStatus *status) {
-    return V5_SDK_CALL(0x964, bool, (V5_TouchStatus *))(status);
+V5_SDK_FUNCTION bool vexTouchDataGet(V5_TouchStatus* status) {
+    return V5_SDK_CALL(0x964, bool, (V5_TouchStatus*))(status);
 }
 
 #ifdef __cplusplus

@@ -15,10 +15,10 @@ extern "C" {
 #define V5_MAX_DEVICE_PORTS 32
 
 /// A device plugged into a smart port.
-typedef void *V5_Device;
+typedef void* V5_Device;
 
 /// Handle to an opaque [`V5_Device`].
-typedef V5_Device *V5_DeviceT;
+typedef V5_Device* V5_DeviceT;
 
 typedef enum V5_DeviceType : uint8_t {
     /// No device connected
@@ -107,8 +107,8 @@ V5_SDK_FUNCTION V5_DeviceT vexDeviceGetByIndex(uint32_t index) {
 /// that were written to the buffer.
 ///
 /// The length of the buffer should be at most [`V5_MAX_DEVICE_PORTS`].
-V5_SDK_FUNCTION int32_t vexDeviceGetStatus(V5_DeviceType *devices) {
-    return V5_SDK_CALL(0x1a0, int32_t, (V5_DeviceType *))(devices);
+V5_SDK_FUNCTION int32_t vexDeviceGetStatus(V5_DeviceType* devices) {
+    return V5_SDK_CALL(0x1a0, int32_t, (V5_DeviceType*))(devices);
 }
 
 /// Get the timestamp recorded by a device's internal clock.

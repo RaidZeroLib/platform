@@ -34,12 +34,24 @@ async def run(args: argparse.Namespace) -> NoReturn:
 
     sources = prefix / "share" / "v5-sources"
     source_args = [
-        f"--client-arg=--directory={directory}"
-        for directory in sorted(sources.glob("*")) if directory.is_dir()
+        f"--client-arg=--directory={directory}" for directory in sorted(sources.glob("*")) if directory.is_dir()
     ]
 
     # Replace the CLI process so it doesn't intercept Ctrl+C during debugging.
-    os.execvp("pixi", [
-        "pixi", "run", "--manifest-path", str(program.root / "pixi.toml"), "-e", program.environment,
-        "v5gdb", "--user-io", "raw", *source_args, str(program.elf), *args.v5gdb_args,
-    ])
+    os.execvp(
+        "pixi",
+        [
+            "pixi",
+            "run",
+            "--manifest-path",
+            str(program.root / "pixi.toml"),
+            "-e",
+            program.environment,
+            "v5gdb",
+            "--user-io",
+            "raw",
+            *source_args,
+            str(program.elf),
+            *args.v5gdb_args,
+        ],
+    )

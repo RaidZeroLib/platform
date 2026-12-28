@@ -49,8 +49,8 @@ V5_SDK_FUNCTION int32_t vexDeviceOpticalProximityGet(V5_DeviceT device) {
     return V5_SDK_CALL(0x534, int32_t, (V5_DeviceT))(device);
 }
 
-V5_SDK_FUNCTION void vexDeviceOpticalRgbGet(V5_DeviceT device, V5_DeviceOpticalRgb *data) {
-    V5_SDK_CALL(0x538, void, (V5_DeviceT, V5_DeviceOpticalRgb *))(device, data);
+V5_SDK_FUNCTION void vexDeviceOpticalRgbGet(V5_DeviceT device, V5_DeviceOpticalRgb* data) {
+    V5_SDK_CALL(0x538, void, (V5_DeviceT, V5_DeviceOpticalRgb*))(device, data);
 }
 
 V5_SDK_FUNCTION void vexDeviceOpticalLedPwmSet(V5_DeviceT device, int32_t value) {
@@ -65,8 +65,8 @@ V5_SDK_FUNCTION uint32_t vexDeviceOpticalStatusGet(V5_DeviceT device) {
     return V5_SDK_CALL(0x544, uint32_t, (V5_DeviceT))(device);
 }
 
-V5_SDK_FUNCTION void vexDeviceOpticalRawGet(V5_DeviceT device, V5_DeviceOpticalRaw *data) {
-    V5_SDK_CALL(0x548, void, (V5_DeviceT, V5_DeviceOpticalRaw *))(device, data);
+V5_SDK_FUNCTION void vexDeviceOpticalRawGet(V5_DeviceT device, V5_DeviceOpticalRaw* data) {
+    V5_SDK_CALL(0x548, void, (V5_DeviceT, V5_DeviceOpticalRaw*))(device, data);
 }
 
 V5_SDK_FUNCTION void vexDeviceOpticalModeSet(V5_DeviceT device, uint32_t mode) {
@@ -77,8 +77,8 @@ V5_SDK_FUNCTION uint32_t vexDeviceOpticalModeGet(V5_DeviceT device) {
     return V5_SDK_CALL(0x554, uint32_t, (V5_DeviceT))(device);
 }
 
-V5_SDK_FUNCTION uint32_t vexDeviceOpticalGestureGet(V5_DeviceT device, V5_DeviceOpticalGesture *pData) {
-    return V5_SDK_CALL(0x558, uint32_t, (V5_DeviceT, V5_DeviceOpticalGesture *))(device, pData);
+V5_SDK_FUNCTION uint32_t vexDeviceOpticalGestureGet(V5_DeviceT device, V5_DeviceOpticalGesture* pData) {
+    return V5_SDK_CALL(0x558, uint32_t, (V5_DeviceT, V5_DeviceOpticalGesture*))(device, pData);
 }
 
 V5_SDK_FUNCTION void vexDeviceOpticalGestureEnable(V5_DeviceT device) {

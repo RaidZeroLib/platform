@@ -5,7 +5,6 @@ import sys
 from contextlib import asynccontextmanager
 
 import pytest
-
 from fake_v5 import FakeV5
 from pixi_v5 import terminal
 from pixi_v5.ports import Device

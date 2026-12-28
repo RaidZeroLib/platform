@@ -1,7 +1,6 @@
 from unittest.mock import AsyncMock
 
 import pytest
-
 from fake_v5 import FakeV5
 from pixi_v5 import transport
 from pixi_v5.protocol import Command, CommunicationError, Nack, V5Error
@@ -13,7 +12,7 @@ def test_crc16():
 
 def test_encode_short_extended_packet():
     packet = transport.encode_extended(0x18, bytes([1, 0x80]) + bytes(24))
-    assert packet.hex() == "c936b84756181a01800000000000000000000000000000000000000000000000" "00a6c1"
+    assert packet.hex() == "c936b84756181a0180000000000000000000000000000000000000000000000000a6c1"
 
 
 def test_encode_long_extended_packet():
@@ -88,9 +87,14 @@ async def test_corrupt_replies_retry_up_to_limit():
     assert len(brain.events) == 4
 
 
-@pytest.mark.parametrize("fault, message", [
-    ("corrupt", "CRC"), ("truncated", "no complete reply"), ("stale", "reply to command"),
-])
+@pytest.mark.parametrize(
+    "fault, message",
+    [
+        ("corrupt", "CRC"),
+        ("truncated", "no complete reply"),
+        ("stale", "reply to command"),
+    ],
+)
 async def test_pipeline_validates_last_reply(monkeypatch, fault, message):
     brain = FakeV5()
     monkeypatch.setattr(brain, "write", len)

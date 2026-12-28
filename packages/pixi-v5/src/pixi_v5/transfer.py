@@ -7,7 +7,14 @@ from dataclasses import dataclass
 
 from . import v5
 from .protocol import (
-    FLASH_LIMIT, PROGRAM_ADDRESS, AfterUpload, CommunicationError, FileMetadata, Nack, NackCode, V5Error,
+    FLASH_LIMIT,
+    PROGRAM_ADDRESS,
+    AfterUpload,
+    CommunicationError,
+    FileMetadata,
+    Nack,
+    NackCode,
+    V5Error,
 )
 
 MAX_CHUNK_SIZE = 4096
@@ -32,7 +39,7 @@ class File:
 
     def chunks(self, size: int) -> Iterator[tuple[int, bytes]]:
         for offset in range(0, self.metadata.size, size):
-            yield self.metadata.address + offset, self.data[offset:offset + size]
+            yield self.metadata.address + offset, self.data[offset : offset + size]
 
 
 class Transfer:
@@ -48,8 +55,7 @@ class Transfer:
             raise ValueError(f"{metadata.name} exceeds the 3 MiB flash file limit")
 
         window = await self._begin(metadata)
-        if (self.connection.on_download_channel and window >= WIRELESS_CHUNK * WIRELESS_DEPTH
-                and metadata.size > window):
+        if self.connection.on_download_channel and window >= WIRELESS_CHUNK * WIRELESS_DEPTH and metadata.size > window:
             try:
                 await self._write_chunks(file, WIRELESS_CHUNK, depth=WIRELESS_DEPTH)
             except (CommunicationError, Nack) as error:

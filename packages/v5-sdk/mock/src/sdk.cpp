@@ -73,14 +73,24 @@ Sdk::Sdk() {
     vexTasksRun.returns(0);
 }
 
-Sdk::~Sdk() { alive = nullptr; }
+Sdk::~Sdk() {
+    alive = nullptr;
+}
 
-void Sdk::plug(int port, V5_DeviceType type) { types_[indexOf(port)] = type; }
+void Sdk::plug(int port, V5_DeviceType type) {
+    types_[indexOf(port)] = type;
+}
 
-void Sdk::unplug(int port) { plug(port, kDeviceTypeNoSensor); }
+void Sdk::unplug(int port) {
+    plug(port, kDeviceTypeNoSensor);
+}
 
-V5_DeviceT Sdk::device(int port) { return &devices_[indexOf(port)]; }
+V5_DeviceT Sdk::device(int port) {
+    return &devices_[indexOf(port)];
+}
 
-void Sdk::advance(std::chrono::microseconds time) { now_ += time; }
+void Sdk::advance(std::chrono::microseconds time) {
+    now_ += time;
+}
 
 }  // namespace v5::mock

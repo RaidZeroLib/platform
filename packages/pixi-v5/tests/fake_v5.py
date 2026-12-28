@@ -63,7 +63,7 @@ class FakeV5:
         start = 7
         if length & 0x80:
             length, start = (length & 0x7F) << 8 | request[7], 8
-        payload = request[start:start + length]
+        payload = request[start : start + length]
         assert len(request) == start + length + 2
         if command == self.nack:
             self._reply_extended(command, b"", ack=self.nack_code)
@@ -101,8 +101,14 @@ class FakeV5:
             assert fields[:4] == (1, 1, 1, 1)
             assert fields[9] == bytes([1, 0, 0, 0])
             name = fields[10].rstrip(b"\0").decode()
-            self.transfer = {"name": name, "kind": fields[7].rstrip(b"\0").decode(), "length": fields[4],
-                             "address": fields[5], "crc": fields[6], "data": bytearray()}
+            self.transfer = {
+                "name": name,
+                "kind": fields[7].rstrip(b"\0").decode(),
+                "length": fields[4],
+                "address": fields[5],
+                "crc": fields[6],
+                "data": bytearray(),
+            }
             return struct.pack("<H2I", self.window, 3 * 1024 * 1024, 0)
         elif command == 0x13:
             (address,) = struct.unpack("<I", payload[:4])
@@ -115,7 +121,7 @@ class FakeV5:
                 assert payload == bytes([AfterUpload.NONE])
                 self.transfer = None
                 return b""
-            data = bytes(self.transfer["data"][:self.transfer["length"]])
+            data = bytes(self.transfer["data"][: self.transfer["length"]])
             assert v5.crc32(data) == self.transfer["crc"]
             self.locations[self.transfer["name"]] = (self.transfer["address"], self.transfer.get("link", b""))
             self.files[self.transfer["name"]] = (self.transfer["kind"], data, AfterUpload(payload[0]))

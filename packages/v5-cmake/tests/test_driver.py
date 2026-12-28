@@ -5,7 +5,6 @@ import sys
 from unittest.mock import Mock
 
 import pytest
-
 from v5_cmake import clangd, cli, cmake, configure
 
 
@@ -37,8 +36,7 @@ class TestCompilationDatabase:
         return json.loads((self.build / "compile_commands.json").read_text())
 
     def test_cross_priority_and_deterministic_deduplication(self):
-        host = {"directory": str(self.root), "file": "./drive.cpp",
-                "arguments": [str(self.compiler), "-DHOST"]}
+        host = {"directory": str(self.root), "file": "./drive.cpp", "arguments": [str(self.compiler), "-DHOST"]}
         cross = dict(host, file=str(self.source), arguments=[str(self.compiler), "-DA"])
         later = dict(cross, arguments=[str(self.compiler), "-DZ"])
         self.database("a-host", [host])
@@ -48,20 +46,30 @@ class TestCompilationDatabase:
         assert self.merged() == [cross]
 
     def test_relative_sources_and_compiler_paths(self):
-        entry = {"directory": str(self.root), "file": "./drive.cpp",
-                 "command": f'"./{self.compiler.name}" -c "./drive.cpp"'}
+        entry = {
+            "directory": str(self.root),
+            "file": "./drive.cpp",
+            "command": f'"./{self.compiler.name}" -c "./drive.cpp"',
+        }
         self.database("host", [entry], project=f"{self.root.as_posix()}/")
         assert self.merged() == [entry]
 
     def test_ignores_stale_and_invalid_databases(self):
-        valid = {"directory": str(self.root), "file": str(self.source),
-                 "arguments": [str(self.compiler), "-DVALID"]}
-        self.database("z-valid", [valid, dict(valid, file="deleted.cpp"),
-                                  dict(valid, arguments=[str(self.root / "deleted-compiler")])])
-        self.database("a-missing-toolchain", [dict(valid, arguments=[str(self.compiler), "-DSTALE"])],
-                      self.root / "deleted-toolchain.cmake")
-        self.database("b-other-project", [dict(valid, arguments=[str(self.compiler), "-DOTHER"])],
-                      project=self.root / "old-checkout")
+        valid = {"directory": str(self.root), "file": str(self.source), "arguments": [str(self.compiler), "-DVALID"]}
+        self.database(
+            "z-valid",
+            [valid, dict(valid, file="deleted.cpp"), dict(valid, arguments=[str(self.root / "deleted-compiler")])],
+        )
+        self.database(
+            "a-missing-toolchain",
+            [dict(valid, arguments=[str(self.compiler), "-DSTALE"])],
+            self.root / "deleted-toolchain.cmake",
+        )
+        self.database(
+            "b-other-project",
+            [dict(valid, arguments=[str(self.compiler), "-DOTHER"])],
+            project=self.root / "old-checkout",
+        )
         broken = self.database("c-invalid-json", [])
         (broken / "compile_commands.json").write_text("{")
         assert self.merged() == [valid]
@@ -98,13 +106,16 @@ class TestDriverArguments:
         assert cli.main(["install", "demo"]) == 1
         self.run_process.assert_not_called()
 
-    @pytest.mark.parametrize("previous, current, fresh", [
-        ("host", "host", False),
-        ("host", "v5", True),
-        ("v5", "host", True),
-        ("v5", "v5", False),
-        ("other.cmake", "v5", True),
-    ])
+    @pytest.mark.parametrize(
+        "previous, current, fresh",
+        [
+            ("host", "host", False),
+            ("host", "v5", True),
+            ("v5", "host", True),
+            ("v5", "v5", False),
+            ("other.cmake", "v5", True),
+        ],
+    )
     def test_fresh_only_when_cached_toolchain_changes(self, previous, current, fresh):
         cache = self.root / "build/demo/CMakeCache.txt"
         cache.parent.mkdir(parents=True)
@@ -120,7 +131,7 @@ class TestDriverArguments:
         flags = ["-Duser label=ok", "-DNAME=first", "-DNAME:STRING=second; x=y", "-DLOG=ON"]
         assert cli.main(["build", *flags]) == 0
         configure, compile = self.run_process.call_args_list
-        assert configure.args[0][-len(flags):] == flags
+        assert configure.args[0][-len(flags) :] == flags
         assert configure.args[0][0] == "cmake"
         assert not any(arg.startswith("-DCMAKE_MAKE_PROGRAM") for arg in configure.args[0])
         assert str(self.toolchain) in configure.args[0]
@@ -156,10 +167,13 @@ class TestDriverArguments:
         assert "--no-tests=error" in ctest.args[0]
         assert "CMAKE_TOOLCHAIN_FILE" not in ctest.kwargs["env"]
 
-    @pytest.mark.parametrize("args, diagnostic", [
-        (["test", "-DBUILD_TESTING:BOOL=OFF"], "requires BUILD_TESTING=ON"),
-        (["build", "-DCMAKE_TOOLCHAIN_FILE=other.cmake"], "CMAKE_TOOLCHAIN_FILE is set by v5-cmake"),
-    ])
+    @pytest.mark.parametrize(
+        "args, diagnostic",
+        [
+            (["test", "-DBUILD_TESTING:BOOL=OFF"], "requires BUILD_TESTING=ON"),
+            (["build", "-DCMAKE_TOOLCHAIN_FILE=other.cmake"], "CMAKE_TOOLCHAIN_FILE is set by v5-cmake"),
+        ],
+    )
     def test_rejects_conflicting_definitions_before_configuring(self, capsys, args, diagnostic):
         assert cli.main(args) != 0
         assert diagnostic in capsys.readouterr().err

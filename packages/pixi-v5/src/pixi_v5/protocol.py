@@ -187,6 +187,7 @@ class SystemInfo:
             raise V5Error("incomplete system info")
 
         flags, batteries, radio, program = cls._STRUCT.unpack_from(data)
+
         # VEXos rounds each percentage to the nearest 8, so 100 encodes as 13.
         def percent(level: int) -> int:
             return min(level * 8, 100)
@@ -249,7 +250,7 @@ class SystemStatus:
     def decode(cls, data: bytes) -> Self:
         if len(data) < cls._HEADER_SIZE:
             raise V5Error("incomplete system status")
-        details = data[cls._HEADER_SIZE:]
+        details = data[cls._HEADER_SIZE :]
         if len(details) < 4:
             return cls()
         brain_id = int.from_bytes(details[:4], "little") or None
@@ -310,9 +311,18 @@ class FileMetadata:
         kind = self.name.rsplit(".", 1)[-1]
         return struct.pack(
             "<4B3I3sBi4s24s",
-            FileOperation.UPLOAD, FileTarget.QSPI, FileVendor.USER, FileOptions.OVERWRITE,
-            self.size, self.address, self.crc,
-            kind.encode(), ExtensionType.BINARY, timestamp, FILE_VERSION, self.name.encode(),
+            FileOperation.UPLOAD,
+            FileTarget.QSPI,
+            FileVendor.USER,
+            FileOptions.OVERWRITE,
+            self.size,
+            self.address,
+            self.crc,
+            kind.encode(),
+            ExtensionType.BINARY,
+            timestamp,
+            FILE_VERSION,
+            self.name.encode(),
         )
 
 
@@ -358,12 +368,10 @@ class CommunicationError(V5Error):
 class Nack(V5Error):
     """The device explicitly rejected a command."""
 
+    _MESSAGES = {code.value: code.message for code in NackCode}
+
     def __init__(self, command: IntEnum, code: int):
         self.command = command
-        try:
-            self.code = NackCode(code)
-            reason = self.code.message
-        except ValueError:
-            self.code = code
-            reason = f"error {code:#04x}"
+        self.code = code
+        reason = self._MESSAGES.get(code, f"error {code:#04x}")
         super().__init__(f"{command.name} failed: {reason}")

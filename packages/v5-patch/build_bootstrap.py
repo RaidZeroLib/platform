@@ -7,11 +7,26 @@ package = Path("src/v5_patch")
 elf = Path("boot.elf").resolve()
 
 # Keep fixed-size memcpy calls inline without linking the ARM C library.
-subprocess.run([
-    "arm-none-eabi-gcc", "-I../shared", "-mcpu=cortex-a9", "-marm", "-Os",
-    "-ffreestanding", "-fbuiltin", "-nostdlib", "-Wl,-T,boot.ld",
-    "boot.S", "bootstrap.c", "patch.c", "-o", elf,
-], cwd="bootstrap", check=True)
+subprocess.run(
+    [
+        "arm-none-eabi-gcc",
+        "-I../shared",
+        "-mcpu=cortex-a9",
+        "-marm",
+        "-Os",
+        "-ffreestanding",
+        "-fbuiltin",
+        "-nostdlib",
+        "-Wl,-T,boot.ld",
+        "boot.S",
+        "bootstrap.c",
+        "patch.c",
+        "-o",
+        elf,
+    ],
+    cwd="bootstrap",
+    check=True,
+)
 subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", elf, package / "boot.bin"], check=True)
 
 symbols = {}

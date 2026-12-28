@@ -3,7 +3,6 @@ import gzip
 import subprocess
 
 import pytest
-
 from fake_v5 import FakeV5
 from pixi_v5 import ports, project, v5
 from pixi_v5.cli import main

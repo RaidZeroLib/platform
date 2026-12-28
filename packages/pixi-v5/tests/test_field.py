@@ -2,10 +2,12 @@ import asyncio
 from unittest.mock import AsyncMock
 
 import pytest
-
 from pixi_v5.field import FieldControlError, field_control
 from pixi_v5.protocol import (
-    CompetitionFlags, CompetitionMode, ControllerCommand, Nack,
+    CompetitionFlags,
+    CompetitionMode,
+    ControllerCommand,
+    Nack,
     SystemStatus,
 )
 from pixi_v5.transport import Transport, crc16

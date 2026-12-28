@@ -157,8 +157,8 @@ V5_SDK_FUNCTION double vexDeviceMotorPositionGet(V5_DeviceT device) {
     return V5_SDK_CALL(0x338, double, (V5_DeviceT))(device);
 }
 
-V5_SDK_FUNCTION int32_t vexDeviceMotorPositionRawGet(V5_DeviceT device, uint32_t *timestamp) {
-    return V5_SDK_CALL(0x33c, int32_t, (V5_DeviceT, uint32_t *))(device, timestamp);
+V5_SDK_FUNCTION int32_t vexDeviceMotorPositionRawGet(V5_DeviceT device, uint32_t* timestamp) {
+    return V5_SDK_CALL(0x33c, int32_t, (V5_DeviceT, uint32_t*))(device, timestamp);
 }
 
 V5_SDK_FUNCTION void vexDeviceMotorPositionReset(V5_DeviceT device) {
@@ -217,12 +217,12 @@ V5_SDK_FUNCTION void vexDeviceMotorVelocityUpdate(V5_DeviceT device, int32_t vel
     V5_SDK_CALL(0x374, void, (V5_DeviceT, int32_t))(device, velocity);
 }
 
-V5_SDK_FUNCTION void vexDeviceMotorPositionPidSet(V5_DeviceT device, V5_DeviceMotorPid *pid) {
-    V5_SDK_CALL(0x378, void, (V5_DeviceT, V5_DeviceMotorPid *))(device, pid);
+V5_SDK_FUNCTION void vexDeviceMotorPositionPidSet(V5_DeviceT device, V5_DeviceMotorPid* pid) {
+    V5_SDK_CALL(0x378, void, (V5_DeviceT, V5_DeviceMotorPid*))(device, pid);
 }
 
-V5_SDK_FUNCTION void vexDeviceMotorVelocityPidSet(V5_DeviceT device, V5_DeviceMotorPid *pid) {
-    V5_SDK_CALL(0x37c, void, (V5_DeviceT, V5_DeviceMotorPid *))(device, pid);
+V5_SDK_FUNCTION void vexDeviceMotorVelocityPidSet(V5_DeviceT device, V5_DeviceMotorPid* pid) {
+    V5_SDK_CALL(0x37c, void, (V5_DeviceT, V5_DeviceMotorPid*))(device, pid);
 }
 
 V5_SDK_FUNCTION void vexDeviceMotorExternalProfileSet(V5_DeviceT device, double position, int32_t velocity) {

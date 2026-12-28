@@ -56,8 +56,14 @@ async def run(args: argparse.Namespace) -> int:
     await project.pixi(root, "run", "-e", environment, "v5-cmake", "configure")
 
     next_command = {"project": f"v5 build {name}", "library": f"v5 build {name}-example", "library-host": "run test"}
-    console.print(Text("Created", "success"), Text(name, "identifier"), "in", Text(f"{args.path}.", "secondary"),
-                  f"Run pixi {next_command[template_name]} there.", soft_wrap=True)
+    console.print(
+        Text("Created", "success"),
+        Text(name, "identifier"),
+        "in",
+        Text(f"{args.path}.", "secondary"),
+        f"Run pixi {next_command[template_name]} there.",
+        soft_wrap=True,
+    )
     return 0
 
 

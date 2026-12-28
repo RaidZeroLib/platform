@@ -1,5 +1,4 @@
 import pytest
-
 from pixi_v5 import __version__
 from pixi_v5.cli import main
 
