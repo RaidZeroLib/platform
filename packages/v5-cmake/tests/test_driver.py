@@ -18,7 +18,11 @@ class TestCompilationDatabase:
         self.compiler.touch()
         self.source = self.root / "drive.cpp"
         self.source.touch()
-        self.toolchain = self.root / "toolchain.cmake"
+        self.toolchain = self.root / "share/v5-toolchain/v5-gcc.cmake"
+        self.toolchain.parent.mkdir(parents=True)
+        self.host = self.root / "share/v5-host-toolchain/v5-host-gcc.cmake"
+        self.host.parent.mkdir(parents=True)
+        self.host.touch()
         self.toolchain.touch()
 
     def database(self, name, entries, toolchain=None, project=None):
@@ -39,7 +43,7 @@ class TestCompilationDatabase:
         host = {"directory": str(self.root), "file": "./drive.cpp", "arguments": [str(self.compiler), "-DHOST"]}
         cross = dict(host, file=str(self.source), arguments=[str(self.compiler), "-DA"])
         later = dict(cross, arguments=[str(self.compiler), "-DZ"])
-        self.database("a-host", [host])
+        self.database("a-host", [host], self.host)
         self.database("z-cross", [later], self.toolchain)
         self.database("b-cross", [later, cross], self.toolchain)
         assert self.merged() == [cross]
@@ -80,7 +84,7 @@ class TestDriverArguments:
     def workspace(self, tmp_path, monkeypatch):
         self.root = tmp_path / "v5 project"
         prefix = self.root / "pixi prefix"
-        self.toolchain = prefix / "share/v5-toolchain/toolchain.cmake"
+        self.toolchain = prefix / "share/v5-toolchain/v5-gcc.cmake"
         self.toolchain.parent.mkdir(parents=True)
         self.toolchain.touch()
         monkeypatch.setattr(sys, "prefix", str(prefix))
@@ -100,6 +104,24 @@ class TestDriverArguments:
         assert "--toolchain" not in self.run_process.call_args.args[0]
         assert cli.main(["build"]) == 1
         assert self.run_process.call_count == 2
+
+    def test_host_provider_switch(self):
+        self.toolchain.unlink()
+        host = self.toolchain.parents[1] / "v5-host-toolchain"
+        host.mkdir()
+        old = host / "v5-host-gcc.cmake"
+        current = host / "custom-clang.cmake"
+        current.touch()
+        cache = self.root / "build/demo/CMakeCache.txt"
+        cache.parent.mkdir(parents=True)
+        cache.write_text(f"CMAKE_TOOLCHAIN_FILE:FILEPATH={old}\n")
+        assert cli.main(["test"]) == 0
+        configure = self.run_process.call_args_list[0].args[0]
+        assert "--fresh" in configure
+        assert configure[configure.index("--toolchain") + 1] == str(current)
+        assert cli.main(["build"]) == 1
+        old.touch()
+        assert cli.main(["configure"]) == 1
 
     def test_rejects_wrong_environment_before_configuring(self):
         assert cli.main(["test"]) == 1
@@ -171,6 +193,7 @@ class TestDriverArguments:
         "args, diagnostic",
         [
             (["test", "-DBUILD_TESTING:BOOL=OFF"], "requires BUILD_TESTING=ON"),
+            (["configure", "-DV5_HOST_TOOLCHAIN=other"], "V5_HOST_TOOLCHAIN is set by v5-cmake"),
             (["build", "-DCMAKE_TOOLCHAIN_FILE=other.cmake"], "CMAKE_TOOLCHAIN_FILE is set by v5-cmake"),
         ],
     )

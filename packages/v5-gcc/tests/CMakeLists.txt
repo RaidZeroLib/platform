@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.0)
-set(CMAKE_TOOLCHAIN_FILE "$ENV{CONDA_PREFIX}/share/v5-toolchain/toolchain.cmake")
+set(CMAKE_TOOLCHAIN_FILE "$ENV{CONDA_PREFIX}/share/v5-toolchain/v5-gcc.cmake")
 project(toolchain CXX)
 
 if(NOT V5_TOOLCHAIN STREQUAL "v5-gcc")

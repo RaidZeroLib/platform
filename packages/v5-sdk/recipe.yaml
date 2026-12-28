@@ -35,7 +35,7 @@ tests:
             - cmake >=4.0
             - ninja
         script:
-          - cmake -S tests/v5 -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/toolchain.cmake"
+          - cmake -S tests/v5 -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-toolchain/v5-gcc.cmake"
           - cmake --build build
     else:
       - files:
@@ -43,12 +43,12 @@ tests:
             - tests/mock/
         requirements:
           run:
-            - gxx 15.*
-            - gtest 1.*
+            - v5-host-gcc
+            - v5-gtest
             - cmake >=4.0
             - ninja
         script:
-          - cmake -S tests/mock -B build -G Ninja
+          - cmake -S tests/mock -B build -G Ninja --toolchain "$CONDA_PREFIX/share/v5-host-toolchain/v5-host-gcc.cmake"
           - cmake --build build
           - ctest --test-dir build --output-on-failure
 

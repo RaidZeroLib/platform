@@ -1,6 +1,6 @@
 package:
   name: pixi-v5
-  version: "0.2.1"
+  version: "0.2.3"
 
 source:
   - path: .
@@ -24,9 +24,10 @@ requirements:
     - python >=3.11
     - platformdirs
     - pyserial
-    - pyserial-asyncio >=0.6
+    - pyserial-asyncio
     - rich
     - v5-patch
+    - v5-templates
 
 tests:
   - python:

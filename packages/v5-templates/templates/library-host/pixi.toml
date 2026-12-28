@@ -16,8 +16,8 @@ CCACHE_DEPEND = "1"
 
 # Run host tests with pixi run test
 [environments.host.dependencies]
-gxx = "15.*"
-gtest = "1.*"
+{{host_toolchain}} = "*"
+v5-gtest = "*"
 
 [environments.host.tasks]
 test = "v5-cmake test"

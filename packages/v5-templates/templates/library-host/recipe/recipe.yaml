@@ -18,7 +18,7 @@ build:
 requirements:
   build:
     - v5-cmake
-    - gxx
+    - {{host_toolchain}}
   run:
     - v5-cmake
 
@@ -30,6 +30,6 @@ tests:
       - v5-cmake check-library {{name}}
   - requirements:
       run:
-        - gxx
+        - {{host_toolchain}}
     script:
       - v5-cmake check-library {{name}}

@@ -6,7 +6,6 @@ import sys
 from contextlib import suppress
 from pathlib import Path
 
-CHANNELS = ["https://prefix.dev/ryan4253/raidzerolib", "https://prefix.dev/conda-forge"]
 # Use the CLI interpreter even when the selected environment contains only data.
 _PRINT_PREFIX = (sys.executable, "-I", "-S", "-c", "import os; print(os.environ['CONDA_PREFIX'])")
 
@@ -20,10 +19,9 @@ def root() -> Path:
     raise ValueError("not inside a V5 project")
 
 
-async def pixi(root: Path | None, command: str, *args: str, capture: bool = False) -> bytes:
-    """Run Pixi in a workspace, or without one for temporary environments."""
-    manifest = ["--manifest-path", str((root / "pixi.toml").resolve())] if root is not None else []
-    argv = ["pixi", command, *manifest, *args]
+async def pixi(root: Path, command: str, *args: str, capture: bool = False) -> bytes:
+    """Run Pixi in the project workspace."""
+    argv = ["pixi", command, "--manifest-path", str((root / "pixi.toml").resolve()), *args]
     process = await asyncio.create_subprocess_exec(
         *argv,
         cwd=root,
@@ -72,23 +70,10 @@ async def _stop_process_tree(process: asyncio.subprocess.Process) -> None:
     await process.wait()
 
 
-def _parse_prefix(output: bytes, label: str) -> Path:
-    path = Path(os.fsdecode(output).strip())
-    if not path.is_absolute():
-        raise ValueError(f"could not locate the Pixi prefix for {label}")
-    return path
-
-
 async def get_environment_prefix(root: Path, environment: str) -> Path:
     """Return the environment prefix. Pixi installs or updates the environment as needed."""
     output = await pixi(root, "run", "-e", environment, *_PRINT_PREFIX, capture=True)
-    return _parse_prefix(output, environment)
-
-
-async def install_temporary_package(package: str, channels: list[str]) -> Path:
-    """Install a package in a temporary Pixi environment and return its prefix."""
-    flags = [arg for channel in [*channels, *CHANNELS] for arg in ("--channel", channel)]
-    output = await pixi(
-        None, "exec", *flags, "--force-reinstall", "--spec", package, "--", *_PRINT_PREFIX, capture=True
-    )
-    return _parse_prefix(output, package)
+    prefix = Path(os.fsdecode(output).strip())
+    if not prefix.is_absolute():
+        raise ValueError(f"could not locate the Pixi prefix for {environment}")
+    return prefix

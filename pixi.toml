@@ -38,6 +38,7 @@ rumdl check . && ruff check . && ruff format --check . && mypy
 
 [environments.cli.dependencies]
 v5-patch = { path = "packages/v5-patch" }
+v5-templates = { path = "packages/v5-templates" }
 
 [environments.cli.pypi-dependencies]
 pixi-v5 = { path = "packages/pixi-v5", editable = true }

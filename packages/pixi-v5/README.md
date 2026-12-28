@@ -17,11 +17,12 @@ Find the ELF and BIN files in `build/<environment>/programs/`.
 
 Run `pixi run test` for host tests.
 
-Use `--platform` and `--toolchain` to choose the platform and compiler.
+Use `--platform` and `--toolchain` to choose the robot platform and compiler.
+Use `--host-toolchain` to choose the compiler package for host tests.
 This command makes the defaults explicit and creates the same project as the first example.
 
 ```sh
-pixi v5 new project my-robot --platform pros --toolchain v5-gcc
+pixi v5 new project my-robot --platform pros --toolchain v5-gcc --host-toolchain v5-host-gcc
 ```
 
 Use `--channel` to prepend a package channel.
@@ -187,13 +188,15 @@ Output continues after piped input ends.
 Run `pixi run test` from either library's directory.
 For a platform library, build the example with `pixi v5 build Timer-example`.
 The `--toolchain` option selects the example's compiler.
+For portable libraries, `--host-toolchain` also selects the compiler for packaging and host verification.
 Consumers compile the library with their own project's toolchain.
 
 ## Providing platform templates
 
-Install starter files under `share/<package>/templates/project/` or `share/<package>/templates/library/`.
-The CLI renders `v5-templates` first, then applies the platform files.
+Put starter files in `templates/project/` or `templates/library/`.
+Run `v5-cmake install-share v5-templates templates` in the recipe to install them under `share/v5-templates/<package>/`.
+The CLI renders the shared templates from its own installation, then the platform files from the project environment.
 A matching path replaces the shared file in full, including `pixi.toml`.
 If you replace the manifest, keep the selected environment so the CLI can configure it.
 
-Paths and text files support `{{name}}` (project name), `{{package}}` (lowercase project name), `{{platform}}` (platform package and environment name), and `{{toolchain}}`.
+Paths and text files support `{{name}}` (project name), `{{package}}` (lowercase project name), `{{platform}}` (platform package and environment name), `{{toolchain}}` (robot compiler), and `{{host_toolchain}}` (host compiler).
