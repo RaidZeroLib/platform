@@ -25,7 +25,8 @@ def merge_compile_commands(build_root: Path) -> None:
         except (FileNotFoundError, json.JSONDecodeError):
             # Another environment may be configuring while we read its database.
             continue
-        databases.append((not bool(toolchain), database.parent.name, entries))
+        is_v5 = toolchain is not None and Path(toolchain).parent.name == "v5-toolchain"
+        databases.append((not is_v5, database.parent.name, entries))
 
     by_source: dict[str, dict] = {}
     for _, _, entries in sorted(databases):

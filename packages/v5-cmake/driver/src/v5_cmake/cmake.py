@@ -35,13 +35,20 @@ def configure_definitions(values: list[str], testing: bool) -> list[str]:
     for item in values:
         key, _, value = item.partition("=")
         key = key.split(":", 1)[0]
-        if key in {"CMAKE_TOOLCHAIN_FILE", "CMAKE_PREFIX_PATH", "CMAKE_GENERATOR", "V5_TOOLCHAIN"}:
+        if key in {"CMAKE_TOOLCHAIN_FILE", "CMAKE_PREFIX_PATH", "CMAKE_GENERATOR", "V5_TOOLCHAIN", "V5_HOST_TOOLCHAIN"}:
             raise ValueError(f"{key} is set by v5-cmake for the current environment")
         if key == "BUILD_TESTING" and testing:
             if value.upper() not in {"1", "ON", "YES", "TRUE", "Y"}:
                 raise ValueError("v5-cmake test requires BUILD_TESTING=ON")
         definitions.append(f"-D{item}")
     return definitions
+
+
+def find_toolchain(directory: Path) -> Path | None:
+    files = list(directory.glob("*.cmake"))
+    if len(files) > 1:
+        raise ValueError(f"multiple toolchains installed in {directory}")
+    return files[0] if files else None
 
 
 def cmake_environment() -> dict[str, str]:
@@ -69,12 +76,13 @@ class Build:
     ) -> None:
         flags = configure_definitions(definitions, testing)
         tools = Path(sys.prefix).resolve()
-        path = tools / "share/v5-toolchain/toolchain.cmake"
-        toolchain = path if path.is_file() else None
-        if require_v5 and not toolchain:
+        v5 = find_toolchain(tools / "share/v5-toolchain")
+        if require_v5 and not v5:
             raise ValueError("build requires a V5 toolchain such as v5-gcc in this environment")
-        if testing and toolchain:
+        if testing and v5:
             raise ValueError("test requires a host environment without a V5 toolchain")
+
+        toolchain = v5 or find_toolchain(tools / "share/v5-host-toolchain")
 
         search = f"{prefix};{tools}" if prefix and prefix != tools else str(tools)
         options = ["-S", str(self.root), "-B", str(self.build_dir), "-G", "Ninja", f"-DCMAKE_PREFIX_PATH={search}"]

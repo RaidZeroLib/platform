@@ -1,13 +1,18 @@
 package:
   name: v5-templates
-  version: 0.1.5
+  version: 0.1.7
+
+source:
+  path: .
 
 build:
   number: 0
   noarch: generic
-  script:
-    - mkdir -p "$PREFIX/share/v5-templates"
-    - cp -R "$RECIPE_DIR/templates" "$PREFIX/share/v5-templates/"
+  script: v5-cmake install-share v5-templates templates
+
+requirements:
+  build:
+    - v5-cmake
 
 about:
   homepage: https://github.com/RaidZeroLib/platform

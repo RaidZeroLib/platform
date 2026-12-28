@@ -1,0 +1,35 @@
+recipe:
+  name: v5-host-gcc
+  version: "16.0"
+
+build:
+  number: 0
+  noarch: generic
+
+outputs:
+  - package:
+      name: v5-host-toolchain-mutex
+      version: "1.0"
+    build:
+      string: gcc_0
+    about:
+      summary: Select GCC for native host builds
+      license: MIT
+
+  - package:
+      name: v5-host-gcc
+    build:
+      script:
+        - mkdir -p "$PREFIX/share/v5-host-toolchain"
+        - cp "$RECIPE_DIR/v5-host-gcc.cmake" "$PREFIX/share/v5-host-toolchain/"
+    requirements:
+      run:
+        - gxx
+        - v5-host-toolchain-mutex ==1.0 gcc_*
+    tests:
+      - package_contents:
+          files:
+            - share/v5-host-toolchain/v5-host-gcc.cmake
+    about:
+      summary: Native GCC toolchain for building and testing V5 libraries on the host
+      license: MIT

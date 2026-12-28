@@ -1,6 +1,9 @@
 # A library built with the host's compiler, and its test, which runs on the host
 cmake_minimum_required(VERSION 4.0)
 project(host C CXX)
+if(V5_TOOLCHAIN OR NOT V5_HOST_TOOLCHAIN STREQUAL "v5-host-gcc" OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    message(FATAL_ERROR "Expected native GCC from v5-host-gcc")
+endif()
 option(BUILD_TESTING "Build host tests" OFF)
 include(CTest)
 find_package(v5-cmake REQUIRED)

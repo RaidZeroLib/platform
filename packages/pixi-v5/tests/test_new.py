@@ -1,3 +1,4 @@
+import sys
 import tomllib
 from unittest.mock import AsyncMock
 
@@ -7,32 +8,41 @@ from pixi_v5.cli import main
 
 
 @pytest.fixture
-def templates(pixi):
-    """Create local starter files for the real template renderer."""
-    templates = pixi.temporary_prefix / "share/v5-templates/templates"
+def shared_templates(tmp_path, monkeypatch):
+    prefix = tmp_path / "cli prefix"
+    monkeypatch.setattr(sys, "prefix", str(prefix))
+    templates = prefix / "share/v5-templates/v5-templates"
     for kind in ("project", "library", "library-host"):
         folder = templates / kind
         folder.mkdir(parents=True)
-        (folder / "pixi.toml").write_text('[workspace]\nname = "{{name}}"\n[environments]\nhost = ["test"]\n')
+        (folder / "pixi.toml").write_text(
+            '[workspace]\nname = "{{name}}"\n[environments.host.dependencies]\n{{host_toolchain}} = "*"\n'
+        )
         if kind != "library-host":
             (folder / "selection.txt").write_text("{{platform}} {{toolchain}}")
         (folder / "CMakeLists.txt").touch()
     (templates / "library/recipe").mkdir()
     (templates / "library/recipe/recipe.yaml").write_text("{{platform}}")
-    starter = pixi.project_prefix / "share/pros/templates/library/src"
+
+
+@pytest.fixture
+def templates(shared_templates, pixi):
+    platforms = pixi.project_prefix / "share/v5-templates"
+    starter = platforms / "pros/library/src"
     starter.mkdir(parents=True)
     (starter / "{{name}}.cpp").write_text("// {{package}}")
     for package in ("pros", "myrt"):
-        folder = pixi.project_prefix / "share" / package / "templates/project"
+        folder = platforms / package / "project"
         folder.mkdir(parents=True)
         (folder / "main.cpp").write_text("// {{name}}")
-    return pixi.project_prefix / "share"
+    return platforms
 
 
 def test_project_defaults_to_pros(tmp_path, templates, capsys):
     root = tmp_path / "my-robot"
     assert main(["new", "project", str(root)]) == 0
     assert (root / "selection.txt").read_text() == "pros v5-gcc"
+    assert 'v5-host-gcc = "*"' in (root / "pixi.toml").read_text()
     assert (root / "main.cpp").read_text() == "// my-robot"
     assert "pixi v5 build my-robot" in capsys.readouterr().out
 
@@ -56,9 +66,11 @@ def test_library_toolchain_only_changes_development_environment(tmp_path, templa
 
 def test_creates_library_without_platform(tmp_path, templates, pixi, capsys):
     library = tmp_path / "Units"
-    assert main(["new", "library", str(library)]) == 0
+    assert main(["new", "library", str(library), "--host-toolchain", "custom-host"]) == 0
 
-    assert tomllib.loads((library / "pixi.toml").read_text())["workspace"]["name"] == "Units"
+    manifest = tomllib.loads((library / "pixi.toml").read_text())
+    assert manifest["workspace"]["name"] == "Units"
+    assert manifest["environments"]["host"]["dependencies"] == {"custom-host": "*"}
     assert capsys.readouterr().out.endswith("pixi run test there.\n")
     assert pixi.commands[-1] == ["run", "-e", "host", "v5-cmake", "configure"]
 
@@ -67,9 +79,7 @@ def test_channels_take_priority_before_platform_install(tmp_path, templates, pix
     first, second = "file:///packages", "file:///dependencies"
     assert main(["new", "project", str(tmp_path / "robot"), "-c", first, "-c", second]) == 0
 
-    install, prepend, resolve, configure = pixi.commands
-    channels = [install[i + 1] for i, arg in enumerate(install) if arg == "--channel"]
-    assert channels == [first, second, *project.CHANNELS]
+    prepend, resolve, configure = pixi.commands
     assert prepend == ["workspace", "channel", "prepend", "--no-install", "--", first, second]
     assert resolve[:3] == ["run", "-e", "pros"]
     assert configure == ["run", "-e", "pros", "v5-cmake", "configure"]
@@ -82,13 +92,14 @@ def test_relative_path_to_empty_folder(tmp_path, templates, monkeypatch):
     assert (tmp_path / "robot/main.cpp").read_text() == "// robot"
 
 
-def test_pixi_failure_stops_creation(tmp_path, monkeypatch):
+def test_pixi_failure_stops_before_platform_render(tmp_path, shared_templates, monkeypatch):
     process = AsyncMock(returncode=7)
     process.communicate.return_value = (b"", None)
     monkeypatch.setattr(project.asyncio, "create_subprocess_exec", AsyncMock(return_value=process))
     root = tmp_path / "robot"
     assert main(["new", "project", str(root)]) == 7
-    assert not root.exists()
+    assert (root / "pixi.toml").is_file()
+    assert not (root / "main.cpp").exists()
 
 
 def test_rejects_invalid_name(tmp_path, capsys):
@@ -109,7 +120,7 @@ def test_missing_installed_library_starter(tmp_path, templates, capsys):
 
 
 def test_starter_replaces_shared_files_and_keeps_custom_channels(tmp_path, templates, pixi):
-    starter = templates / "pros/templates/project"
+    starter = templates / "pros/project"
     (starter / "pixi.toml").write_text('[workspace]\nname = "{{name}}-custom"\n')
     (starter / "CMakeLists.txt").write_text("project({{name}})")
     root = tmp_path / "robot"

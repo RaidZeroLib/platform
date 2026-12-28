@@ -1,0 +1,17 @@
+package:
+  name: v5-gtest
+  version: "1.0"
+
+build:
+  number: 0
+  skip: target_platform not in ["linux-64", "linux-aarch64", "osx-arm64", "win-64"]
+
+requirements:
+  run:
+    - if: win
+      then: gtest-mingw 1.*
+      else: gtest 1.*
+
+about:
+  summary: GoogleTest for native V5 host tests
+  license: MIT

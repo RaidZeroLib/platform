@@ -28,6 +28,7 @@ def test_host_driver_lto_and_independent_library_check(tmp_path, command):
         env=env,
     )
     cache = build / "CMakeCache.txt"
+    assert "v5-host-toolchain/v5-host-gcc.cmake" in cache.read_text()
     assert "BUILD_TESTING:BOOL=OFF" in cache.read_text()
     assert not (build / "CTestTestfile.cmake").exists()
     command("v5-cmake", "test", cwd=source, env=env)

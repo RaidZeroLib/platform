@@ -7,7 +7,7 @@ import pytest
 
 FIXTURES = Path(__file__).resolve().parent
 PREFIX = Path(sys.prefix)
-TOOLCHAIN = PREFIX / "share/v5-toolchain/toolchain.cmake"
+TOOLCHAIN = PREFIX / "share/v5-toolchain/v5-gcc.cmake"
 
 
 @pytest.fixture

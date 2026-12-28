@@ -7,6 +7,8 @@ Toolchain and tools for building VEX V5 programs with [Pixi](https://pixi.sh).
 | [`pixi-v5`](packages/pixi-v5/README.md) | CLI for creating, building, uploading and debugging V5 programs |
 | `v5-sysroot` | newlib, libstdc++, libgcc and crt files for the V5 (Cortex-A9, Thumb, hard float) |
 | `v5-gcc`     | GCC for V5 (`arm-none-eabi-*`)                                        |
+| `v5-host-gcc` | GCC for native builds and tests on your computer |
+| `v5-gtest` | GoogleTest for the host |
 | `v5-sdk`     | VEXos's functions as C and C++ headers, or (`mock_*` builds) mocked for tests |
 | `v5-cmake`   | CMake functions and a build driver for V5 programs, source libraries, and host tests |
 | `v5-patch`   | Host encoder and prebuilt ARM bootstrap for differential uploads |
