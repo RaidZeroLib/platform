@@ -51,8 +51,8 @@ V5_SDK_FUNCTION int32_t vexDeviceAdiValueGet(V5_DeviceT device, uint32_t port) {
 }
 
 /// <Derived from <https://github.com/purduesigbots/pros/blob/89a7417352fbbc86420325afe410861e2210743c/src/devices/vdml_ext_adi.c#L40>
-V5_SDK_FUNCTION int32_t vexDeviceAdiAddrLedSet(V5_DeviceT device, uint32_t port, uint32_t *pData, uint32_t nOffset, uint32_t nLength, uint32_t options) {
-    return V5_SDK_CALL(0x21c, int32_t, (V5_DeviceT, uint32_t, uint32_t *, uint32_t, uint32_t, uint32_t))(device, port, pData, nOffset, nLength, options);
+V5_SDK_FUNCTION int32_t vexDeviceAdiAddrLedSet(V5_DeviceT device, uint32_t port, uint32_t* pData, uint32_t nOffset, uint32_t nLength, uint32_t options) {
+    return V5_SDK_CALL(0x21c, int32_t, (V5_DeviceT, uint32_t, uint32_t*, uint32_t, uint32_t, uint32_t))(device, port, pData, nOffset, nLength, options);
 }
 
 V5_SDK_FUNCTION V5_DeviceBumperState vexDeviceBumperGet(V5_DeviceT device) {

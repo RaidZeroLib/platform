@@ -74,7 +74,7 @@ def _interface(port) -> int | None:
 
 def find_devices(port: str | None = None) -> list[Device]:
     devices = []
-    brains = {}
+    brains: dict[str | None, dict[int, str]] = {}
     for usb in list_ports.comports():
         if usb.vid != VEX_VENDOR_ID:
             continue
@@ -92,8 +92,10 @@ def find_devices(port: str | None = None) -> list[Device]:
         if 0 in pair and 2 in pair:
             devices.append(Device(pair[0], pair[2]))
         elif not port or port in pair.values():
-            raise ValueError(f"incomplete V5 brain at {location or 'unknown USB location'}. "
-                             "Reconnect it or select another device with --device")
+            raise ValueError(
+                f"incomplete V5 brain at {location or 'unknown USB location'}. "
+                "Reconnect it or select another device with --device"
+            )
 
     return devices
 

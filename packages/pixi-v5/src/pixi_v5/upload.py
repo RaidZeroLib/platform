@@ -31,12 +31,16 @@ def add_parser(commands: argparse._SubParsersAction) -> None:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("program", nargs="?", help="registered program to build and upload")
     source.add_argument(
-        "--file", type=Path, metavar="PROGRAM.bin",
+        "--file",
+        type=Path,
+        metavar="PROGRAM.bin",
         help="upload an existing binary without building",
     )
 
     parser.add_argument(
-        "--mode", type=UploadMode, choices=list(UploadMode),
+        "--mode",
+        type=UploadMode,
+        choices=list(UploadMode),
         help="automatically patch, upload a standalone binary, or replace the patch base",
     )
     build.add_definitions(parser)
@@ -49,7 +53,9 @@ def add_parser(commands: argparse._SubParsersAction) -> None:
     actions = ",".join(action.name.lower() for action in AfterUpload)
     parser.add_argument("--icon", type=Icon.parse, metavar=f"{{{icons}}}")
     parser.add_argument(
-        "--after", type=AfterUpload.parse, metavar=f"{{{actions}}}",
+        "--after",
+        type=AfterUpload.parse,
+        metavar=f"{{{actions}}}",
         help="action after upload",
     )
 
@@ -88,12 +94,18 @@ async def run(args: argparse.Namespace) -> int:
 
             data = _read_binary(binary)
 
-        console.print("Uploading", Text(binary.name, "identifier"), f"to slot {settings.slot} via",
-                      Text(device.system, "secondary"), soft_wrap=True)
+        console.print(
+            "Uploading",
+            Text(binary.name, "identifier"),
+            f"to slot {settings.slot} via",
+            Text(device.system, "secondary"),
+            soft_wrap=True,
+        )
         await _upload(connection, settings, data, slot, base)
 
-    console.print(Text("Uploaded", "success"), Text(settings.name, "identifier"), f"to slot {settings.slot}",
-                  soft_wrap=True)
+    console.print(
+        Text("Uploaded", "success"), Text(settings.name, "identifier"), f"to slot {settings.slot}", soft_wrap=True
+    )
     return 0
 
 

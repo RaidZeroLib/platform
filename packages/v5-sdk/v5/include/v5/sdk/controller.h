@@ -70,8 +70,8 @@ V5_SDK_FUNCTION V5_ControllerStatus vexControllerConnectionStatusGet(V5_Controll
     return V5_SDK_CALL(0x1a8, V5_ControllerStatus, (V5_ControllerId))(id);
 }
 
-V5_SDK_FUNCTION bool vexControllerTextSet(V5_ControllerId id, uint32_t line, uint32_t col, const char *buf) {
-    return V5_SDK_CALL(0x1ac, bool, (V5_ControllerId, uint32_t, uint32_t, const char *))(id, line, col, buf);
+V5_SDK_FUNCTION bool vexControllerTextSet(V5_ControllerId id, uint32_t line, uint32_t col, const char* buf) {
+    return V5_SDK_CALL(0x1ac, bool, (V5_ControllerId, uint32_t, uint32_t, const char*))(id, line, col, buf);
 }
 
 #ifdef __cplusplus

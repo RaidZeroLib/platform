@@ -1,0 +1,4 @@
+BasedOnStyle: InheritParentConfig
+# generate_mock.py reads single-line signatures and standalone closing braces.
+ColumnLimit: 0
+AllowShortFunctionsOnASingleLine: None

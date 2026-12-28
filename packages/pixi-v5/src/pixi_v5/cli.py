@@ -31,7 +31,10 @@ def main(argv: list[str] | None = None) -> int:
             stderr.print(Text("pixi v5:", "error"), str(error), soft_wrap=True)
         status = 1
     except* subprocess.CalledProcessError as errors:
-        code = errors.exceptions[0].returncode
+        failure = errors.exceptions[0]
+        while isinstance(failure, ExceptionGroup):
+            failure = failure.exceptions[0]
+        code = failure.returncode
         status = code if code > 0 else 128 - code
     except* KeyboardInterrupt:
         status = 130

@@ -2,8 +2,8 @@
 
 import argparse
 import os
-from pathlib import Path
 import re
+from pathlib import Path
 
 from .clangd import merge_compile_commands
 from .cmake import Build, add_definitions

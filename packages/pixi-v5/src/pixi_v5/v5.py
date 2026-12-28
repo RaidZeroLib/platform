@@ -10,9 +10,26 @@ from dataclasses import replace
 from functools import cache
 
 from pixi_v5.protocol import (
-    AfterUpload, Command, CommunicationError, CompetitionMode, ControllerCommand,
-    FileControlGroup, FileInitReply, FileMetadata, FileVendor, Nack, NackCode, ProductFlags, ProductInfo, ProgramAction,
-    ProgramSlot, RadioRequest, SystemFlags, SystemInfo, SystemStatus, V5Error,
+    AfterUpload,
+    Command,
+    CommunicationError,
+    CompetitionMode,
+    ControllerCommand,
+    FileControlGroup,
+    FileInitReply,
+    FileMetadata,
+    FileVendor,
+    Nack,
+    NackCode,
+    ProductFlags,
+    ProductInfo,
+    ProgramAction,
+    ProgramSlot,
+    RadioRequest,
+    SystemFlags,
+    SystemInfo,
+    SystemStatus,
+    V5Error,
 )
 from pixi_v5.transport import Transport
 

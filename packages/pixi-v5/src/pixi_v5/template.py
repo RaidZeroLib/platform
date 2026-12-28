@@ -13,6 +13,7 @@ def locate(prefix: Path, package: str, template_name: str) -> Path:
 
 def render_files(source: Path, root: Path, placeholders: dict[str, str]) -> None:
     """Render a template into the project, replacing existing files."""
+
     def replace_placeholders(text: str) -> str:
         for key, value in placeholders.items():
             text = text.replace("{{" + key + "}}", value)
@@ -23,11 +24,11 @@ def render_files(source: Path, root: Path, placeholders: dict[str, str]) -> None
         target = root / replace_placeholders(str(entry.relative_to(source)))
         if entry.is_symlink() or target.is_symlink() or not (entry.is_file() or entry.is_dir()):
             raise ValueError(f"unsupported template entry: {entry}")
-        
+
         if entry.is_dir():
             target.mkdir(exist_ok=True)
             continue
-        
+
         content = entry.read_bytes()
         if b"\0" not in content:
             try:

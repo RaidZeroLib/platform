@@ -5,8 +5,17 @@ platforms = ["linux-64"]
 preview = ["pixi-build"]
 
 [dependencies]
-rattler-build = ">=0.82"
-rumdl = "0.4.*"
+rattler-build = "*"
+rumdl = "*"
+clang-format = "*"
+ripgrep = "*"
+ruff = "*"
+mypy = "*"
+python = ">=3.11"
+platformdirs = "*"
+pyserial = "*"
+pyserial-asyncio = "*"
+rich = "*"
 
 [tasks]
 clean = "rm -rf output build/packages"
@@ -15,20 +24,20 @@ test = { cmd = """
 rattler-build build -r packages/{{ package }}/recipe.yaml --output-dir build/packages/{{ package }} \
   -c https://prefix.dev/ryan4253/raidzerolib -c conda-forge
 """, args = ["package"] }
-# Rebuilt packages can keep the same version, so don't reuse an earlier environment.
 integration = { cmd = """
 pixi exec --force-reinstall -c ./output -c conda-forge -s pixi-v5 -s pytest -s pytest-xdist pytest -n auto tests
 """, depends-on = ["build"] }
-format = "rumdl fmt ."
-lint = "rumdl check ."
+format = """
+rg --files --null -g '*.{c,cpp,cxx,h,hpp}' | xargs -0 clang-format -i &&
+rumdl fmt . && ruff check --fix . && ruff format .
+"""
+lint = """
+rg --files --null -g '*.{c,cpp,cxx,h,hpp}' | xargs -0 clang-format --dry-run --Werror &&
+rumdl check . && ruff check . && ruff format --check . && mypy
+"""
 
 [environments.cli.dependencies]
-python = ">=3.11"
 v5-patch = { path = "packages/v5-patch" }
-platformdirs = "*"
-pyserial = "*"
-pyserial-asyncio = ">=0.6"
-rich = "*"
 
 [environments.cli.pypi-dependencies]
 pixi-v5 = { path = "packages/pixi-v5", editable = true }

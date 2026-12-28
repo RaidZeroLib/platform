@@ -8,6 +8,4 @@
 
 unsigned first_byte();
 
-int main() {
-    return first_byte();
-}
+int main() { return first_byte(); }

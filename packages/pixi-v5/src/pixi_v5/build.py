@@ -12,8 +12,14 @@ def add_parser(commands: argparse._SubParsersAction) -> None:
 
 
 def add_definitions(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("-D", dest="definitions", action="append", default=[],
-                        metavar="KEY[:TYPE]=VALUE", help="set a CMake cache entry (repeatable)")
+    parser.add_argument(
+        "-D",
+        dest="definitions",
+        action="append",
+        default=[],
+        metavar="KEY[:TYPE]=VALUE",
+        help="set a CMake cache entry (repeatable)",
+    )
 
 
 async def run(args: argparse.Namespace) -> int:
@@ -24,6 +30,12 @@ async def run(args: argparse.Namespace) -> int:
 
 async def build(program: Program, definitions: list[str]) -> None:
     await project.pixi(
-        program.root, "run", "-e", program.environment, "v5-cmake", "build", program.target,
+        program.root,
+        "run",
+        "-e",
+        program.environment,
+        "v5-cmake",
+        "build",
+        program.target,
         *(f"-D{item}" for item in definitions),
     )

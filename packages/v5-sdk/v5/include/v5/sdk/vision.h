@@ -88,16 +88,16 @@ V5_SDK_FUNCTION int32_t vexDeviceVisionObjectCountGet(V5_DeviceT device) {
     return V5_SDK_CALL(0x3a0, int32_t, (V5_DeviceT))(device);
 }
 
-V5_SDK_FUNCTION int32_t vexDeviceVisionObjectGet(V5_DeviceT device, uint32_t index, V5_DeviceVisionObject *object) {
-    return V5_SDK_CALL(0x3a4, int32_t, (V5_DeviceT, uint32_t, V5_DeviceVisionObject *))(device, index, object);
+V5_SDK_FUNCTION int32_t vexDeviceVisionObjectGet(V5_DeviceT device, uint32_t index, V5_DeviceVisionObject* object) {
+    return V5_SDK_CALL(0x3a4, int32_t, (V5_DeviceT, uint32_t, V5_DeviceVisionObject*))(device, index, object);
 }
 
-V5_SDK_FUNCTION void vexDeviceVisionSignatureSet(V5_DeviceT device, V5_DeviceVisionSignature *signature) {
-    V5_SDK_CALL(0x3a8, void, (V5_DeviceT, V5_DeviceVisionSignature *))(device, signature);
+V5_SDK_FUNCTION void vexDeviceVisionSignatureSet(V5_DeviceT device, V5_DeviceVisionSignature* signature) {
+    V5_SDK_CALL(0x3a8, void, (V5_DeviceT, V5_DeviceVisionSignature*))(device, signature);
 }
 
-V5_SDK_FUNCTION bool vexDeviceVisionSignatureGet(V5_DeviceT device, uint32_t id, V5_DeviceVisionSignature *signature) {
-    return V5_SDK_CALL(0x3ac, bool, (V5_DeviceT, uint32_t, V5_DeviceVisionSignature *))(device, id, signature);
+V5_SDK_FUNCTION bool vexDeviceVisionSignatureGet(V5_DeviceT device, uint32_t id, V5_DeviceVisionSignature* signature) {
+    return V5_SDK_CALL(0x3ac, bool, (V5_DeviceT, uint32_t, V5_DeviceVisionSignature*))(device, id, signature);
 }
 
 V5_SDK_FUNCTION void vexDeviceVisionBrightnessSet(V5_DeviceT device, uint8_t percent) {

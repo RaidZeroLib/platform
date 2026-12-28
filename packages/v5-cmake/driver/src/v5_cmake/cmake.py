@@ -1,12 +1,12 @@
 """CMake invocation shared by workspace and packaging commands."""
 
 import argparse
-from dataclasses import dataclass
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
 
 def read_cache(build: Path) -> dict[str, str]:
@@ -20,8 +20,14 @@ def read_cache(build: Path) -> dict[str, str]:
 
 
 def add_definitions(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("-D", dest="definitions", action="append", default=[],
-                        metavar="KEY[:TYPE]=VALUE", help="set a CMake cache entry (repeatable)")
+    parser.add_argument(
+        "-D",
+        dest="definitions",
+        action="append",
+        default=[],
+        metavar="KEY[:TYPE]=VALUE",
+        help="set a CMake cache entry (repeatable)",
+    )
 
 
 def configure_definitions(values: list[str], testing: bool) -> list[str]:
@@ -58,8 +64,9 @@ class Build:
         options = ["--target", target] if target else []
         self.run_tool("cmake", "--build", str(self.build_dir), *options)
 
-    def configure(self, definitions: list[str], *, prefix: Path | None = None,
-                  testing: bool = False, require_v5: bool = False) -> None:
+    def configure(
+        self, definitions: list[str], *, prefix: Path | None = None, testing: bool = False, require_v5: bool = False
+    ) -> None:
         flags = configure_definitions(definitions, testing)
         tools = Path(sys.prefix).resolve()
         path = tools / "share/v5-toolchain/toolchain.cmake"
@@ -70,8 +77,7 @@ class Build:
             raise ValueError("test requires a host environment without a V5 toolchain")
 
         search = f"{prefix};{tools}" if prefix and prefix != tools else str(tools)
-        options = ["-S", str(self.root), "-B", str(self.build_dir), "-G", "Ninja",
-                   f"-DCMAKE_PREFIX_PATH={search}"]
+        options = ["-S", str(self.root), "-B", str(self.build_dir), "-G", "Ninja", f"-DCMAKE_PREFIX_PATH={search}"]
         cache = read_cache(self.build_dir)
         cached = cache.get("CMAKE_TOOLCHAIN_FILE")
         previous = Path(cached) if cached else None

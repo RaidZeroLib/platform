@@ -4,12 +4,23 @@ from contextlib import nullcontext
 from unittest.mock import AsyncMock, call
 
 import pytest
-
 from fake_v5 import FakeV5
 from pixi_v5 import v5
 from pixi_v5.protocol import (
-    AfterUpload, Command, CompetitionFlags, FileInitReply, Icon, Nack, Product, ProductFlags, ProductInfo, ProgramSlot,
-    SystemFlags, SystemInfo, SystemStatus, V5Error,
+    AfterUpload,
+    Command,
+    CompetitionFlags,
+    FileInitReply,
+    Icon,
+    Nack,
+    Product,
+    ProductFlags,
+    ProductInfo,
+    ProgramSlot,
+    SystemFlags,
+    SystemInfo,
+    SystemStatus,
+    V5Error,
 )
 from pixi_v5.transfer import File, Transfer
 from pixi_v5.transport import Transport
@@ -34,8 +45,12 @@ async def test_system_info():
     link = AsyncMock(spec=Transport)
     link.extended.return_value = bytes.fromhex("00 08 00 00 9d 3b 91")
     assert await v5.Connection(link).system_info() == SystemInfo(
-        flags=SystemFlags.DOWNLOAD, brain_battery=100, controller_battery=72,
-        partner_battery=24, radio_quality=88, current_program=0x91,
+        flags=SystemFlags.DOWNLOAD,
+        brain_battery=100,
+        controller_battery=72,
+        partner_battery=24,
+        radio_quality=88,
+        current_program=0x91,
     )
     link.extended.assert_awaited_once_with(Command.SYSTEM_FLAGS)
 
@@ -78,7 +93,8 @@ async def test_system_status_reads_optional_brain_id():
 
     link.extended.return_value = bytes(17) + bytes.fromhex("78 56 34 12 00 00 50 01") + bytes(12)
     assert await connection.system_status() == SystemStatus(
-        brain_id=0x12345678, competition=CompetitionFlags.CONNECTED | CompetitionFlags.AUTONOMOUS,
+        brain_id=0x12345678,
+        competition=CompetitionFlags.CONNECTED | CompetitionFlags.AUTONOMOUS,
     )
 
 

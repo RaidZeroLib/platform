@@ -1,10 +1,9 @@
 import os
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
-
 
 FIXTURES = Path(__file__).resolve().parent
 PREFIX = Path(sys.prefix)
@@ -15,8 +14,19 @@ TOOLCHAIN = PREFIX / "share/v5-toolchain/toolchain.cmake"
 def configure(command):
     def run(source, build, *options, cross=False, fails_with=None):
         toolchain = ("--toolchain", TOOLCHAIN) if cross else ()
-        command("cmake", "-S", source, "-B", build, "-G", "Ninja",
-                f"-DCMAKE_PREFIX_PATH={PREFIX}", *toolchain, *options, fails_with=fails_with)
+        command(
+            "cmake",
+            "-S",
+            source,
+            "-B",
+            build,
+            "-G",
+            "Ninja",
+            f"-DCMAKE_PREFIX_PATH={PREFIX}",
+            *toolchain,
+            *options,
+            fails_with=fails_with,
+        )
 
     return run
 
@@ -39,8 +49,7 @@ def test_cross_project_and_installed_consumer(tmp_path, command, configure):
     assert not (component / "include/punctuation").exists()
 
     installed = tmp_path / "installed"
-    command("v5-cmake", "install", "greeter", "sign", "punctuation", "--prefix", installed,
-            cwd=FIXTURES / "project")
+    command("v5-cmake", "install", "greeter", "sign", "punctuation", "--prefix", installed, cwd=FIXTURES / "project")
     assert not (installed / "lib").exists()
     assert not (installed / "share/greeter/src/robot").exists()
     assert not (installed / "include/greeter/robot").exists()
@@ -60,12 +69,23 @@ def test_cross_project_and_installed_consumer(tmp_path, command, configure):
     configure(FIXTURES / "consumer", consumer, search, cross=True)
     command("cmake", "--build", consumer)
     assert_artifacts(consumer, "consumer")
-    configure(FIXTURES / "consumer", consumer, search, "-DCLAIM_GREETER=ON", cross=True,
-              fails_with="find_package(greeter) found the library greeter, but this project already has a target named greeter")
+    configure(
+        FIXTURES / "consumer",
+        consumer,
+        search,
+        "-DCLAIM_GREETER=ON",
+        cross=True,
+        fails_with="find_package(greeter) found the library greeter, but this project already has a target named greeter",
+    )
 
     # CTest is allowed in a cross project. Its host-only helper is not.
-    configure(FIXTURES / "project", author, "-DADD_HOST_TEST=ON", cross=True,
-              fails_with="v5_test(host-only) is a test that runs on this computer, but this build uses the V5 toolchain")
+    configure(
+        FIXTURES / "project",
+        author,
+        "-DADD_HOST_TEST=ON",
+        cross=True,
+        fails_with="v5_test(host-only) is a test that runs on this computer, but this build uses the V5 toolchain",
+    )
 
 
 def test_local_library_and_artifact_rebuilds(tmp_path, command, configure):
@@ -74,8 +94,7 @@ def test_local_library_and_artifact_rebuilds(tmp_path, command, configure):
     shutil.copytree(FIXTURES / "local", source)
     manifest = source / "pixi.toml"
     manifest.touch()
-    env = dict(os.environ, PIXI_PROJECT_MANIFEST=str(manifest),
-               PIXI_ENVIRONMENT_NAME="pros")
+    env = dict(os.environ, PIXI_PROJECT_MANIFEST=str(manifest), PIXI_ENVIRONMENT_NAME="pros")
     selected = ("v5-cmake", "build", "second")
     configure(source, build, cross=True)
     command("cmake", "--build", build, "--target", "first")
@@ -120,22 +139,25 @@ def test_installed_consumer_reports_missing_requirements(tmp_path, command, conf
         command("v5-cmake", "check-library", library, "--prefix", installed, fails_with=diagnostic)
 
 
-@pytest.mark.parametrize("case, diagnostic", [
-    ("bare-sources", "was given src: name sources with SOURCES"),
-    ("empty-keyword", "has SOURCES with nothing after it"),
-    ("missing-source", "has SOURCES src/typo, which doesn't exist"),
-    ("library-link-options", "v5_link_options(mistake) is for programs and tests"),
-    ("missing-bare-library", "links missing_library, which isn't a target"),
-    ("header-only-asset", "has ASSETS but no SOURCES"),
-    ("added-source", "extra.cpp, which doesn't ship with it"),
-    ("asset-outside", "has ASSETS ../platform, which is outside the project"),
-    ("asset-same-name", "assets static/data.txt and static/mistake/data.txt, both named data.txt"),
-    ("headers-escape", "has HEADERS include/../../platform, which is outside the project"),
-    ("package-file-collision", "to share/mistake/CMakeLists.txt, already claimed by mistake"),
-    ("project-target", "links helper, which a team's project won't have"),
-    ("private-platform", "pass it as v5_library(mistake PLATFORM test::platform)"),
-    ("shared-file", "to include/mistake/mistake.hpp, already claimed by mistake"),
-    ("two-libraries", "give second its own file"),
-])
+@pytest.mark.parametrize(
+    "case, diagnostic",
+    [
+        ("bare-sources", "was given src: name sources with SOURCES"),
+        ("empty-keyword", "has SOURCES with nothing after it"),
+        ("missing-source", "has SOURCES src/typo, which doesn't exist"),
+        ("library-link-options", "v5_link_options(mistake) is for programs and tests"),
+        ("missing-bare-library", "links missing_library, which isn't a target"),
+        ("header-only-asset", "has ASSETS but no SOURCES"),
+        ("added-source", "extra.cpp, which doesn't ship with it"),
+        ("asset-outside", "has ASSETS ../platform, which is outside the project"),
+        ("asset-same-name", "assets static/data.txt and static/mistake/data.txt, both named data.txt"),
+        ("headers-escape", "has HEADERS include/../../platform, which is outside the project"),
+        ("package-file-collision", "to share/mistake/CMakeLists.txt, already claimed by mistake"),
+        ("project-target", "links helper, which a team's project won't have"),
+        ("private-platform", "pass it as v5_library(mistake PLATFORM test::platform)"),
+        ("shared-file", "to include/mistake/mistake.hpp, already claimed by mistake"),
+        ("two-libraries", "give second its own file"),
+    ],
+)
 def test_configuration_errors(tmp_path, configure, case, diagnostic):
     configure(FIXTURES / "mistakes", tmp_path / case, f"-DMISTAKE={case}", cross=True, fails_with=diagnostic)

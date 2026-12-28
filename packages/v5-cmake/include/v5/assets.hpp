@@ -14,7 +14,8 @@
 namespace v5 {
 
 // A name given as a template argument
-template <std::size_t size> struct Name {
+template <std::size_t size>
+struct Name {
     char text[size];
 
     consteval Name(const char (&value)[size]) {
@@ -24,8 +25,10 @@ template <std::size_t size> struct Name {
     }
 };
 
-template <Name file> std::span<const std::byte> asset();
+template <Name file>
+std::span<const std::byte> asset();
 
-template <Name library, Name file> std::span<const std::byte> asset();
+template <Name library, Name file>
+std::span<const std::byte> asset();
 
-} // namespace v5
+}  // namespace v5

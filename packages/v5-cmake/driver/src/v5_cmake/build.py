@@ -14,8 +14,9 @@ def add_parser(commands: argparse._SubParsersAction) -> None:
 
 def run(args: argparse.Namespace) -> int:
     program = args.program
-    if program is not None and (not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*", program)
-                                or program.startswith("v5-bin-")):
+    if program is not None and (
+        not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*", program) or program.startswith("v5-bin-")
+    ):
         raise ValueError(f"invalid V5 program target {program!r}")
 
     configured = configure(args.definitions, require_v5=True)

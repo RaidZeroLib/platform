@@ -2,9 +2,9 @@
 
 import json
 import os
-from pathlib import Path
 import shlex
 import shutil
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from .cmake import read_cache
@@ -27,7 +27,7 @@ def merge_compile_commands(build_root: Path) -> None:
             continue
         databases.append((not bool(toolchain), database.parent.name, entries))
 
-    by_source = {}
+    by_source: dict[str, dict] = {}
     for _, _, entries in sorted(databases):
         for entry in sorted(entries, key=lambda value: json.dumps(value, sort_keys=True)):
             directory = Path(entry["directory"])

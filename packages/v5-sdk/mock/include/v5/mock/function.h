@@ -1,6 +1,8 @@
 // One function of <v5/sdk.h>, which a test controls
 #pragma once
 
+#include <v5/sdk/device.h>
+
 #include <functional>
 #include <map>
 #include <string>
@@ -8,8 +10,6 @@
 #include <utility>
 #include <variant>
 #include <vector>
-
-#include <v5/sdk/device.h>
 
 namespace v5::mock {
 
@@ -35,7 +35,9 @@ Parameter recorded(Parameter parameter) {
     return parameter;
 }
 
-inline std::string recorded(const char* text) { return text ? text : ""; }
+inline std::string recorded(const char* text) {
+    return text ? text : "";
+}
 
 }  // namespace detail
 
@@ -54,8 +56,9 @@ class SdkFunction<Result(Parameters...), Call> {
     using Value = std::conditional_t<std::is_void_v<Result>, std::monostate, Result>;
     static constexpr bool kTakesDevice = detail::takesDevice<Parameters...>;
 
-public:
-    explicit SdkFunction(const char* name) : name_(name) {}
+  public:
+    explicit SdkFunction(const char* name) : name_(name) {
+    }
     SdkFunction(const SdkFunction&) = delete;
     SdkFunction& operator=(const SdkFunction&) = delete;
 
@@ -80,7 +83,9 @@ public:
     }
 
     // Every call, oldest first
-    const std::vector<Call>& calls() const { return calls_; }
+    const std::vector<Call>& calls() const {
+        return calls_;
+    }
 
     const Call& last() const {
         if (calls_.empty()) {
@@ -108,7 +113,7 @@ public:
         }
     }
 
-private:
+  private:
     static Behavior returning(Value value)
         requires kCanSetReturn
     {

@@ -17,11 +17,11 @@ typedef struct __attribute__((packed)) v5_image {
     ///
     /// This field must be set before the read operation as a pointer to the pre-allocated pixel buffer.
     /// After an image read operation, said image’s pixels are written to the location specified by this field.
-    uint32_t *data;
+    uint32_t* data;
     /// Points to the first pixel of the second row in the pixel buffer.
     ///
     /// Only set by the SDK after a [`vexImageBmpRead`] call.
-    uint32_t *p;
+    uint32_t* p;
 } v5_image;
 
 /// Sets the color (encoded as RGB8) used for all future non-erasing display draws.
@@ -55,8 +55,8 @@ V5_SDK_FUNCTION void vexDisplayTextSize(uint32_t n, uint32_t d) {
     V5_SDK_CALL(0x6a8, void, (uint32_t, uint32_t))(n, d);
 }
 
-V5_SDK_FUNCTION void vexDisplayFontNamedSet(const char *pFontName) {
-    V5_SDK_CALL(0x6b4, void, (const char *))(pFontName);
+V5_SDK_FUNCTION void vexDisplayFontNamedSet(const char* pFontName) {
+    V5_SDK_CALL(0x6b4, void, (const char*))(pFontName);
 }
 
 /// Gets the currently set foreground color as an RGB8 color.
@@ -72,15 +72,15 @@ V5_SDK_FUNCTION uint32_t vexDisplayBackgroundColorGet(void) {
 /// Returns the calculated width (in pixels) of a string if it were to be drawn to the display.
 ///
 /// This function uses the text size of the last text drawing operation for calculating width.
-V5_SDK_FUNCTION int32_t vexDisplayStringWidthGet(const char *pString) {
-    return V5_SDK_CALL(0x6c0, int32_t, (const char *))(pString);
+V5_SDK_FUNCTION int32_t vexDisplayStringWidthGet(const char* pString) {
+    return V5_SDK_CALL(0x6c0, int32_t, (const char*))(pString);
 }
 
 /// Returns the calculated height (in pixels) of a string if it were to be drawn to the display.
 ///
 /// This function uses the text size of the last text drawing operation for calculating height.
-V5_SDK_FUNCTION int32_t vexDisplayStringHeightGet(const char *pString) {
-    return V5_SDK_CALL(0x6c4, int32_t, (const char *))(pString);
+V5_SDK_FUNCTION int32_t vexDisplayStringHeightGet(const char* pString) {
+    return V5_SDK_CALL(0x6c4, int32_t, (const char*))(pString);
 }
 
 /// Enables double-buffered mode on the display, flushing the intermediate framebuffer.
@@ -120,8 +120,8 @@ V5_SDK_FUNCTION void vexDisplayDoubleBufferDisable(void) {
 ///
 /// - `oBuf` must point to an initialized [`v5_image`] struct or null.
 /// - `(*oBuf).data` must point to a mutable allocated image buffer that is at least `maxw * maxh * 4` bytes long or be null.
-V5_SDK_FUNCTION uint32_t vexImageBmpRead(const uint8_t *ibuf, v5_image *oBuf, uint32_t maxw, uint32_t maxh) {
-    return V5_SDK_CALL(0x990, uint32_t, (const uint8_t *, v5_image *, uint32_t, uint32_t))(ibuf, oBuf, maxw, maxh);
+V5_SDK_FUNCTION uint32_t vexImageBmpRead(const uint8_t* ibuf, v5_image* oBuf, uint32_t maxw, uint32_t maxh) {
+    return V5_SDK_CALL(0x990, uint32_t, (const uint8_t*, v5_image*, uint32_t, uint32_t))(ibuf, oBuf, maxw, maxh);
 }
 
 /// Decodes a PNG file passed to `ibuf` into a buffer of pixels that can be drawn to the display. This function uses
@@ -144,36 +144,36 @@ V5_SDK_FUNCTION uint32_t vexImageBmpRead(const uint8_t *ibuf, v5_image *oBuf, ui
 /// - `ibuf` must be null, OR point to a buffer of at least length ibuflen.
 /// - `oBuf` must point to an initialized [`v5_image`] struct or null.
 /// - `(*oBuf).data` must point to a mutable allocated image buffer that is at least `maxw * maxh * 4` bytes long or be null.
-V5_SDK_FUNCTION uint32_t vexImagePngRead(const uint8_t *ibuf, v5_image *oBuf, uint32_t maxw, uint32_t maxh, uint32_t ibuflen) {
-    return V5_SDK_CALL(0x994, uint32_t, (const uint8_t *, v5_image *, uint32_t, uint32_t, uint32_t))(ibuf, oBuf, maxw, maxh, ibuflen);
+V5_SDK_FUNCTION uint32_t vexImagePngRead(const uint8_t* ibuf, v5_image* oBuf, uint32_t maxw, uint32_t maxh, uint32_t ibuflen) {
+    return V5_SDK_CALL(0x994, uint32_t, (const uint8_t*, v5_image*, uint32_t, uint32_t, uint32_t))(ibuf, oBuf, maxw, maxh, ibuflen);
 }
 
 /// Draws a string of text to the display at a given line.
 ///
 /// Uses the current foreground color for the text itself, and the current background color if `bOpaque` is `true`.
-V5_SDK_FUNCTION void vexDisplayVString(int32_t nLineNumber, const char *format, va_list args) {
-    V5_SDK_CALL(0x684, void, (int32_t, const char *, va_list))(nLineNumber, format, args);
+V5_SDK_FUNCTION void vexDisplayVString(int32_t nLineNumber, const char* format, va_list args) {
+    V5_SDK_CALL(0x684, void, (int32_t, const char*, va_list))(nLineNumber, format, args);
 }
 
 /// Draws a string of large-sized text to the display at a given line.
 ///
 /// Uses the current foreground color as the text color.
-V5_SDK_FUNCTION void vexDisplayVBigString(int32_t nLineNumber, const char *format, va_list args) {
-    V5_SDK_CALL(0x68c, void, (int32_t, const char *, va_list))(nLineNumber, format, args);
+V5_SDK_FUNCTION void vexDisplayVBigString(int32_t nLineNumber, const char* format, va_list args) {
+    V5_SDK_CALL(0x68c, void, (int32_t, const char*, va_list))(nLineNumber, format, args);
 }
 
 /// Draws a string of center-justified text to the display at a given line.
 ///
 /// Uses the current foreground color as the text color.
-V5_SDK_FUNCTION void vexDisplayVCenteredString(int32_t nLineNumber, const char *format, va_list args) {
-    V5_SDK_CALL(0x694, void, (int32_t, const char *, va_list))(nLineNumber, format, args);
+V5_SDK_FUNCTION void vexDisplayVCenteredString(int32_t nLineNumber, const char* format, va_list args) {
+    V5_SDK_CALL(0x694, void, (int32_t, const char*, va_list))(nLineNumber, format, args);
 }
 
 /// Draws a string of large-sized, center-justified text to the display at a given line.
 ///
 /// Uses the current foreground color as the text color.
-V5_SDK_FUNCTION void vexDisplayVBigCenteredString(int32_t nLineNumber, const char *format, va_list args) {
-    V5_SDK_CALL(0x698, void, (int32_t, const char *, va_list))(nLineNumber, format, args);
+V5_SDK_FUNCTION void vexDisplayVBigCenteredString(int32_t nLineNumber, const char* format, va_list args) {
+    V5_SDK_CALL(0x698, void, (int32_t, const char*, va_list))(nLineNumber, format, args);
 }
 
 /// Moves a rectangular region of the screen `nLines` pixels upwards, without affecting
@@ -199,8 +199,8 @@ V5_SDK_FUNCTION void vexDisplayScrollRect(int32_t x1, int32_t y1, int32_t x2, in
 /// used by vexDisplayForegroundColor (RGB8). The function allows you to specify the region
 /// to write to, the pointer to your image buffer, and the stride (or the number of u32
 /// pixels in your buffer per 1 row).
-V5_SDK_FUNCTION void vexDisplayCopyRect(int32_t x1, int32_t y1, int32_t x2, int32_t y2, uint32_t *pSrc, int32_t srcStride) {
-    V5_SDK_CALL(0x654, void, (int32_t, int32_t, int32_t, int32_t, uint32_t *, int32_t))(x1, y1 + 32, x2, y2 + 32, pSrc, srcStride);
+V5_SDK_FUNCTION void vexDisplayCopyRect(int32_t x1, int32_t y1, int32_t x2, int32_t y2, uint32_t* pSrc, int32_t srcStride) {
+    V5_SDK_CALL(0x654, void, (int32_t, int32_t, int32_t, int32_t, uint32_t*, int32_t))(x1, y1 + 32, x2, y2 + 32, pSrc, srcStride);
 }
 
 V5_SDK_FUNCTION void vexDisplayPixelSet(uint32_t x, uint32_t y) {
@@ -251,72 +251,72 @@ V5_SDK_FUNCTION void vexDisplayClipRegionSetWithIndex(int32_t index, int32_t x1,
     V5_SDK_CALL(0x7a8, void, (int32_t, int32_t, int32_t, int32_t, int32_t))(index, x1, y1 + 32, x2, y2 + 32);
 }
 
-V5_SDK_FUNCTION void vexDisplayVPrintf(int32_t xpos, int32_t ypos, uint32_t bOpaque, const char *format, va_list args) {
-    V5_SDK_CALL(0x680, void, (int32_t, int32_t, uint32_t, const char *, va_list))(xpos, ypos + 32, bOpaque, format, args);
+V5_SDK_FUNCTION void vexDisplayVPrintf(int32_t xpos, int32_t ypos, uint32_t bOpaque, const char* format, va_list args) {
+    V5_SDK_CALL(0x680, void, (int32_t, int32_t, uint32_t, const char*, va_list))(xpos, ypos + 32, bOpaque, format, args);
 }
 
-V5_SDK_FUNCTION void vexDisplayVStringAt(int32_t xpos, int32_t ypos, const char *format, va_list args) {
-    V5_SDK_CALL(0x688, void, (int32_t, int32_t, const char *, va_list))(xpos, ypos + 32, format, args);
+V5_SDK_FUNCTION void vexDisplayVStringAt(int32_t xpos, int32_t ypos, const char* format, va_list args) {
+    V5_SDK_CALL(0x688, void, (int32_t, int32_t, const char*, va_list))(xpos, ypos + 32, format, args);
 }
 
-V5_SDK_FUNCTION void vexDisplayVBigStringAt(int32_t xpos, int32_t ypos, const char *format, va_list args) {
-    V5_SDK_CALL(0x690, void, (int32_t, int32_t, const char *, va_list))(xpos, ypos + 32, format, args);
+V5_SDK_FUNCTION void vexDisplayVBigStringAt(int32_t xpos, int32_t ypos, const char* format, va_list args) {
+    V5_SDK_CALL(0x690, void, (int32_t, int32_t, const char*, va_list))(xpos, ypos + 32, format, args);
 }
 
-V5_SDK_FUNCTION void vexDisplayVSmallStringAt(int32_t xpos, int32_t ypos, const char *format, va_list args) {
-    V5_SDK_CALL(0x6b0, void, (int32_t, int32_t, const char *, va_list))(xpos, ypos + 32, format, args);
+V5_SDK_FUNCTION void vexDisplayVSmallStringAt(int32_t xpos, int32_t ypos, const char* format, va_list args) {
+    V5_SDK_CALL(0x6b0, void, (int32_t, int32_t, const char*, va_list))(xpos, ypos + 32, format, args);
 }
 
-V5_SDK_FUNCTION void vexDisplayPrintf(int32_t xpos, int32_t ypos, uint32_t bOpaque, const char *format, ...) {
+V5_SDK_FUNCTION void vexDisplayPrintf(int32_t xpos, int32_t ypos, uint32_t bOpaque, const char* format, ...) {
     va_list args;
     va_start(args, format);
     vexDisplayVPrintf(xpos, ypos, bOpaque, format, args);
     va_end(args);
 }
 
-V5_SDK_FUNCTION void vexDisplayString(int32_t nLineNumber, const char *format, ...) {
+V5_SDK_FUNCTION void vexDisplayString(int32_t nLineNumber, const char* format, ...) {
     va_list args;
     va_start(args, format);
     vexDisplayVString(nLineNumber, format, args);
     va_end(args);
 }
 
-V5_SDK_FUNCTION void vexDisplayStringAt(int32_t xpos, int32_t ypos, const char *format, ...) {
+V5_SDK_FUNCTION void vexDisplayStringAt(int32_t xpos, int32_t ypos, const char* format, ...) {
     va_list args;
     va_start(args, format);
     vexDisplayVStringAt(xpos, ypos, format, args);
     va_end(args);
 }
 
-V5_SDK_FUNCTION void vexDisplayBigString(int32_t nLineNumber, const char *format, ...) {
+V5_SDK_FUNCTION void vexDisplayBigString(int32_t nLineNumber, const char* format, ...) {
     va_list args;
     va_start(args, format);
     vexDisplayVBigString(nLineNumber, format, args);
     va_end(args);
 }
 
-V5_SDK_FUNCTION void vexDisplayBigStringAt(int32_t xpos, int32_t ypos, const char *format, ...) {
+V5_SDK_FUNCTION void vexDisplayBigStringAt(int32_t xpos, int32_t ypos, const char* format, ...) {
     va_list args;
     va_start(args, format);
     vexDisplayVBigStringAt(xpos, ypos, format, args);
     va_end(args);
 }
 
-V5_SDK_FUNCTION void vexDisplaySmallStringAt(int32_t xpos, int32_t ypos, const char *format, ...) {
+V5_SDK_FUNCTION void vexDisplaySmallStringAt(int32_t xpos, int32_t ypos, const char* format, ...) {
     va_list args;
     va_start(args, format);
     vexDisplayVSmallStringAt(xpos, ypos, format, args);
     va_end(args);
 }
 
-V5_SDK_FUNCTION void vexDisplayCenteredString(int32_t nLineNumber, const char *format, ...) {
+V5_SDK_FUNCTION void vexDisplayCenteredString(int32_t nLineNumber, const char* format, ...) {
     va_list args;
     va_start(args, format);
     vexDisplayVCenteredString(nLineNumber, format, args);
     va_end(args);
 }
 
-V5_SDK_FUNCTION void vexDisplayBigCenteredString(int32_t nLineNumber, const char *format, ...) {
+V5_SDK_FUNCTION void vexDisplayBigCenteredString(int32_t nLineNumber, const char* format, ...) {
     va_list args;
     va_start(args, format);
     vexDisplayVBigCenteredString(nLineNumber, format, args);

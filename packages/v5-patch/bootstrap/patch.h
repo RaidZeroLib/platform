@@ -20,12 +20,10 @@ typedef struct {
 
 _Static_assert(sizeof(Patch) == 32, "V5PT header layout");
 
-static inline const Block *patch_blocks(const Patch *patch) {
-    return (const Block *)patch->payload;
-}
+static inline const Block* patch_blocks(const Patch* patch) { return (const Block*)patch->payload; }
 
-static inline const uint8_t *patch_data(const Patch *patch) {
+static inline const uint8_t* patch_data(const Patch* patch) {
     return patch->payload + patch->block_count * sizeof(Block);
 }
 
-bool apply_patch(const Patch *patch, const uint8_t *base, uint32_t base_size, uint8_t *target);
+bool apply_patch(const Patch* patch, const uint8_t* base, uint32_t base_size, uint8_t* target);

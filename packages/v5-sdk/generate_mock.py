@@ -77,7 +77,7 @@ class Function(NamedTuple):
         parameters = self.formatted_parameters if self.is_variadic or self.takes_va_list else self.parameters
         fields = ""
         for parameter in parameters:
-            if parameter.c_type == "const char *":
+            if re.fullmatch(r"const char\s*\*", parameter.c_type):
                 fields += f"    std::string {parameter.name};\n"
             else:
                 fields += f"    {parameter.declaration};\n"

@@ -81,12 +81,12 @@ V5_SDK_FUNCTION uint32_t vexSystemTimeGet(void) {
     return V5_SDK_CALL(0x118, uint32_t, (void))();
 }
 
-V5_SDK_FUNCTION void vexGettime(struct time *time) {
-    V5_SDK_CALL(0x11c, void, (struct time *))(time);
+V5_SDK_FUNCTION void vexGettime(struct time* time) {
+    V5_SDK_CALL(0x11c, void, (struct time*))(time);
 }
 
-V5_SDK_FUNCTION void vexGetdate(struct date *date) {
-    V5_SDK_CALL(0x120, void, (struct date *))(date);
+V5_SDK_FUNCTION void vexGetdate(struct date* date) {
+    V5_SDK_CALL(0x120, void, (struct date*))(date);
 }
 
 V5_SDK_FUNCTION void vexSystemMemoryDump(void) {
@@ -136,8 +136,8 @@ V5_SDK_FUNCTION void vexSystemTimerClearInterrupt(void) {
     V5_SDK_CALL(0x8c4, void, (void))();
 }
 
-V5_SDK_FUNCTION int32_t vexSystemTimerReinitForRtos(uint32_t priority, void (*handler)(void *)) {
-    return V5_SDK_CALL(0x8c8, int32_t, (uint32_t, void (*)(void *)))(priority, handler);
+V5_SDK_FUNCTION int32_t vexSystemTimerReinitForRtos(uint32_t priority, void (*handler)(void*)) {
+    return V5_SDK_CALL(0x8c8, int32_t, (uint32_t, void (*)(void*)))(priority, handler);
 }
 
 V5_SDK_FUNCTION void vexSystemApplicationIRQHandler(uint32_t ulICCIAR) {
@@ -180,19 +180,19 @@ V5_SDK_FUNCTION void vexSystemPrefetchAbortInterrupt(void) {
     V5_SDK_CALL(0x928, void, (void))();
 }
 
-V5_SDK_FUNCTION int32_t vex_vprintf(const char *format, va_list args) {
-    return V5_SDK_CALL(0x0f0, int32_t, (const char *, va_list))(format, args);
+V5_SDK_FUNCTION int32_t vex_vprintf(const char* format, va_list args) {
+    return V5_SDK_CALL(0x0f0, int32_t, (const char*, va_list))(format, args);
 }
 
-V5_SDK_FUNCTION int32_t vex_vsprintf(char *out, const char *format, va_list args) {
-    return V5_SDK_CALL(0x0f4, int32_t, (char *, const char *, va_list))(out, format, args);
+V5_SDK_FUNCTION int32_t vex_vsprintf(char* out, const char* format, va_list args) {
+    return V5_SDK_CALL(0x0f4, int32_t, (char*, const char*, va_list))(out, format, args);
 }
 
-V5_SDK_FUNCTION int32_t vex_vsnprintf(char *out, uint32_t max_len, const char *format, va_list args) {
-    return V5_SDK_CALL(0x0f8, int32_t, (char *, uint32_t, const char *, va_list))(out, max_len, format, args);
+V5_SDK_FUNCTION int32_t vex_vsnprintf(char* out, uint32_t max_len, const char* format, va_list args) {
+    return V5_SDK_CALL(0x0f8, int32_t, (char*, uint32_t, const char*, va_list))(out, max_len, format, args);
 }
 
-V5_SDK_FUNCTION int32_t vex_printf(const char *format, ...) {
+V5_SDK_FUNCTION int32_t vex_printf(const char* format, ...) {
     va_list args;
     va_start(args, format);
     const int32_t result = vex_vprintf(format, args);
@@ -200,7 +200,7 @@ V5_SDK_FUNCTION int32_t vex_printf(const char *format, ...) {
     return result;
 }
 
-V5_SDK_FUNCTION int32_t vex_sprintf(char *out, const char *format, ...) {
+V5_SDK_FUNCTION int32_t vex_sprintf(char* out, const char* format, ...) {
     va_list args;
     va_start(args, format);
     const int32_t result = vex_vsprintf(out, format, args);
@@ -208,7 +208,7 @@ V5_SDK_FUNCTION int32_t vex_sprintf(char *out, const char *format, ...) {
     return result;
 }
 
-V5_SDK_FUNCTION int32_t vex_snprintf(char *out, uint32_t max_len, const char *format, ...) {
+V5_SDK_FUNCTION int32_t vex_snprintf(char* out, uint32_t max_len, const char* format, ...) {
     va_list args;
     va_start(args, format);
     const int32_t result = vex_vsnprintf(out, max_len, format, args);
@@ -217,20 +217,20 @@ V5_SDK_FUNCTION int32_t vex_snprintf(char *out, uint32_t max_len, const char *fo
 }
 
 V5_SDK_FUNCTION uint32_t vexSystemVersion(void) {
-    return *(const volatile uint32_t *)(V5_SDK_TABLE + 0x1000);
+    return *(const volatile uint32_t*)(V5_SDK_TABLE + 0x1000);
 }
 
 V5_SDK_FUNCTION uint32_t vexStdlibVersion(void) {
-    return *(const volatile uint32_t *)(V5_SDK_TABLE + 0x1004);
+    return *(const volatile uint32_t*)(V5_SDK_TABLE + 0x1004);
 }
 
 /// special use only ! Talk to James.
-V5_SDK_FUNCTION int32_t vexScratchMemoryPtr(void **ptr) {
+V5_SDK_FUNCTION int32_t vexScratchMemoryPtr(void** ptr) {
     if (!ptr) {
         return 0;
     }
-    const int32_t size = *(const volatile int32_t *)(V5_SDK_TABLE + 0x01c);
-    *ptr = size > 0 ? *(void *const volatile *)(V5_SDK_TABLE + 0x018) : NULL;
+    const int32_t size = *(const volatile int32_t*)(V5_SDK_TABLE + 0x01c);
+    *ptr = size > 0 ? *(void* const volatile*)(V5_SDK_TABLE + 0x018) : NULL;
     return size;
 }
 

@@ -21,16 +21,16 @@ typedef struct V5_DevicePneumaticCtrl {
     uint8_t comp_pwm;
 } V5_DevicePneumaticCtrl;
 
-V5_SDK_FUNCTION uint32_t vexDevicePneumaticActuationStatusGet(V5_DeviceT device, uint16_t *ac1, uint16_t *ac2, uint16_t *ac3, uint16_t *ac4) {
-    return V5_SDK_CALL(0xc28, uint32_t, (V5_DeviceT, uint16_t *, uint16_t *, uint16_t *, uint16_t *))(device, ac1, ac2, ac3, ac4);
+V5_SDK_FUNCTION uint32_t vexDevicePneumaticActuationStatusGet(V5_DeviceT device, uint16_t* ac1, uint16_t* ac2, uint16_t* ac3, uint16_t* ac4) {
+    return V5_SDK_CALL(0xc28, uint32_t, (V5_DeviceT, uint16_t*, uint16_t*, uint16_t*, uint16_t*))(device, ac1, ac2, ac3, ac4);
 }
 
 V5_SDK_FUNCTION void vexDevicePneumaticCompressorSet(V5_DeviceT device, bool bState) {
     V5_SDK_CALL(0xc08, void, (V5_DeviceT, bool))(device, bState);
 }
 
-V5_SDK_FUNCTION void vexDevicePneumaticCtrlSet(V5_DeviceT device, V5_DevicePneumaticCtrl *pCtrl) {
-    V5_SDK_CALL(0xc10, void, (V5_DeviceT, V5_DevicePneumaticCtrl *))(device, pCtrl);
+V5_SDK_FUNCTION void vexDevicePneumaticCtrlSet(V5_DeviceT device, V5_DevicePneumaticCtrl* pCtrl) {
+    V5_SDK_CALL(0xc10, void, (V5_DeviceT, V5_DevicePneumaticCtrl*))(device, pCtrl);
 }
 
 V5_SDK_FUNCTION void vexDevicePneumaticCylinderPwmSet(V5_DeviceT device, uint32_t id, bool bState, uint8_t pwm) {

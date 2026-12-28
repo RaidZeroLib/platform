@@ -34,8 +34,8 @@ V5_SDK_FUNCTION int32_t vexSerialWriteChar(uint32_t channel, uint8_t c) {
 /// # Return
 ///
 /// The number of bytes written, or -1 if an internal error occurred.
-V5_SDK_FUNCTION int32_t vexSerialWriteBuffer(uint32_t channel, const uint8_t *data, uint32_t data_len) {
-    return V5_SDK_CALL(0x89c, int32_t, (uint32_t, const uint8_t *, uint32_t))(channel, data, data_len);
+V5_SDK_FUNCTION int32_t vexSerialWriteBuffer(uint32_t channel, const uint8_t* data, uint32_t data_len) {
+    return V5_SDK_CALL(0x89c, int32_t, (uint32_t, const uint8_t*, uint32_t))(channel, data, data_len);
 }
 
 /// Reads a single byte from the input buffer.

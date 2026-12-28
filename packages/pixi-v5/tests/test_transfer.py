@@ -3,7 +3,6 @@ from contextlib import nullcontext
 from unittest.mock import AsyncMock
 
 import pytest
-
 from fake_v5 import FakeV5
 from pixi_v5 import v5
 from pixi_v5.protocol import AfterUpload, Command, Nack, Product, SystemFlags, V5Error

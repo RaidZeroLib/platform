@@ -1,5 +1,4 @@
 import pytest
-
 from pixi_v5.program import Program, UploadSettings
 from pixi_v5.protocol import AfterUpload, Icon
 
@@ -27,28 +26,40 @@ after = "run"
     assert manifest.read_bytes() == before
 
 
-@pytest.mark.parametrize("field,value", [
-    ("slot", True), ("slot", 9), ("description", "two\nlines"),
-    ("mode", "bad"), ("after", "bad"), ("name", 1), ("description", False), ("icon", 42),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("slot", True),
+        ("slot", 9),
+        ("description", "two\nlines"),
+        ("mode", "bad"),
+        ("after", "bad"),
+        ("name", 1),
+        ("description", False),
+        ("icon", 42),
+    ],
+)
 def test_invalid_upload_settings(field, value):
     with pytest.raises(ValueError, match=field):
         UploadSettings.from_toml(**{"name": "MyBot", field: value})
 
 
-@pytest.mark.parametrize("table, diagnostic", [
-    ('[tool.v5.program.bad]\nenvironment = "../host"', "invalid environment"),
-    ('[tool.v5.program.bad]\nenvironment = "pros"\ntarget = "../other"', "invalid target"),
-    ('[tool.v5.program.bad]\nport = "usb"', "port"),
-    ('[tool.v5.program.bad]\nroot = "/tmp"', "root"),
-    ('[tool.v5.program.bad]', "missing environment"),
-    ('[tool.v5.program.bad]\nenvironment = "pros"\nslot = 0', "program.bad.*slot"),
-    ('[tool.v5.program]\nbad = 1', "must be a TOML table"),
-    ('[tool.v5]\nprogram = []', "expected a"),
-    ('[tool.v5.program.bad]\nenvironment = "pros"\nicon = "missing"', "program.bad.*unknown icon"),
-    ('[tool.v5.program.bad]\nenvironment = "pros"\nafter = 1', "program.bad.*unknown after"),
-    ('', "unknown program"),
-])
+@pytest.mark.parametrize(
+    "table, diagnostic",
+    [
+        ('[tool.v5.program.bad]\nenvironment = "../host"', "invalid environment"),
+        ('[tool.v5.program.bad]\nenvironment = "pros"\ntarget = "../other"', "invalid target"),
+        ('[tool.v5.program.bad]\nport = "usb"', "port"),
+        ('[tool.v5.program.bad]\nroot = "/tmp"', "root"),
+        ("[tool.v5.program.bad]", "missing environment"),
+        ('[tool.v5.program.bad]\nenvironment = "pros"\nslot = 0', "program.bad.*slot"),
+        ("[tool.v5.program]\nbad = 1", "must be a TOML table"),
+        ("[tool.v5]\nprogram = []", "expected a"),
+        ('[tool.v5.program.bad]\nenvironment = "pros"\nicon = "missing"', "program.bad.*unknown icon"),
+        ('[tool.v5.program.bad]\nenvironment = "pros"\nafter = 1', "program.bad.*unknown after"),
+        ("", "unknown program"),
+    ],
+)
 def test_invalid_manifest(manifest, table, diagnostic):
     manifest.write_text('[environments]\npros = ["v5"]\n' + table)
     with pytest.raises(ValueError, match=diagnostic):

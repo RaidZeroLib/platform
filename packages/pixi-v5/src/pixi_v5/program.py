@@ -113,11 +113,11 @@ class Program:
 
         if "environment" not in settings:
             raise ValueError(f"{section}: missing environment")
-        
+
         environment = settings.pop("environment")
         target = settings.pop("target", key)
         settings.setdefault("name", key)
-        
+
         try:
             return cls(root, environment, target, UploadSettings.from_toml(**settings))
         except ValueError as error:

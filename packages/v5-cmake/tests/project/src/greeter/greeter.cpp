@@ -2,11 +2,11 @@
 #error "Unselected project headers reached the library"
 #endif
 #include "greeter/greeter.hpp"
-#include "punctuation/punctuation.hpp"
 
 #include <v5/assets.hpp>
 
 #include "detail.hpp"
+#include "punctuation/punctuation.hpp"
 
 // The library compiles with its own standard, C++20, where v5::asset works too
 static_assert(__cplusplus == GREETER_STANDARD);

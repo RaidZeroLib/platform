@@ -82,24 +82,24 @@ typedef struct __attribute__((packed)) V5_DeviceAiVisionCode {
     int16_t c7;
 } V5_DeviceAiVisionCode;
 
-V5_SDK_FUNCTION int32_t vexDeviceAiVisionClassNameGet(V5_DeviceT device, int32_t id, uint8_t *pName) {
-    return V5_SDK_CALL(0xcd4, int32_t, (V5_DeviceT, int32_t, uint8_t *))(device, id, pName);
+V5_SDK_FUNCTION int32_t vexDeviceAiVisionClassNameGet(V5_DeviceT device, int32_t id, uint8_t* pName) {
+    return V5_SDK_CALL(0xcd4, int32_t, (V5_DeviceT, int32_t, uint8_t*))(device, id, pName);
 }
 
-V5_SDK_FUNCTION bool vexDeviceAiVisionCodeGet(V5_DeviceT device, uint32_t id, V5_DeviceAiVisionCode *pCode) {
-    return V5_SDK_CALL(0xcc4, bool, (V5_DeviceT, uint32_t, V5_DeviceAiVisionCode *))(device, id, pCode);
+V5_SDK_FUNCTION bool vexDeviceAiVisionCodeGet(V5_DeviceT device, uint32_t id, V5_DeviceAiVisionCode* pCode) {
+    return V5_SDK_CALL(0xcc4, bool, (V5_DeviceT, uint32_t, V5_DeviceAiVisionCode*))(device, id, pCode);
 }
 
-V5_SDK_FUNCTION void vexDeviceAiVisionCodeSet(V5_DeviceT device, V5_DeviceAiVisionCode *pCode) {
-    V5_SDK_CALL(0xcc0, void, (V5_DeviceT, V5_DeviceAiVisionCode *))(device, pCode);
+V5_SDK_FUNCTION void vexDeviceAiVisionCodeSet(V5_DeviceT device, V5_DeviceAiVisionCode* pCode) {
+    V5_SDK_CALL(0xcc0, void, (V5_DeviceT, V5_DeviceAiVisionCode*))(device, pCode);
 }
 
-V5_SDK_FUNCTION bool vexDeviceAiVisionColorGet(V5_DeviceT device, uint32_t id, V5_DeviceAiVisionColor *pColor) {
-    return V5_SDK_CALL(0xcbc, bool, (V5_DeviceT, uint32_t, V5_DeviceAiVisionColor *))(device, id, pColor);
+V5_SDK_FUNCTION bool vexDeviceAiVisionColorGet(V5_DeviceT device, uint32_t id, V5_DeviceAiVisionColor* pColor) {
+    return V5_SDK_CALL(0xcbc, bool, (V5_DeviceT, uint32_t, V5_DeviceAiVisionColor*))(device, id, pColor);
 }
 
-V5_SDK_FUNCTION void vexDeviceAiVisionColorSet(V5_DeviceT device, V5_DeviceAiVisionColor *pColor) {
-    V5_SDK_CALL(0xcb8, void, (V5_DeviceT, V5_DeviceAiVisionColor *))(device, pColor);
+V5_SDK_FUNCTION void vexDeviceAiVisionColorSet(V5_DeviceT device, V5_DeviceAiVisionColor* pColor) {
+    V5_SDK_CALL(0xcb8, void, (V5_DeviceT, V5_DeviceAiVisionColor*))(device, pColor);
 }
 
 V5_SDK_FUNCTION uint32_t vexDeviceAiVisionModeGet(V5_DeviceT device) {
@@ -114,8 +114,8 @@ V5_SDK_FUNCTION int32_t vexDeviceAiVisionObjectCountGet(V5_DeviceT device) {
     return V5_SDK_CALL(0xcb0, int32_t, (V5_DeviceT))(device);
 }
 
-V5_SDK_FUNCTION int32_t vexDeviceAiVisionObjectGet(V5_DeviceT device, uint32_t indexObj, V5_DeviceAiVisionObject *pObject) {
-    return V5_SDK_CALL(0xcb4, int32_t, (V5_DeviceT, uint32_t, V5_DeviceAiVisionObject *))(device, indexObj, pObject);
+V5_SDK_FUNCTION int32_t vexDeviceAiVisionObjectGet(V5_DeviceT device, uint32_t indexObj, V5_DeviceAiVisionObject* pObject) {
+    return V5_SDK_CALL(0xcb4, int32_t, (V5_DeviceT, uint32_t, V5_DeviceAiVisionObject*))(device, indexObj, pObject);
 }
 
 V5_SDK_FUNCTION void vexDeviceAiVisionSensorSet(V5_DeviceT device, double brightness, double contrast) {

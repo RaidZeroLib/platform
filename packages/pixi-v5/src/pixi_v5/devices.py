@@ -12,19 +12,22 @@ def add_parser(commands: argparse._SubParsersAction) -> None:
 
 
 async def run(args: argparse.Namespace) -> int:
-    devices = [
-        {"type": "controller" if device.wireless else "brain", "system": device.system, "user": device.user}
-        for device in ports.find_devices()
-    ]
-
+    devices = ports.find_devices()
     if args.json:
-        print(json.dumps(devices))
+        print(
+            json.dumps(
+                [
+                    {"type": "controller" if device.wireless else "brain", "system": device.system, "user": device.user}
+                    for device in devices
+                ]
+            )
+        )
     elif not devices:
         console.print("No V5 devices connected over USB.")
     else:
         table = listing("Device", "System port", "User port")
         for device in devices:
-            table.add_row(device["type"].title(), device["system"], device["user"] or "—")
+            table.add_row("Controller" if device.wireless else "Brain", device.system, device.user or "—")
         console.print(table)
-    
+
     return 0

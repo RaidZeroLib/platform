@@ -1,10 +1,10 @@
 #if __has_include(<pros/api.h>)
 #error "Unselected PROS headers reached the program"
 #endif
+#include <v5/assets.hpp>
+
 #include "Sign/stamp/stamp.hpp"
 #include "greeter/greeter.hpp"
-
-#include <v5/assets.hpp>
 
 // The program picks up the higher standard of its transitive dependency
 static_assert(__cplusplus == 202302L);

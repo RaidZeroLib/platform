@@ -10,15 +10,15 @@ extern "C" {
 /// Creates an RTOS task
 ///
 /// Derived from <https://github.com/jpearman/vexcode-lvgllib6_X/blob/8ead3dab49665d4c98225d612672be28c7c2a425/src/v5lvgl.c#L17>
-V5_SDK_FUNCTION void vexTaskAdd(int (*callback)(void), int interval, const char *label) {
-    V5_SDK_CALL(0x028, void, (int (*)(void), int, const char *))(callback, interval, label);
+V5_SDK_FUNCTION void vexTaskAdd(int (*callback)(void), int interval, const char* label) {
+    V5_SDK_CALL(0x028, void, (int (*)(void), int, const char*))(callback, interval, label);
 }
 
 /// Gets a tasks's callback function and internal ID.
 ///
 /// Derived from <https://github.com/jpearman/V5_CompetitionTest/blob/efb7214b983d30d5583e39b343161c26d7187766/include/comp_debug.h#L41>
-V5_SDK_FUNCTION void *vexTaskGetCallbackAndId(uint32_t index, int *callback_id) {
-    return V5_SDK_CALL(0xf80, void *, (uint32_t, int *))(index, callback_id);
+V5_SDK_FUNCTION void* vexTaskGetCallbackAndId(uint32_t index, int* callback_id) {
+    return V5_SDK_CALL(0xf80, void*, (uint32_t, int*))(index, callback_id);
 }
 
 /// Sets the current task to sleep for the specified amount of time (in milliseconds).

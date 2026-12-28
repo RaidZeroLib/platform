@@ -2,14 +2,14 @@
 
 import json
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
 
 def render(owner: str, assets: list[str]) -> str:
     parts = ["#include <v5/assets.hpp>\n"]
     owner_argument = f"{json.dumps(owner)}, " if owner else ""
-    paths = {}
+    paths: dict[str, str] = {}
     for index, (name, path) in enumerate(zip(assets[::2], assets[1::2], strict=True)):
         if name in paths:
             first, second = (os.path.relpath(source) for source in (paths[name], path))
