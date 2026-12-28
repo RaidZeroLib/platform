@@ -4,15 +4,12 @@
 
 #include "counter/counter.hpp"
 
-#include <cstdint>
-#include <string_view>
 #include <test/mocks/motor.hpp>
-#include <v5/assets.hpp>
 
-// The library's asset, built with the host's compiler, and aligned for reading as wider types
-int main() {
-    auto asset = v5::asset<"counter", "count.txt">();
-    std::string_view text{reinterpret_cast<const char*>(asset.data()), asset.size()};
-    bool aligned = reinterpret_cast<std::uintptr_t>(asset.data()) % 16 == 0;
-    return count() == MOCK_VALUE && text == "42" && aligned ? 0 : 1;
-}
+constexpr char other[] = {
+#embed "counter/count.txt"
+};
+static_assert(other[0] != count_asset[0]);
+static_assert(sizeof(count_asset) == 2 && count_asset[0] == '4' && count_asset[1] == '2');
+
+int main() { return count() == MOCK_VALUE ? 0 : 1; }

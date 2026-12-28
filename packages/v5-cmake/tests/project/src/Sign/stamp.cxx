@@ -1,8 +1,12 @@
 #include "Sign/stamp/stamp.hpp"
 
-#include <v5/assets.hpp>
+#if __has_embed("static/greeting.txt")
+#error "Unselected assets must stay outside the search path"
+#endif
 
 std::string_view stamp() {
-    auto asset = v5::asset<"sign", "stamp.txt">();
-    return {reinterpret_cast<const char*>(asset.data()), asset.size()};
+    static constexpr char data[] = {
+#embed "static/stamp.txt"
+    };
+    return {data, sizeof(data)};
 }

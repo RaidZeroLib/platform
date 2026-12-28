@@ -1,14 +1,16 @@
 # v5_library creates a local, distributable, or installed source library.
 
 # v5_library(name [LOCAL] [SOURCES ...] [HEADERS ...] [CXX_STANDARD n]
-#            [PLATFORM target] [LIBRARIES ...] [ASSETS ...])
+#            [PLATFORM target] [LIBRARIES ...] [ASSETS ...]
+#            [COMPILE_OPTIONS ...] [COMPILE_DEFINITIONS ...] [LINK_OPTIONS ...])
 #
 # Without SOURCES the target is header-only. A distributable library declares HEADERS
 # and CXX_STANDARD in a file of its own, which installed consumers run again.
 # LOCAL keeps the target in this build. HEADERS are optional and CXX_STANDARD defaults to 26.
 function(v5_library name)
     set(caller "v5_library(${name})")
-    cmake_parse_arguments(PARSE_ARGV 1 arg "LOCAL" "PLATFORM;CXX_STANDARD" "SOURCES;HEADERS;ASSETS;LIBRARIES")
+    cmake_parse_arguments(PARSE_ARGV 1 arg "LOCAL" "PLATFORM;CXX_STANDARD"
+        "SOURCES;HEADERS;ASSETS;LIBRARIES;COMPILE_OPTIONS;COMPILE_DEFINITIONS;LINK_OPTIONS")
     _v5_arguments("${caller}" "${arg_UNPARSED_ARGUMENTS}" "${arg_KEYWORDS_MISSING_VALUES}")
     # An installed library runs the same declaration as its producer.
     set(publish FALSE)
@@ -25,10 +27,6 @@ function(v5_library name)
             message(FATAL_ERROR "${caller} needs CXX_STANDARD, the oldest C++ standard its code needs, such as 20.")
         endif()
         set(arg_CXX_STANDARD 26)
-    endif()
-    if(arg_ASSETS AND NOT arg_SOURCES)
-        message(FATAL_ERROR "${caller} has ASSETS but no SOURCES: a header-only library has nothing to link them "
-            "into.")
     endif()
     # The target, with its standard, platform, libraries and assets
     set(sources "")
@@ -47,6 +45,9 @@ function(v5_library name)
         _v5_target(${name})
     endif()
     _v5_set_standard(${name} ${scope} ${arg_CXX_STANDARD})
+    target_compile_options(${name} ${scope} ${arg_COMPILE_OPTIONS})
+    target_compile_definitions(${name} ${scope} ${arg_COMPILE_DEFINITIONS})
+    target_link_options(${name} INTERFACE ${arg_LINK_OPTIONS})
     set(platform "")
     if(arg_PLATFORM)
         _v5_require_platform("${caller}" ${arg_PLATFORM} platform)
@@ -58,9 +59,6 @@ function(v5_library name)
         set_target_properties(${name} PROPERTIES V5_LIBRARY_FILE "${CMAKE_CURRENT_LIST_FILE}")
     endif()
     _v5_defer(_v5_library_platform_check ${name})
-    if(arg_ASSETS)
-        _v5_assets("${caller}" ${name} "${publish}" ${arg_ASSETS})
-    endif()
 
     set(root "${CMAKE_CURRENT_SOURCE_DIR}")
     if(DEFINED V5_LIBRARY_INCLUDE AND NOT arg_LOCAL)
@@ -71,9 +69,10 @@ function(v5_library name)
         endif()
     endif()
     _v5_headers("${caller}" ${name} ${scope} "${root}" headers ${arg_HEADERS})
+    _v5_assets("${caller}" ${name} ${scope} assets ${arg_ASSETS})
     list(TRANSFORM headers PREPEND "${root}/" OUTPUT_VARIABLE paths)
     set_property(TARGET ${name} PROPERTY V5_LIBRARY_HEADERS "${paths}")
     if(publish)
-        _v5_publish_library(${name} "${sources}" "${headers}")
+        _v5_publish_library(${name} "${sources}" "${headers}" "${assets}")
     endif()
 endfunction()
