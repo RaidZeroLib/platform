@@ -1,4 +1,3 @@
-import json
 import os
 import shutil
 from pathlib import Path
@@ -35,9 +34,6 @@ def test_host_driver_lto_and_independent_library_check(tmp_path, command):
     command("v5-cmake", "configure", cwd=source, env=env)
     assert "BUILD_TESTING:BOOL=ON" in cache.read_text()
     assert "NAME:STRING=second; x=y" in cache.read_text()
-    commands = json.loads((build / "compile_commands.json").read_text())
-    assets = next(entry["command"] for entry in commands if entry["file"].endswith("counter-assets.cpp"))
-    assert "-fno-lto" in assets
     command("v5-cmake", "test", "-R", "^missing-test$", cwd=source, env=env, fails_with="No tests were found")
 
     installed = tmp_path / "host install"

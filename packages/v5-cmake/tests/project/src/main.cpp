@@ -1,7 +1,6 @@
 #if __has_include(<pros/api.h>)
 #error "Unselected PROS headers reached the program"
 #endif
-#include <v5/assets.hpp>
 
 #include "Sign/stamp/stamp.hpp"
 #include "greeter/greeter.hpp"
@@ -9,8 +8,12 @@
 // The program picks up the higher standard of its transitive dependency
 static_assert(__cplusplus == 202302L);
 
-// Uses each library and the asset, so linking fails if one is missing
-int main() {
-    auto greeting_asset = v5::asset<"greeting.txt">();
-    return greeting()[0] + stamp()[0] + static_cast<int>(greeting_asset[0]) + static_cast<int>(greeting_asset.size());
-}
+#if __has_embed("static/stamp.txt") == __STDC_EMBED_NOT_FOUND__
+#error "The linked library should expose its selected asset"
+#endif
+
+constexpr char greeting_asset[] = {
+#embed "static/greeting.txt"
+};
+
+int main() { return greeting()[0] + stamp()[0] + greeting_asset[0]; }

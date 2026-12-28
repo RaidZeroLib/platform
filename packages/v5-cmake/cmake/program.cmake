@@ -22,6 +22,7 @@ function(v5_program name)
     # The platform links first, then the libraries
     set(libraries ${arg_PLATFORM} ${arg_LIBRARIES})
     _v5_executable("${caller}" ${name} "${arg_CXX_STANDARD}" "${arg_SOURCES}" "${arg_HEADERS}" "${libraries}")
+    _v5_assets("${caller}" ${name} PRIVATE assets ${arg_ASSETS})
 
     # Apply platform headers before any project headers appended by v5_precompile_headers.
     get_property(headers TARGET ${arg_PLATFORM} PROPERTY V5_PRECOMPILED_HEADERS)
@@ -32,9 +33,6 @@ function(v5_program name)
     set_target_properties(${name} PROPERTIES
         OUTPUT_NAME "${name}" PREFIX "" SUFFIX .elf
         RUNTIME_OUTPUT_DIRECTORY "${programs}/$<0:>")
-    if(arg_ASSETS)
-        _v5_assets("${caller}" ${name} FALSE ${arg_ASSETS})
-    endif()
     add_custom_command(TARGET ${name} POST_BUILD
         COMMAND "${CMAKE_OBJCOPY}" -O binary -R .hot_init "$<TARGET_FILE:${name}>" "${binary}"
         BYPRODUCTS "${binary}"

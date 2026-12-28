@@ -44,7 +44,7 @@ def test_cross_project_and_installed_consumer(tmp_path, command, configure):
     component = tmp_path / "component"
     command("cmake", "--install", author, "--prefix", component, "--component", "greeter")
     assert (component / "share/cmake/greeter/greeterConfig.cmake").is_file()
-    assert (component / "share/greeter/static/greeter/signature.txt").is_file()
+    assert (component / "share/greeter/assets/greeter/signature.txt").is_file()
     assert not (component / "share/punctuation").exists()
     assert not (component / "include/punctuation").exists()
 
@@ -69,6 +69,7 @@ def test_cross_project_and_installed_consumer(tmp_path, command, configure):
     configure(FIXTURES / "consumer", consumer, search, cross=True)
     command("cmake", "--build", consumer)
     assert_artifacts(consumer, "consumer")
+    assert (consumer / "greeter.map").stat().st_size > 0
     configure(
         FIXTURES / "consumer",
         consumer,
@@ -147,10 +148,8 @@ def test_installed_consumer_reports_missing_requirements(tmp_path, command, conf
         ("missing-source", "has SOURCES src/typo, which doesn't exist"),
         ("library-link-options", "v5_link_options(mistake) is for programs and tests"),
         ("missing-bare-library", "links missing_library, which isn't a target"),
-        ("header-only-asset", "has ASSETS but no SOURCES"),
         ("added-source", "extra.cpp, which doesn't ship with it"),
         ("asset-outside", "has ASSETS ../platform, which is outside the project"),
-        ("asset-same-name", "assets static/data.txt and static/mistake/data.txt, both named data.txt"),
         ("headers-escape", "has HEADERS include/../../platform, which is outside the project"),
         ("package-file-collision", "to share/mistake/CMakeLists.txt, already claimed by mistake"),
         ("project-target", "links helper, which a team's project won't have"),

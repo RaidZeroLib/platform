@@ -25,7 +25,7 @@ if(V5_TOOLCHAIN)
     #   HEADERS       Optional files or directories to expose instead of all of include/.
     #   PLATFORM      The platform target selected by the Pixi environment.
     #   LIBRARIES     Optional targets to link.
-    #   ASSETS        Optional files or directories to embed. Read with v5::asset<"file">().
+    #   ASSETS        Optional project relative paths for #embed, such as "assets/file".
     #   CXX_STANDARD  Optional minimum C++ standard (default 26).
     v5_program({{name}} SOURCES src PLATFORM v5::platform)
 
