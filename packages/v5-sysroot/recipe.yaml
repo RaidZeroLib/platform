@@ -1,13 +1,18 @@
+context:
+  gcc_version: "16.2.1"
+  arm_release: "16.2.rel1"
+  release: https://gitlab.arm.com/api/v4/projects/tooling%2Fgnu-toolchains-for-arm/packages/generic/gnu-toolchain/${{ arm_release }}
+
 package:
   name: v5-sysroot
   version: ${{ gcc_version }}
 
 source:
-  url: https://developer.arm.com/-/media/Files/downloads/gnu/${{ arm_release }}/binrel/arm-gnu-toolchain-${{ arm_release }}-x86_64-arm-none-eabi.tar.xz
-  sha256: ${{ arm_sha256 }}
+  url: ${{ release }}/arm-gnu-toolchain-${{ arm_release }}-x86_64-arm-none-eabi.tar.xz
+  sha256: 1d5335acd8f4174f7bade99840a136b6996e5c6156147d41356939dc4d13c2d2
 
 build:
-  number: 1
+  number: 0
   noarch: generic
   script: cp -a arm-none-eabi lib "$PREFIX/"
   files:
@@ -39,6 +44,6 @@ about:
     The target libraries and headers of the Arm GNU Toolchain ${{ arm_release }}, trimmed to the
     thumb/v7-a+simd/hard multilib that V5 programs link against.
 
-    Source: https://developer.arm.com/-/media/Files/downloads/gnu/${{ arm_release }}/srcrel/arm-gnu-toolchain-src-snapshot-${{ arm_release }}.tar.xz
+    Source: ${{ release }}/arm-gnu-toolchain-src-snapshot-${{ arm_release }}.tar.xz
   license: GPL-3.0-or-later WITH GCC-exception-3.1 AND LicenseRef-newlib
   license_file: license.txt

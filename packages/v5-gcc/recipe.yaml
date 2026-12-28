@@ -1,9 +1,14 @@
+context:
+  gcc_version: "16.2.1"
+  arm_release: "16.2.rel1"
+  release: https://gitlab.arm.com/api/v4/projects/tooling%2Fgnu-toolchains-for-arm/packages/generic/gnu-toolchain/${{ arm_release }}/arm-gnu-toolchain-${{ arm_release }}
+
 recipe:
   name: v5-gcc
   version: ${{ gcc_version }}
 
 build:
-  number: 6
+  number: 0
 
 outputs:
   - package:
@@ -21,10 +26,24 @@ outputs:
       name: v5-gcc
       version: ${{ gcc_version }}
     source:
-      url: https://developer.arm.com/-/media/Files/downloads/gnu/${{ arm_release }}/binrel/arm-gnu-toolchain-${{ arm_release }}-${{ arm_archive }}
-      sha256: ${{ arm_sha256 }}
+      - if: linux64
+        then:
+          url: ${{ release }}-x86_64-arm-none-eabi.tar.xz
+          sha256: 1d5335acd8f4174f7bade99840a136b6996e5c6156147d41356939dc4d13c2d2
+      - if: linux and aarch64
+        then:
+          url: ${{ release }}-aarch64-arm-none-eabi.tar.xz
+          sha256: c31a799867bd47b532e24d3d330ca12f61799343e1140a0ab522f03847cc30e2
+      - if: osx and arm64
+        then:
+          url: ${{ release }}-darwin-arm64-arm-none-eabi.tar.xz
+          sha256: 1660cffd8c92f8d57b3f04149c80604a3b5825c7cefa998f2f346a4d599ed29a
+      - if: win64
+        then:
+          url: ${{ release }}-mingw-w64-x86_64-arm-none-eabi.zip
+          sha256: 0e6e7ee43b38a3a108c4afd37b0418d28688e5b85a79b6b0bde60154717087a1
     build:
-      skip: arm_archive is undefined
+      skip: target_platform not in ["linux-64", "linux-aarch64", "osx-arm64", "win-64"]
       script:
         interpreter: python
         content: |
@@ -90,7 +109,7 @@ outputs:
         The compiler, binutils and gdb of the Arm GNU Toolchain ${{ arm_release }}. The target
         libraries come from v5-sysroot of the same version.
 
-        Source: https://developer.arm.com/-/media/Files/downloads/gnu/${{ arm_release }}/srcrel/arm-gnu-toolchain-src-snapshot-${{ arm_release }}.tar.xz
+        Source: https://gitlab.arm.com/api/v4/projects/tooling%2Fgnu-toolchains-for-arm/packages/generic/gnu-toolchain/${{ arm_release }}/arm-gnu-toolchain-src-snapshot-${{ arm_release }}.tar.xz
       license: GPL-3.0-or-later WITH GCC-exception-3.1 AND GPL-3.0-or-later AND LGPL-3.0-or-later
-      # Copied from the Linux archives since it is left out from other builds.
+      # The Windows archive omits license.txt.
       license_file: arm-license.txt
