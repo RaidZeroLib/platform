@@ -1,7 +1,3 @@
-context:
-  # CI can select a compatible V5 compiler for each verification job.
-  toolchain: ${{ env.get("V5_TOOLCHAIN", default="v5-gcc") }}
-
 package:
   name: {{package}}
   version: 0.1.0
@@ -25,7 +21,7 @@ requirements:
 tests:
   - requirements:
       run:
-        - ${{ toolchain }}
+        - {{toolchain}}
     script:
       - v5-cmake check-library {{name}}
   - requirements:

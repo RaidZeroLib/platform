@@ -1,23 +1,36 @@
 package:
   name: v5-templates
-  version: 0.1.8
+  version: "0.1.9"
 
 source:
-  path: .
+  - path: .
+  - path: ../../LICENSE
+    target_directory: platform
 
 build:
   number: 0
-  noarch: generic
-  script: v5-cmake install-share v5-templates templates
+  noarch: python
+  script: python -m pip install . --no-deps --no-build-isolation
 
 requirements:
-  build:
-    - v5-cmake
+  host:
+    - python >=3.11
+    - pip
+    - hatchling
+  run:
+    - python >=3.11
+
+tests:
+  - files:
+      source:
+        - tests/
+    requirements:
+      run:
+        - pytest
+    script: pytest tests
 
 about:
-  homepage: https://github.com/RaidZeroLib/platform
-  summary: Templates for VEX V5 projects and libraries
-  description: |
-    The CLI renders the shared robot project base and adds starter files from the selected platform.
-    The library-host template generates a portable library with host tests.
+  homepage: https://github.com/RaidZeroLib/platform/tree/main/packages/v5-templates
+  summary: Project and library templates and their renderer for VEX V5
   license: MIT
+  license_file: platform/LICENSE

@@ -18,7 +18,7 @@ def run(*args, cwd):
     [
         pytest.param("project", "Robot", "Robot", (), id="robot"),
         pytest.param("library", "Timer", "Timer-example", ("--platform", "pros"), id="pros-library"),
-        pytest.param("library", "Units", None, (), id="portable-library"),
+        pytest.param("library", "Base-Units", None, (), id="portable-library"),
     ],
 )
 def test_generated_project(tmp_path, kind, name, program, options):

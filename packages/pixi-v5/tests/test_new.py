@@ -21,8 +21,9 @@ def shared_templates(tmp_path, monkeypatch):
         if kind != "library-host":
             (folder / "selection.txt").write_text("{{platform}} {{toolchain}}")
         (folder / "CMakeLists.txt").touch()
-    (templates / "library/recipe").mkdir()
-    (templates / "library/recipe/recipe.yaml").write_text("{{platform}}")
+    for kind in ("library", "library-host"):
+        (templates / kind / "recipe").mkdir()
+        (templates / kind / "recipe/recipe.yaml").write_text("{{toolchain}}")
 
 
 @pytest.fixture
@@ -30,7 +31,7 @@ def templates(shared_templates, pixi):
     platforms = pixi.project_prefix / "share/v5-templates"
     starter = platforms / "pros/library/src"
     starter.mkdir(parents=True)
-    (starter / "{{name}}.cpp").write_text("// {{package}}")
+    (starter / "{{name}}.cpp").write_text("namespace {{identifier}} {}  // {{package}}")
     for package in ("pros", "myrt"):
         folder = platforms / package / "project"
         folder.mkdir(parents=True)
@@ -54,12 +55,12 @@ def test_project_accepts_an_independent_platform(tmp_path, templates, pixi):
     assert pixi.commands[-1] == ["run", "-e", "myrt", "v5-cmake", "configure"]
 
 
-def test_library_toolchain_only_changes_development_environment(tmp_path, templates, pixi, capsys):
+def test_library_toolchain_applies_to_example_and_recipe(tmp_path, templates, pixi, capsys):
     root = tmp_path / "Timer"
     assert main(["new", "library", str(root), "--platform", "pros", "--toolchain", "v5-custom"]) == 0
     assert (root / "selection.txt").read_text() == "pros v5-custom"
-    assert (root / "recipe/recipe.yaml").read_text() == "pros"
-    assert (root / "src/Timer.cpp").read_text() == "// timer"
+    assert (root / "recipe/recipe.yaml").read_text() == "v5-custom"
+    assert (root / "src/Timer.cpp").read_text() == "namespace Timer {}  // timer"
     assert "pixi v5 build Timer-example" in capsys.readouterr().out
     assert pixi.commands[-1] == ["run", "-e", "pros", "v5-cmake", "configure"]
 
@@ -69,6 +70,7 @@ def test_creates_library_without_platform(tmp_path, templates, pixi, capsys):
     assert main(["new", "library", str(library), "--host-toolchain", "custom-host"]) == 0
 
     manifest = tomllib.loads((library / "pixi.toml").read_text())
+    assert (library / "recipe/recipe.yaml").read_text() == "v5-gcc"
     assert manifest["workspace"]["name"] == "Units"
     assert manifest["environments"]["host"]["dependencies"] == {"custom-host": "*"}
     assert capsys.readouterr().out.endswith("pixi run test there.\n")

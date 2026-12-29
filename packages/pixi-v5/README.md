@@ -199,4 +199,4 @@ The CLI renders the shared templates from its own installation, then the platfor
 A matching path replaces the shared file in full, including `pixi.toml`.
 If you replace the manifest, keep the selected environment so the CLI can configure it.
 
-Paths and text files support `{{name}}` (project name), `{{package}}` (lowercase project name), `{{platform}}` (platform package and environment name), `{{toolchain}}` (robot compiler), and `{{host_toolchain}}` (host compiler).
+Paths and text files support `{{name}}` (project name), `{{identifier}}` (project name with hyphens replaced by underscores), `{{package}}` (lowercase project name), `{{platform}}` (platform package and environment name), `{{toolchain}}` (robot compiler), and `{{host_toolchain}}` (host compiler).
