@@ -81,7 +81,7 @@ def test_channels_take_priority_before_platform_install(tmp_path, templates, pix
 
     prepend, resolve, configure = pixi.commands
     assert prepend == ["workspace", "channel", "prepend", "--no-install", "--", first, second]
-    assert resolve[:3] == ["run", "-e", "pros"]
+    assert resolve == ["shell-hook", "-e", "pros", "--json"]
     assert configure == ["run", "-e", "pros", "v5-cmake", "configure"]
 
 

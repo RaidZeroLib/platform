@@ -26,11 +26,11 @@ def run(args: argparse.Namespace) -> int:
         project = cmake.Build(Path.cwd(), Path(build))
         project.configure(args.definitions)
         for name in args.names:
-            project.run_tool("cmake", "--install", build, "--prefix", str(prefix), "--component", name)
+            project.run_tool("cmake", "--install", build, "--prefix", prefix.as_posix(), "--component", name)
 
             # CMake succeeds for unknown components, and a previous install may still be on disk.
             config = prefix / "share" / "cmake" / name / f"{name}Config.cmake"
             manifest = project.build_dir / f"install_manifest_{name}.txt"
-            if not manifest.is_file() or config.as_posix() not in manifest.read_text().splitlines():
+            if not manifest.is_file() or config not in map(Path, manifest.read_text(encoding="utf-8").splitlines()):
                 raise ValueError(f"component {name!r} did not install {config}")
     return 0

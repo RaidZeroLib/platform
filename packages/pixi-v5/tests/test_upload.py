@@ -11,7 +11,7 @@ from pixi_v5.protocol import PROGRAM_ADDRESS, AfterUpload, Command, Product
 
 @pytest.fixture
 def brain(monkeypatch, tmp_path):
-    monkeypatch.setattr("pixi_v5.upload.user_cache_path", lambda *args, **kwargs: tmp_path / "cache")
+    monkeypatch.setattr("pixi_v5.upload.user_cache_path", lambda app, **kwargs: tmp_path / "cache" / app)
     brain = FakeV5()
 
     def devices(port):
@@ -148,10 +148,11 @@ def patchable(workspace):
     return binary
 
 
-def test_file_can_use_differential_upload(patchable, pixi, brain):
+def test_file_can_use_differential_upload(patchable, pixi, brain, tmp_path):
     args = ["upload", "--file", str(patchable), "--slot", "5", "--after", "run"]
     assert main([*args, "--mode", "refresh"]) == 0
     assert brain.locations["slot_5.bin"][1]
+    assert (tmp_path / "cache/v5/pixi-v5" / f"{brain.brain_id:08x}" / "slot_5.base").is_file()
     brain.events.clear()
     assert main(args) == 0
     assert brain.events == [("stop",), ("run",)]

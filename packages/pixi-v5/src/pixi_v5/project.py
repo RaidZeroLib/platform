@@ -1,13 +1,11 @@
 import asyncio
+import json
 import os
 import signal
 import subprocess
-import sys
 from contextlib import suppress
 from pathlib import Path
-
-# Use the CLI interpreter even when the selected environment contains only data.
-_PRINT_PREFIX = (sys.executable, "-I", "-S", "-c", "import os; print(os.environ['CONDA_PREFIX'])")
+from typing import NoReturn
 
 
 def root() -> Path:
@@ -19,9 +17,22 @@ def root() -> Path:
     raise ValueError("not inside a V5 project")
 
 
+def _pixi_argv(root: Path, command: str, *args: str) -> list[str]:
+    return ["pixi", command, "--manifest-path", str((root / "pixi.toml").resolve()), *args]
+
+
+def exec_pixi(root: Path, command: str, *args: str) -> NoReturn:
+    """Replace the CLI so the foreground command handles Ctrl+C directly."""
+    argv = _pixi_argv(root, command, *args)
+    if os.name == "nt":
+        # The Windows exec runtime joins arguments with spaces without quoting them.
+        argv = [subprocess.list2cmdline([arg]) for arg in argv]
+    os.execvp("pixi", argv)
+
+
 async def pixi(root: Path, command: str, *args: str, capture: bool = False) -> bytes:
     """Run Pixi in the project workspace."""
-    argv = ["pixi", command, "--manifest-path", str((root / "pixi.toml").resolve()), *args]
+    argv = _pixi_argv(root, command, *args)
     process = await asyncio.create_subprocess_exec(
         *argv,
         cwd=root,
@@ -72,8 +83,8 @@ async def _stop_process_tree(process: asyncio.subprocess.Process) -> None:
 
 async def get_environment_prefix(root: Path, environment: str) -> Path:
     """Return the environment prefix. Pixi installs or updates the environment as needed."""
-    output = await pixi(root, "run", "-e", environment, *_PRINT_PREFIX, capture=True)
-    prefix = Path(os.fsdecode(output).strip())
+    output = await pixi(root, "shell-hook", "-e", environment, "--json", capture=True)
+    prefix = Path(json.loads(output)["environment_variables"].get("CONDA_PREFIX", ""))
     if not prefix.is_absolute():
         raise ValueError(f"could not locate the Pixi prefix for {environment}")
     return prefix

@@ -1,21 +1,20 @@
+import os
 from unittest.mock import MagicMock, Mock
 
 import pytest
-from pixi_v5 import ports
+from pixi_v5 import ports, project
 from pixi_v5.cli import main
 
 
-@pytest.mark.parametrize("platform, executable", [("linux", "bin/v5gdb"), ("win32", "bin/v5gdb.exe")])
 @pytest.mark.parametrize("packages", [[], ["lemlib", "pros"]])
-def test_debug_attaches_with_existing_elf(manifest, pixi, monkeypatch, capsys, packages, platform, executable):
-    monkeypatch.setattr("pixi_v5.debug.platform", platform)
+def test_debug_attaches_with_existing_elf(manifest, pixi, monkeypatch, capsys, packages):
     with manifest.open("a") as file:
         file.write('target = "competition"\n')
     elf = manifest.parent / "build/pros/programs/competition.elf"
     brain = MagicMock(wireless=False)
     monkeypatch.setattr(ports, "find_devices", lambda: [brain])
     launch = Mock(side_effect=SystemExit(0))
-    monkeypatch.setattr("os.execvp", launch)
+    monkeypatch.setattr(project, "exec_pixi", launch)
 
     assert main(["debug", "robot"]) == 1
     assert "missing competition.elf" in capsys.readouterr().err
@@ -30,13 +29,19 @@ def test_debug_attaches_with_existing_elf(manifest, pixi, monkeypatch, capsys, p
     assert "no user program" in capsys.readouterr().err
 
     info.current_program = 2
+    executable = "v5gdb.exe" if os.name == "nt" else "v5gdb"
+    outside = manifest.parent / executable
+    outside.touch()
+    outside.chmod(0o755)
+    monkeypatch.setenv("PATH", str(manifest.parent))
     assert main(["debug", "robot"]) == 1
     assert "Add it to the pros environment" in capsys.readouterr().err
     launch.assert_not_called()
 
-    v5gdb = pixi.project_prefix / executable
+    v5gdb = pixi.project_prefix / "bin" / executable
     v5gdb.parent.mkdir(parents=True)
     v5gdb.touch()
+    v5gdb.chmod(0o755)
     sources = pixi.project_prefix / "share/v5-sources"
     for package in packages:
         (sources / package).mkdir(parents=True)
@@ -45,23 +50,19 @@ def test_debug_attaches_with_existing_elf(manifest, pixi, monkeypatch, capsys, p
 
     with pytest.raises(SystemExit):
         main(["debug", "robot", "--", "--lldb", "-C=--tui"])
+
     launch.assert_called_once_with(
-        "pixi",
-        [
-            "pixi",
-            "run",
-            "--manifest-path",
-            str(manifest),
-            "-e",
-            "pros",
-            "v5gdb",
-            "--user-io",
-            "raw",
-            *(f"--client-arg=--directory={sources / package}" for package in packages),
-            str(elf),
-            "--lldb",
-            "-C=--tui",
-        ],
+        manifest.parent,
+        "run",
+        "-e",
+        "pros",
+        "v5gdb",
+        "--user-io",
+        "raw",
+        *(f"--client-arg=--directory={(sources / package).as_posix()}" for package in packages),
+        elf.as_posix(),
+        "--lldb",
+        "-C=--tui",
     )
 
 
