@@ -1,0 +1,20 @@
+[project]
+name = "v5-templates"
+dynamic = ["version"]
+description = "Render VEX V5 projects and libraries from installed templates"
+license = "MIT"
+requires-python = ">=3.11"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "recipe.yaml"
+pattern = 'version: "(?P<version>[^"]+)"'
+
+[tool.hatch.build.targets.wheel.shared-data]
+templates = "share/v5-templates/v5-templates"
+
+[tool.pixi.package.build.backend]
+name = "pixi-build-rattler-build"

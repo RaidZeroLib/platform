@@ -1,7 +1,7 @@
 #include "{{name}}/{{name}}.hpp"
 
-namespace {{name}} {
+namespace {{identifier}} {
 
 int add(int a, int b) { return a + b; }
 
-}  // namespace {{name}}
+}  // namespace {{identifier}}

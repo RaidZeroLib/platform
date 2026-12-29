@@ -18,10 +18,10 @@ pyserial-asyncio = "*"
 rich = "*"
 
 [tasks]
-clean = "rm -rf output build/packages"
+clean = "rm -rf output"
 build = "rm -f output/*/*.conda output/*/repodata.json && rattler-build build --recipe-dir packages --output-dir output"
 test = { cmd = """
-rattler-build build -r packages/{{ package }}/recipe.yaml --output-dir build/packages/{{ package }} \
+rattler-build build -r packages/{{ package }}/recipe.yaml --output-dir output/packages/{{ package }} \
   -c https://prefix.dev/ryan4253/raidzerolib -c conda-forge
 """, args = ["package"] }
 integration = { cmd = """

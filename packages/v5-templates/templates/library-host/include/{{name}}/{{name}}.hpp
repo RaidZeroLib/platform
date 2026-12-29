@@ -1,7 +1,7 @@
 #pragma once
 
-namespace {{name}} {
+namespace {{identifier}} {
 
 int add(int a, int b);
 
-}  // namespace {{name}}
+}  // namespace {{identifier}}
