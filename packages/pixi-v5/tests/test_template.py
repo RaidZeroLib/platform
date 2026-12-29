@@ -17,7 +17,7 @@ async def test_render_template(tmp_path):
     assert (root / "empty").is_dir()
     assert (root / ".hidden").read_bytes() == b"\0{{name}}"
     assert (root / "MyBot/mybot.sh").read_text() == "echo MyBot"
-    assert (root / "MyBot/mybot.sh").stat().st_mode & 0o100
+    assert (root / "MyBot/mybot.sh").stat().st_mode == script.stat().st_mode
 
 
 async def test_missing_template(tmp_path):

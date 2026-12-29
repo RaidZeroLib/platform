@@ -127,7 +127,7 @@ class CachedBase:
 
     @staticmethod
     def _path(slot: Slot) -> Path:
-        root = user_cache_path("pixi-v5", appauthor=False)
+        root = user_cache_path("v5", appauthor=False, opinion=False) / "pixi-v5"
         return root / f"{slot.brain_id:08x}" / f"slot_{slot.number}.base"
 
     @classmethod

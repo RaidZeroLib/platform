@@ -66,8 +66,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/rich-15.0.0-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-      - conda_source: v5-patch[6a7efa01] @ packages/v5-patch
-      - conda_source: v5-templates[c6ed9522] @ packages/v5-templates
+      - conda_source: v5-patch[ce36801f] @ packages/v5-patch
+      - conda_source: v5-templates[a2ad4742] @ packages/v5-templates
       - pypi: ./packages/pixi-v5
   default:
     channels:
@@ -1363,12 +1363,11 @@ packages:
   run_exports: {}
   size: 3500
   timestamp: 1797728899238
-- conda_source: v5-patch[6a7efa01] @ packages/v5-patch
+- conda_source: v5-patch[ce36801f] @ packages/v5-patch
   variants:
     python: '3.15'
     target_platform: linux-64
   depends:
-  - libgcc >=16
   - libgcc >=16
   - libstdcxx >=16
   - python >=3.11
@@ -1426,7 +1425,7 @@ packages:
   - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.15-9_cp315.conda
   - conda: https://conda.anaconda.org/conda-forge/noarch/setuptools-84.2.1-pyhe730653_0.conda
   - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-- conda_source: v5-templates[c6ed9522] @ packages/v5-templates
+- conda_source: v5-templates[a2ad4742] @ packages/v5-templates
   variants:
     target_platform: noarch
   license: MIT

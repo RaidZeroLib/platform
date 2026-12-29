@@ -1,6 +1,6 @@
 import argparse
-import os
-from sys import platform
+import shutil
+from pathlib import Path
 from typing import NoReturn
 
 from pixi_v5 import ports, project
@@ -28,30 +28,26 @@ async def run(args: argparse.Namespace) -> NoReturn:
             raise ValueError("no user program is running on the Brain")
 
     prefix = await project.get_environment_prefix(program.root, program.environment)
-    executable = "v5gdb.exe" if platform == "win32" else "v5gdb"
-    if not (prefix / "bin" / executable).is_file():
+    executable = shutil.which("v5gdb", path=str(prefix / "bin"))
+    if executable is None or Path(executable).parent != prefix / "bin":
         raise ValueError(f"v5gdb is not installed. Add it to the {program.environment} environment in pixi.toml")
 
     sources = prefix / "share" / "v5-sources"
     source_args = [
-        f"--client-arg=--directory={directory}" for directory in sorted(sources.glob("*")) if directory.is_dir()
+        f"--client-arg=--directory={directory.as_posix()}"
+        for directory in sorted(sources.glob("*"))
+        if directory.is_dir()
     ]
 
-    # Replace the CLI process so it doesn't intercept Ctrl+C during debugging.
-    os.execvp(
-        "pixi",
-        [
-            "pixi",
-            "run",
-            "--manifest-path",
-            str(program.root / "pixi.toml"),
-            "-e",
-            program.environment,
-            "v5gdb",
-            "--user-io",
-            "raw",
-            *source_args,
-            str(program.elf),
-            *args.v5gdb_args,
-        ],
+    project.exec_pixi(
+        program.root,
+        "run",
+        "-e",
+        program.environment,
+        "v5gdb",
+        "--user-io",
+        "raw",
+        *source_args,
+        program.elf.as_posix(),
+        *args.v5gdb_args,
     )

@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -7,11 +8,13 @@ from pixi_v5 import project
 @pytest.fixture
 def pixi(tmp_path, monkeypatch):
     """Record Pixi commands and supply the project environment prefix."""
-    mock = SimpleNamespace(commands=[], project_prefix=tmp_path / "project prefix")
+    mock = SimpleNamespace(commands=[], project_prefix=tmp_path / "ゆっくりしていってね ！！！")
 
     async def run(root, command, *args, capture=False):
         mock.commands.append([command, *args])
-        return bytes(mock.project_prefix) if capture else b""
+        if capture:
+            return json.dumps({"environment_variables": {"CONDA_PREFIX": str(mock.project_prefix)}}).encode()
+        return b""
 
     monkeypatch.setattr(project, "pixi", run)
     return mock

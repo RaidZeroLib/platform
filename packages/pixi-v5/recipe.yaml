@@ -8,7 +8,7 @@ source:
     target_directory: platform
 
 build:
-  number: 0
+  number: 1
   noarch: python
   script: python -m pip install . --no-deps --no-build-isolation
   python:
