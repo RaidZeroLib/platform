@@ -1,0 +1,11 @@
+[workspace]
+[package]
+name="brain"
+version="0.0.1"
+edition="2021"
+[[bin]]
+name="brain"
+path="main.rs"
+[dependencies]
+chronon-formats={git="https://github.com/hudson-trading/chronon", rev="62d221c0e178efa697cdbd0b5a9afc108f07a758",default-features=false}
+chronon-model={git="https://github.com/hudson-trading/chronon", rev="62d221c0e178efa697cdbd0b5a9afc108f07a758"}

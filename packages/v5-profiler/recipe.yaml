@@ -1,0 +1,42 @@
+package:
+  name: v5-profiler
+  version: 0.0.1
+
+source:
+  - path: .
+    filter:
+      - src/**
+      - cmake/**
+  - path: ../../LICENSE
+    target_directory: platform
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    interpreter: python
+    content: |
+      import os
+      import shutil
+      from pathlib import Path
+
+      dest = Path(os.environ["PREFIX"]) / "share" / "v5-profiler"
+      for directory in ("cmake", "src"):
+          shutil.copytree(directory, dest / directory)
+
+requirements:
+  build:
+    - python
+  run:
+    - pros ==4.2.3
+
+tests:
+  - package_contents:
+      files:
+        - share/v5-profiler/cmake/v5-profiler-config.cmake
+        - share/v5-profiler/src/pros.cpp
+
+about:
+  summary: Experimental task-aware statistical sampler for PROS on the V5 Brain
+  license: MIT
+  license_file: platform/LICENSE

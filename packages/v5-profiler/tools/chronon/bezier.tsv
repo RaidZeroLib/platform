@@ -1,0 +1,218 @@
+??	__ieee754_hypot	-1	2
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::mag() const	35	69
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator*(double) const	23	27
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator*(double) const	23	22
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	rz::ParametricPath::toDiscrete(au::Quantity<au::Meters, double>, bool) const	123	2
+??	__ieee754_hypot	-1	6
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	3
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	5
+??	__ieee754_hypot	-1	1
+??	hypot	-1	5
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator*(double) const	23	21
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	2
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	7
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	3
+include/au/math.hh	auto au::hypot<au::Meters, double, au::Meters, double>(au::Quantity<au::Meters, double>, au::Quantity<au::Meters, double>)	188	3
+??	__ieee754_hypot	-1	2
+include/au/quantity.hh	au::operator+(au::Quantity<au::Meters, double> const&, au::Quantity<au::Meters, double> const&)	363	2
+include/au/quantity.hh	au::operator+(au::Quantity<au::Meters, double> const&, au::Quantity<au::Meters, double> const&)	363	10
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	4
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	4
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	rz::ParametricPath::stepT(double, au::Quantity<au::Meters, double>) const	31	3
+??	__ieee754_hypot	-1	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	4
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator+(rz::Point const&) const	17	12
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	38	2
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	7
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	4
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	2
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	32	3
+??	finite	-1	2
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	4
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	3
+include/au/quantity.hh	au::operator+(au::Quantity<au::Meters, double> const&, au::Quantity<au::Meters, double> const&)	363	2
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	4
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator*(double) const	23	19
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	5
+include/au/quantity.hh	auto au::operator*<double, void>(au::Quantity<au::Meters, double> const&, double)	374	14
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	2
+??	hypot	-1	9
+include/au/quantity.hh	au::Quantity<au::Meters, double>::operator+=(au::Quantity<au::Meters, double>) &	471	11
+include/au/quantity.hh	auto au::operator*<double, void>(au::Quantity<au::Meters, double> const&, double)	374	14
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	9
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	5
+??	__ieee754_hypot	-1	5
+??	hypot	-1	5
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	std::_Function_handler<au::Quantity<au::Meters, double> (double, double, au::Quantity<au::Meters, double>, unsigned int), rz::ParametricPath::getLength(double, double) const::{lambda(double, double, au::Quantity<au::Meters, double>, unsigned int)#1}>::_M_invoke(std::_Any_data const&, double&&, double&&, au::Quantity<au::Meters, double>&&, unsigned int&&)	87	2
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator+(rz::Point const&) const	17	9
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	84	4
+??	__ieee754_hypot	-1	4
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	3
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	3
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator+(rz::Point const&) const	17	10
+??	hypot	-1	2
+??	__ieee754_sqrt	-1	10
+??	__ieee754_hypot	-1	1
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-() const	21	5
+include/au/quantity.hh	au::operator+(au::Quantity<au::Meters, double> const&, au::Quantity<au::Meters, double> const&)	363	6
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	4
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getPoint(double) const	26	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	2
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	4
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	2
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	std::_Function_handler<au::Quantity<au::Meters, double> (double, double, au::Quantity<au::Meters, double>, unsigned int), rz::ParametricPath::getLength(double, double) const::{lambda(double, double, au::Quantity<au::Meters, double>, unsigned int)#1}>::_M_invoke(std::_Any_data const&, double&&, double&&, au::Quantity<au::Meters, double>&&, unsigned int&&)	104	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	std::_Function_handler<au::Quantity<au::Meters, double> (double, double, au::Quantity<au::Meters, double>, unsigned int), rz::ParametricPath::getLength(double, double) const::{lambda(double, double, au::Quantity<au::Meters, double>, unsigned int)#1}>::_M_invoke(std::_Any_data const&, double&&, double&&, au::Quantity<au::Meters, double>&&, unsigned int&&)	72	3
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	6
+??	finite	-1	2
+??	finite	-1	2
+include/au/quantity.hh	auto au::operator*<double, void>(double, au::Quantity<au::Meters, double> const&)	378	4
+??	__ieee754_hypot	-1	3
+include/au/math.hh	auto au::hypot<au::Meters, double, au::Meters, double>(au::Quantity<au::Meters, double>, au::Quantity<au::Meters, double>)	188	1
+??	__ieee754_hypot	-1	2
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	32	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	3
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	76	16
+arm-none-eabi/include/c++/16.2.1/bits/std_function.h	std::function<au::Quantity<au::Meters, double> (double, double, au::Quantity<au::Meters, double>, unsigned int)>::~function()	324	1
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator*(double) const	23	7
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getPoint(double) const	23	1
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-() const	21	4
+??	__ieee754_hypot	-1	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	9
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	3
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	7
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator*(double) const	23	14
+??	hypot	-1	3
+??	_malloc_r	-1	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	5
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	4
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	2
+??	__ieee754_hypot	-1	3
+??	hypot	-1	1
+??	__ieee754_hypot	-1	3
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	77	5
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	1
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-() const	21	4
+??	hypot	-1	3
+??	__ieee754_hypot	-1	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	95	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	1
+??	_malloc_r	-1	1
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	5
+??	__ieee754_hypot	-1	2
+??	__ieee754_hypot	-1	2
+??	__ieee754_hypot	-1	3
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	84	2
+??	__ieee754_hypot	-1	3
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	76	2
+??	malloc	-1	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	77	1
+??	__ieee754_sqrt	-1	3
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	96	2
+??	finite	-1	2
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	3
+??	hypot	-1	1
+??	__ieee754_hypot	-1	2
+??	hypot	-1	2
+??	__ieee754_hypot	-1	2
+arm-none-eabi/include/c++/16.2.1/bits/move.h	void std::swap<bool (*)(std::_Any_data&, std::_Any_data const&, std::_Manager_operation)>(bool (*&)(std::_Any_data&, std::_Any_data const&, std::_Manager_operation), bool (*&)(std::_Any_data&, std::_Any_data const&, std::_Manager_operation)) requires ((!std::__is_tuple_like<bool (*)(std::_Any_data&, std::_Any_data const&, std::_Manager_operation)>::value)&&(is_move_constructible_v<bool (*)(std::_Any_data&, std::_Any_data const&, std::_Manager_operation)>))&&(is_move_assignable_v<bool (*)(std::_Any_data&, std::_Any_data const&, std::_Manager_operation)>)	240	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	32	1
+??	__ieee754_hypot	-1	3
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	5
+??	__ieee754_hypot	-1	2
+??	__ieee754_hypot	-1	2
+??	__ieee754_hypot	-1	2
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	rz::ParametricPath::stepT(double, au::Quantity<au::Meters, double>) const	56	1
+??	__ieee754_hypot	-1	1
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator+(rz::Point const&) const	17	6
+??	_malloc_r	-1	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	2
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	77	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	3
+arm-none-eabi/include/c++/16.2.1/bits/std_function.h	std::_Function_base::~_Function_base()	248	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	38	6
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	96	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	3
+??	__ieee754_hypot	-1	2
+arm-none-eabi/include/c++/16.2.1/bits/std_function.h	std::_Function_handler<au::Quantity<au::Meters, double> (double, double, au::Quantity<au::Meters, double>, unsigned int), rz::ParametricPath::getLength(double, double) const::{lambda(double, double, au::Quantity<au::Meters, double>, unsigned int)#1}>::_M_manager(std::_Any_data&, std::_Any_data const&, std::_Manager_operation)	272	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	2
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator+(rz::Point const&) const	17	2
+??	_malloc_r	-1	2
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	77	1
+??	_malloc_r	-1	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	4
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	2
+??	__ieee754_hypot	-1	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	2
+arm-none-eabi/include/c++/16.2.1/bits/std_function.h	std::_Function_handler<au::Quantity<au::Meters, double> (double, double, au::Quantity<au::Meters, double>, unsigned int), rz::ParametricPath::getLength(double, double) const::{lambda(double, double, au::Quantity<au::Meters, double>, unsigned int)#1}>::_M_manager(std::_Any_data&, std::_Any_data const&, std::_Manager_operation)	188	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getPoint(double) const	27	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	4
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	rz::ParametricPath::getLength(double, double) const	118	1
+??	free	-1	1
+??	__ieee754_hypot	-1	2
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getPoint(double) const	27	1
+??	__ieee754_hypot	-1	2
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	5
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	1
+arm-none-eabi/include/c++/16.2.1/bits/std_function.h	std::function<au::Quantity<au::Meters, double> (double, double, au::Quantity<au::Meters, double>, unsigned int)>::function()	359	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	84	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	2
+??	__ieee754_hypot	-1	2
+include/au/quantity.hh	auto au::operator*<double, void>(au::Quantity<au::Meters, double> const&, double)	374	2
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	rz::ParametricPath::getLength(double, double) const	59	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	67	1
+??	_malloc_r	-1	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	96	2
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	1
+??	_free_r	-1	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	1
+arm-none-eabi/include/c++/16.2.1/bits/std_function.h	std::function<au::Quantity<au::Meters, double> (double, double, au::Quantity<au::Meters, double>, unsigned int)>::function()	359	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	36	1
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	6
+include/au/quantity.hh	auto au::operator*<double, void>(au::Quantity<au::Meters, double> const&, double)	374	3
+??	__ieee754_hypot	-1	3
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-(rz::Point const&) const	19	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	77	1
+arm-none-eabi/include/c++/16.2.1/bits/std_function.h	rz::ParametricPath::getLength(double, double) const	427	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	34	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	rz::ParametricPath::getLength(double, double) const	117	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	1
+??	finite	-1	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	76	1
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::mag() const	35	1
+??	_malloc_r	-1	1
+??	__ieee754_hypot	-1	1
+include/au/math.hh	auto au::hypot<au::Meters, double, au::Meters, double>(au::Quantity<au::Meters, double>, au::Quantity<au::Meters, double>)	188	1
+src/RaidZeroLib/api/Geometry/Point.cpp	rz::Point::operator-() const	21	2
+??	__ieee754_hypot	-1	1
+arm-none-eabi/include/c++/16.2.1/bits/std_function.h	std::_Function_base::~_Function_base()	246	1
+??	__ieee754_hypot	-1	2
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	96	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	96	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	rz::ParametricPath::getLength(double, double) const	59	1
+??	__ieee754_hypot	-1	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	69	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	35	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	rz::ParametricPath::stepT(double, au::Quantity<au::Meters, double>) const	40	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getPoint(double) const	25	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	69	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	32	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	96	1
+src/RaidZeroLib/api/Pathing/CubicBezier.cpp	rz::CubicBezier::getVelocity(double) const	32	1
+??	hypot	-1	1
+??	__retarget_lock_release_recursive	-1	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	95	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	operator()	96	1
+??	__ieee754_hypot	-1	1
+??	__ieee754_hypot	-1	1
+src/RaidZeroLib/api/Pathing/ParametricPath.cpp	rz::ParametricPath::stepT(double, au::Quantity<au::Meters, double>) const	49	1

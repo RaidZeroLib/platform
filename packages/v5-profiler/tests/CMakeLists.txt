@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 4.0)
+project(Sample C CXX)
+find_package(v5-cmake REQUIRED)
+find_package(v5-platform REQUIRED)
+
+set(PROBE baseline CACHE STRING "baseline, bezier, opt-in or timed")
+option(V5_PROFILE "Link the profiler in the opt-in benchmark" OFF)
+if(NOT PROBE MATCHES "^(baseline|bezier|opt-in|timed)$")
+    message(FATAL_ERROR "Unknown probe: ${PROBE}")
+endif()
+
+v5_program(Sample SOURCES "${PROBE}/sample.cpp" PLATFORM v5::platform)
+if(PROBE STREQUAL "timed")
+    find_package(v5-profiler REQUIRED CONFIG HINTS "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
+    target_link_libraries(Sample PRIVATE v5::profiler)
+elseif(PROBE STREQUAL "opt-in" AND V5_PROFILE)
+    target_sources(Sample PRIVATE "${PROBE}/profiler.cpp")
+    target_link_options(Sample PRIVATE "LINKER:--wrap=user_initialize")
+endif()
+if(NOT PROBE STREQUAL "timed" AND (NOT PROBE STREQUAL "opt-in" OR V5_PROFILE))
+    target_link_options(Sample PRIVATE "LINKER:--wrap=FreeRTOS_Tick_Handler")
+endif()
+
+if(NOT PROBE STREQUAL "baseline")
+    set(rz "${CMAKE_CURRENT_SOURCE_DIR}/../../../../RaidZeroLib" CACHE PATH "RaidZeroLib checkout")
+    target_include_directories(Sample PRIVATE "${rz}/include" "${rz}/.pixi/envs/pros/include")
+    set(src "${rz}/src/RaidZeroLib/api")
+    target_sources(Sample PRIVATE
+        "${src}/Pathing/CubicBezier.cpp" "${src}/Pathing/DiscretePath.cpp" "${src}/Pathing/ParametricPath.cpp"
+        "${src}/Geometry/Point.cpp" "${src}/Geometry/Rotation.cpp" "${src}/Utility/Math.cpp")
+endif()
