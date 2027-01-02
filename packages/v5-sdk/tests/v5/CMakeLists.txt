@@ -27,3 +27,13 @@ foreach(header ${headers})
 endforeach()
 add_library(self-contained OBJECT ${sources})
 target_link_libraries(self-contained PRIVATE v5::sdk)
+
+# One copy of each function that every call goes to, with and without LTO
+foreach(lto OFF ON)
+    add_executable(one-copy-lto-${lto} src/one-copy/a.c src/one-copy/b.c src/one-copy/main.cpp)
+    set_target_properties(one-copy-lto-${lto} PROPERTIES INTERPROCEDURAL_OPTIMIZATION ${lto})
+    target_link_libraries(one-copy-lto-${lto} PRIVATE v5::sdk)
+    add_custom_command(TARGET one-copy-lto-${lto} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -DNM=${CMAKE_NM} -DOBJDUMP=${CMAKE_OBJDUMP} -DPROGRAM=$<TARGET_FILE:one-copy-lto-${lto}>
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/one-copy.cmake")
+endforeach()
